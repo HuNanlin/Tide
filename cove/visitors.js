@@ -1,0 +1,133 @@
+// All peers use metres in the same scene. One open EventSource owns one seat.
+export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clock,onGreet,onSupport,solo=false}){
+ const peers=new Map(),clamp=T.MathUtils.clamp;
+ let channel,id='',token='',previous=0,sent='',last=-99,pending=false,first=true;
+ let tableUser=null;
+ const label=(name,id)=>name+' · '+(id?id.slice(-4).toUpperCase():'我');
+ const local=()=>{avatar.setIdentity(options.kind,label(options.nickname,id));onPresence(id?peers.size+1:0,id)};
+ function remove(key){
+  const g=peers.get(key);if(!g)return;
+  g.a.dispose();fx.drop(key);peers.delete(key);
+ }
+ function receive(p){
+  if(!p?.id||p.id===id||p.scene!=='cove5'||!Number.isFinite(p.x)||!Number.isFinite(p.z))return;
+  let g=peers.get(p.id),name=label(p.nickname,p.id);
+  if(!g){
+   g={a:avatar.createGuest(p.kind,name),x:p.x,z:p.z,yaw:p.angle||0,kind:p.kind,name};
+   peers.set(p.id,g);onPresence(peers.size+1,id);
+  }
+  if(g.kind!==p.kind||g.name!==name){g.a.setIdentity(p.kind,name);g.kind=p.kind;g.name=name}
+  if(Math.hypot(p.x-g.x,p.z-g.z)>5){g.x=p.x;g.z=p.z}
+  if(g.salutation&&(p.state==='walk'||p.state!==g.p?.state&&g.p))g.salutation=null;
+  g.p=p;g.at=performance.now();
+ }
+ function connect(){
+  if(solo||!/^https?:$/.test(globalThis.location?.protocol||'')||typeof EventSource!=='function')return;
+  try{channel=new EventSource('/events?scene=cove5')}catch{return}
+  channel.onmessage=e=>{
+   let m;try{m=JSON.parse(e.data)}catch{return}
+   if(m.type==='clock'||m.type==='init'){
+    clock.sync(m.serverNow);
+    if(m.type==='clock')return;
+    clock.refresh();
+   }
+   if(m.type==='support'){onSupport?.(m);return}
+   if(m.type==='table'){tableUser=m;return}
+   if(m.type==='greet'){
+    const g=peers.get(m.id);
+    if(g&&Number.isFinite(m.at)&&Math.abs(clock.now()-m.at)<2500){
+     g.salutation=m;
+     if(!m.target||m.target===id)onGreet(g.name,m,m.target===id);
+    }
+    return;
+   }
+   if(m.type==='init'){
+    for(const key of peers.keys())remove(key);
+    id=m.id;token=m.token;tableUser=null;last=-99;sent='';
+    for(const p of m.players||[])receive(p);
+    const self=m.players?.find(p=>p.id===id);
+    if(!first)onSupport?.();
+    if(first&&self)onPresence(peers.size+1,id,self);
+    first=false;local();
+   }else if(m.type==='leave'){remove(m.id);onPresence(peers.size+1,id)}
+   else receive(m.player||m);
+  };
+  channel.onerror=()=>{id='';for(const key of peers.keys())remove(key);local()};
+ }
+ function close(){channel?.close();id='';for(const k of peers.keys())remove(k)}
+ function update(t,player,angle,pose,surface,detail,seat){
+  if(!id)return;
+  const dt=clamp(t-previous,0,.12),k=1-Math.exp(-dt*15);previous=t;
+  for(const [key,g] of peers){
+   const p=g.p,spot=beachClub.seats[p.seat],x=g.x,z=g.z;
+   g.x+=(p.x-g.x)*k;g.z+=(p.z-g.z)*k;
+   const d=p.angle-g.yaw;g.yaw+=Math.atan2(Math.sin(d),Math.cos(d))*k;
+   const moved=Math.hypot(g.x-x,g.z-z),h=surface(g.x,g.z);
+   const a=p.action||'',duration=fx.durations[a]||999;
+   const phase=clamp((p.progress||0)+Math.min(.18,(performance.now()-g.at)/1000)/duration,0,1);
+   const m={action:a,progress:phase,yaw:g.yaw,x:p.aimX,z:p.aimZ,nonce:p.nonce,bite:p.bite,caught:p.caught,seatY:spot?.seatY,recline:spot?.recline};
+   if(g.salutation){
+    const phase=(clock.now()-g.salutation.at)/2400;
+    if(phase>=1)g.salutation=null;
+    else {
+     const target=g.salutation.target===id?player:peers.get(g.salutation.target);
+     m.gesture=g.salutation.gesture;m.greetPhase=clamp(phase,0,1);
+     if(target&&!a&&p.seat<0&&['stand','sit'].includes(p.state))m.yaw=Math.atan2(target.x-g.x,g.z-target.z);
+    }
+   }
+   const state=p.state==='walk'?'stand':p.state;
+   g.a.update(g.x,h,g.z,g.yaw,state,moved,t,dt,m);
+   g.a.root.visible=Math.hypot(g.x-player.x,g.z-player.z)>.44;
+   fx.gesture(key,g.a,m,{x:g.x,z:g.z,y:h+1.4},t,false);
+  }
+  if(pending||t-last<.075)return;
+  const msg={id,token,x:+player.x.toFixed(3),z:+player.z.toFixed(3),angle:+Math.atan2(Math.sin(angle),Math.cos(angle)).toFixed(3),
+   state:pose,seat:seat?.id??-1,nickname:options.nickname,kind:options.kind,action:detail?.action||'',nonce:detail?.nonce||0,
+   bite:!!detail?.bite,caught:!!detail?.caught,aimX:detail?.x||0,aimZ:detail?.z||0,progress:Math.round((detail?.progress||0)*100)/100};
+  const body=JSON.stringify(msg);if(body===sent&&t-last<8)return;
+  sent=body;last=t;pending=true;
+  fetch('/move',{method:'POST',headers:{'Content-Type':'application/json'},body}).then(r=>{
+   if(msg.id!==id)return;
+   if(r.status===409)onConflict(msg.seat);
+   if(!r.ok)sent='';
+  }).catch(()=>sent='').finally(()=>pending=false);
+ }
+ update.list=()=>[...peers].map(([id,g])=>({id,name:g.name,nickname:g.p.nickname,kind:g.kind,x:g.x,z:g.z}));
+ update.pick=(ray,limit,surface,player)=>{
+  const v=new T.Vector3(),sphere=new T.Sphere();let chosen;
+  for(const [key,g] of peers){
+   if(!g.a.root.visible||(g.z>11.5)!==(player.z>11.5))continue;
+   const floor=surface(g.x,g.z),low=['bed','sun','lounger','sit'].includes(g.p.state);
+   for(const h of low?[.44,.77]:[.56,1,1.25]){
+    sphere.center.set(g.x,floor+h,g.z);sphere.radius=.34;
+    if(ray.intersectSphere(sphere,v)){
+     const distance=ray.origin.distanceTo(v);
+     if(distance<limit){chosen=key;limit=distance}
+    }
+   }
+  }
+  return chosen;
+ };
+ update.greet=async(gesture,target='')=>{
+  if(!id)return target?404:0;
+  try{
+   const r=await fetch('/greet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,token,target,gesture})});
+   return r.status;
+  }catch{return 503}
+ };
+ update.occupied=seat=>[...peers.values()].some(g=>g.p?.seat===seat);
+ update.identity=local;
+ update.online=()=>!!id;
+ update.busy=()=>!!(tableUser?.id&&tableUser.id!==id&&tableUser.until>clock.now());
+ update.reserve=async(ticket,release=false)=>{
+  const owner=id;if(!owner)return 403;
+  try{
+   const r=await fetch('/api/v1/table',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id,token,ticket,release}),signal:globalThis.AbortSignal?.timeout?.(3000)});
+   return owner===id?r.status:403;
+  }catch{return 503}
+ };
+ local();connect();globalThis.addEventListener?.('pagehide',close);
+ globalThis.addEventListener?.('pageshow',e=>{if(e.persisted)connect()});
+ return update;
+}

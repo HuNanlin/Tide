@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#385650">
+<link rel="icon" href="data:,">
+<title>等潮 · 浅湾听潮</title>
+<link rel="stylesheet" href="/cove/sea.css">
+</head>
+<body>
+<canvas id="world" aria-label="海湾小屋三维场景。拖动环顾，点地面散步，点物品互动。"></canvas>
+<div id="shade"></div><div id="fade"></div>
+<div id="ui">
+<header>
+ <button id="home" class="brand" title="回到露台" aria-label="回到露台"><svg viewBox="0 0 46 40" width="46" height="40"><path d="M3 24Q8 21 14 24T25 24T36 24T43 24M6 30Q11 27 17 30T28 30T39 30M13 36Q17 34 22 36T32 36M11 20a12 12 0 0 1 24 0M23 1v3M5 9l3 2M41 9l-3 2"/></svg><span>等潮<small>WAIT FOR THE TIDE</small></span></button>
+ <button id="profile" class="frosted" data-panel="profile" title="换形象与昵称  C" aria-label="角色与昵称">
+  <i id="face" class="portrait otter"></i><span><b id="myName">潮客</b><small id="online">单人漫步</small></span>
+ </button>
+ <div class="tools frosted">
+  <button id="views" title="取景与收藏  P" aria-label="取景与收藏" data-panel="views"><i data-icon="camera"></i><span>取景</span></button><em></em>
+  <button id="weather" aria-label="时间和天气" data-panel="climate"><i data-icon="sun"></i><span class="clockPair"><small id="clockType">北京时间</small><span id="clock">--:--</span></span><i data-icon="down"></i></button><em></em>
+  <button id="perspective" title="切换第三人称  V" aria-label="切换第三人称" aria-pressed="false"><i data-icon="person"></i><span id="pov">第一人称</span></button>
+  <button id="sound" title="开启海浪声" aria-label="开启海浪声" aria-pressed="false"><i data-icon="mute"></i></button>
+  <button id="full" title="全屏  F" aria-label="全屏"><i data-icon="expand"></i></button>
+  <button id="hide" title="隐藏界面  H" aria-label="隐藏界面"><i data-icon="eye"></i></button>
+ </div>
+</header>
+<button class="frosted" id="agenda" data-panel="schedule" title="查看海湾公告  B" aria-label="海湾公告">
+ <i data-icon="calendar"></i><span>海湾公告</span>
+</button>
+<div class="frosted" id="nearby" role="group" aria-label="附近可做的事" hidden></div>
+<button class="frosted" id="reply" hidden><span id="received"></span><strong>回应</strong></button>
+<div id="tip"></div><div id="toast" role="status"></div>
+<div id="modes" class="frosted" hidden><span id="modeTitle"></span><button id="finish">结束</button></div>
+<footer>
+ <button class="location" data-panel="places" title="选择地点，也可步行去花田和灯塔"><i data-icon="pin"></i><span><b id="where">浅湾听潮</b><small id="weatherLabel">晴朗 · 微风</small></span><i data-icon="up"></i></button>
+ <nav class="frosted" aria-label="海边活动">
+  <button id="social" data-panel="social" title="向伙伴打招呼或做动作（G）"><i data-icon="friends"></i><span>招呼</span></button>
+  <button data-panel="activity" title="查看附近玩法与散步"><i data-icon="sun"></i><span>附近</span></button>
+  <button hidden id="nav_fish" data-action="fish" title="在水边或钓位抛竿，再点收竿"><i data-icon="fish"></i><span id="navFishText">钓鱼</span></button>
+  <button hidden id="nav_draw" data-action="draw" title="在干沙上拖动写字"><i data-icon="draw"></i><span>写沙</span></button>
+  <button hidden id="nav_lantern" data-action="lantern" title="选一处水面放河灯"><i data-icon="lamp"></i><span>放灯</span></button>
+  <button hidden id="nav_sunbathe" data-action="sunbathe" title="使用身边的躺椅或沙垫"><i data-icon="sunshade"></i><span>日光浴</span></button>
+  <button data-action="rest" title="坐下或起身（空格）"><i data-icon="chair"></i><span id="restText">起身</span></button>
+ </nav>
+ <button class="circle frosted" id="info" title="操作和设置" aria-label="操作和设置" data-panel="guide"><i data-icon="help"></i></button>
+</footer>
+<section id="panel" class="frosted" hidden>
+ <button id="close" title="关闭" aria-label="关闭"><i data-icon="x"></i></button>
+ <div id="content"></div>
+</section>
+<button id="exitdesk" class="frosted" hidden title="起身，穿过露台步行到海滩">去海滩 <i data-icon="pin"></i></button>
+<div id="onboard">拖动环顾 <span>·</span> 点击行走</div>
+</div>
+<button id="reveal" class="circle frosted" aria-label="显示界面" hidden><i data-icon="eye"></i></button>
+<div id="load"><div><strong>等 潮</strong><p id="loadText">正在入湾</p><span></span></div></div>
+<noscript>需要启用 JavaScript 才能进入海湾。</noscript>
+<script type="module" src="/cove/main.js"></script>
+</body></html>
