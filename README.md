@@ -6,7 +6,7 @@
 
 ## 开始体验
 
-单人离线版：https://hunanlin.github.io/Tide/
+单人离线版: https://dengchao-solo.onrender.com/
 
 多人联机版：https://tide-x0a0.onrender.com/cove/
 
