@@ -48,6 +48,33 @@ function broadcast(obj, exceptId){
 
 /* ---------------- SSE ---------------- */
 const tickets=new Map();
+let cardRoom;
+const readyClub=Promise.all([import('./cove/games.mjs'),import('./cove/tables.mjs')]).then(([g,h])=>{
+ const {randomInt}=require('node:crypto');
+ cardRoom=h.tableHouse(g.bayGames(()=>randomInt(0x100000000)/0x100000000),players,(id,info)=>{
+  for(const c of clients)if(c.id===id)send(c.res,info)
+ });
+ setInterval(()=>cardRoom.tick(),300).unref()
+});
+async function handleClub(req,res){
+ const reply=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store'});res.end(JSON.stringify(data))};
+ if(req.method!=='POST')return reply(405,{});
+ if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return reply(415,{});
+ let m;
+ try{
+  const origin=req.headers.origin;
+  if(origin&&new URL(origin).host!==req.headers.host)return reply(403,{});
+  let body='';req.setEncoding('utf8');
+  for await(const chunk of req){body+=chunk;if(body.length>2048)return reply(413,{})}
+  m=JSON.parse(body);
+ }catch{return reply(400,{})}
+ await readyClub;
+ if(!tickets.has(m?.id)||tickets.get(m.id)!==m.token)return reply(403,{error:'请等待重新连线'});
+ const p=players.get(m.id),t=Date.now();
+ if(!p.clubRate||t-p.clubRate.at>1000)Object.defineProperty(p,'clubRate',{value:{at:t,n:0},configurable:true});
+ if(++p.clubRate.n>16)return reply(429,{error:'操作太快了'});
+ try{reply(200,cardRoom.request(m.id,m))}catch(e){reply(409,{error:e.message,state:cardRoom.snapshot(m.id)})}
+}
 const greetings=new Set(['wave','nod','cheer','clap','heart','bow']);
 const recent=new Map();
 // Only the short hand motion and approach reserve the table. Infusions run independently.
@@ -157,7 +184,7 @@ function handleEvents(req, res,cove){
     if(!players.has(id))return;
     if(table?.id===id)releaseTable();
     clearInterval(beat);tickets.delete(id);recent.delete(id);
-    players.delete(id);
+    players.delete(id);if(cove)cardRoom?.leave(id);
     for (const c of clients) if (c.id === id) clients.delete(c);
     broadcast({type:'leave',id,scene:player.scene});
   };
@@ -218,7 +245,7 @@ function serveStatic(req, res, pathname){
   // /beach => 沙滩版（同一台服务器，同一批玩家）
   if (rel === '/beach' || rel === '/beach/') rel = '/beach/index.html';
   // Serve only game assets. Private state, tools and local archives stay private.
-  if(!/^\/(?:cove\/(?:index\.html|sea\.css|[a-z]+\.js|calendar\.mjs)|vendor\/three\.module\.js|beach\/(?:index\.html|app\.js|scene\.js)|index\.html|app\.js|style\.css|Tide\.html)$/.test(rel)){
+  if(!/^\/(?:cove\/(?:index\.html|sea\.css|[a-z]+\.js|(?:calendar|games|tables)\.mjs)|vendor\/three\.module\.js|beach\/(?:index\.html|app\.js|scene\.js)|index\.html|app\.js|style\.css|Tide\.html)$/.test(rel)){
     res.writeHead(403).end('forbidden');return;
   }
   const file = path.join(ROOT, path.normalize(rel).replace(/^(\.\.[/\\])+/, ''));
@@ -244,6 +271,7 @@ const server = http.createServer((req, res) => {
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','no-referrer');
   const p = u.pathname;
+  if(p==='/api/v1/club')return handleClub(req,res);
   if(p==='/api/v1/support')return support.handle(req,res);
 
   if(p==='/api/v1/events'&&req.method==='GET'){

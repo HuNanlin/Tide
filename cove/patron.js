@@ -1,11 +1,11 @@
 // The single-file edition is a labelled, separate sandbox. On the network
 // every entitlement and every shared change comes from the room server.
-export function patronCabinet({solo=false,ui,relics,options,read,write,walk,capture,atRest}){
+export function patronCabinet({solo=false,ui,relics,options,read,write,walk,capture,atRest,chest}){
  const offline=solo||location.protocol==='file:',secure=location.protocol==='https:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
  const key='tide.support.session',demoKey='tide.keepsake.preview.1';
  const choices=['雪山木屋','草原星夜','雨巷书房'],colors=['珊瑚','杏黄','月白','樱粉'];
  const ids=['shell','card','flower','tree','vote'],labels=['潮纹纪念贝','限定海湾明信片','认领郁金香','种下署名树','下一站投票'];
- const sites={jar:'书桌玻璃罐',bottle:'浅湾漂流瓶',tulips:'花田认领牌',trees:'后院小树林'};
+ const sites={jar:'书桌玻璃罐',bottle:'浅湾漂流瓶',tulips:'花田认领牌',trees:'山顶纪念林'};
  const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
  const num=n=>String(n+1).padStart(2,'0'),slot=n=>Number.isInteger(n)&&n>=0&&n<12;
  const nameOK=s=>typeof s==='string'&&/^[\p{L}\p{N}·_-]{1,8}$/u.test(s)&&/[\p{L}\p{N}]/u.test(s);
@@ -164,7 +164,7 @@ export function patronCabinet({solo=false,ui,relics,options,read,write,walk,capt
    selection=me&&!has(dest)&&slot(i)&&!taken?i:null;typed='';
    show(dest,taken?num(i)+' 号 · '+taken.name:'');
   }
-  else show(dest);
+  else {if(tag==='bottle')chest.openLetter();show(dest)}
   if(!offline&&!busy){sync();refresh()}
  }
  function choose(k){
@@ -197,6 +197,7 @@ export function patronCabinet({solo=false,ui,relics,options,read,write,walk,capt
   }finally{finish()}
  }
  function handle(cmd){
+  if(cmd==='saveLetter'&&page==='letter'&&relics.near('bottle')){chest.keepLetter();return}
   if(cmd==='close'){ui.open('');return}
   if(cmd==='book'){show('book');if(!offline&&!busy){sync();refresh()}return}
   if(busy)return;
@@ -259,8 +260,8 @@ export function patronCabinet({solo=false,ui,relics,options,read,write,walk,capt
  function render(k){
   const flower=k==='flower',tag=flower?'tulips':'trees',rows=room[k+'s'];
   const mine=me?.[k],who=rows.find(r=>r.slot===mine);
-  let html=line(flower?'沿着西坡向海走，选一株喜欢的花。':'在木屋后院留下一棵树，给它取个名字。');
-  if(who)return '<div class="plate"><strong>'+num(mine)+' · '+esc(who.name)+'</strong><small>'+(flower?colors[mine%4]+'郁金香':'后院 · 纪念树')+'</small></div>'+btn('visit','走去看看','primary');
+  let html=line(flower?'沿着西坡向海走，选一株喜欢的花。':'在山顶纪念林种下一棵树，给它取个名字。');
+  if(who)return '<div class="plate"><strong>'+num(mine)+' · '+esc(who.name)+'</strong><small>'+(flower?colors[mine%4]+'郁金香':'山顶 · 纪念树')+'</small></div>'+btn('visit','走去看看','primary');
   const close=me&&relics.near(tag)&&atRest();
   html+='<div class="plots">'+Array.from({length:12},(_,i)=>{
    const taken=rows.find(r=>r.slot===i);
@@ -278,8 +279,8 @@ export function patronCabinet({solo=false,ui,relics,options,read,write,walk,capt
   let title='',inner='',back=true;
   if(page==='letter'){
    title='漂流瓶里的一封信';
-   inner='<article class="bottleNote">你好，捡到瓶子的人。<br><br>写这封信时，潮水刚好退到栈桥的第三根木桩。猫睡在桌边，茶还差一分钟。<br><br>愿你也有这样的一分钟，什么都不用做。<address>等潮的建造者</address></article>'+
-    btn('jar','给海湾添一点暖意','primary')+btn('close','放回海里','bare');back=false;
+   inner=chest.letter()+btn('saveLetter','收藏这封信','primary')+
+    btn('jar','给海湾添一点暖意','bare')+btn('close','放回海里','bare');back=false;
   }else if(page==='jar'){
    title='木屋的赞助罐';
    inner=line('喜欢这片海，可以请作者喝杯茶。你的支持会用于维护海湾和建造新地图。')+entry()+

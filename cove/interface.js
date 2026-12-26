@@ -1,4 +1,5 @@
 const icons={
+ box:'M3 8L5 4H19L21 8V19H3ZM3 9H21M9 10V13H15V10',
  calendar:'M3 6Q3 4 5 4H19Q21 4 21 6V19Q21 21 19 21H5Q3 21 3 19ZM3 9H21M8 2V6M16 2V6M8 14H10M14 14H16M8 17H10',
  friends:'M11 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M1.5 20c0-8 12-8 12 0M15 5a3.5 3.5 0 0 1 0 7M16 14q6 0 6 6',
  wave:'M5 14l-2-4q0-3 2-2l4 5-3-8q0-2 2-1l4 7-2-8q1-2 2-1l3 8-1-6q1-2 2 0l3 9q2 6-4 8t-10-7 M19 2q3 2 3 5M2 17q1 4 5 5',
@@ -35,7 +36,7 @@ export function hud(options,action,solo=false){
  const panel=$('panel'),tip=$('tip'),toast=$('toast');
  const names={tea:'茶壶',cup:'茶杯',bench:'坐长凳',chime:'轻摇风铃',book:'翻开随笔',card:'查看明信片',door:'推拉木门',radio:'海浪声',lamp:'开关灯',window:'开关窗户',bed:'躺下',lounger:'躺下来',seat:'坐在露台',fish:'垂钓',chair:'坐在栈桥',cat:'摸摸猫',bird:'看看海鸟',crab:'观察螃蟹',shell:'拾起贝壳',castle:'堆沙堡',stone:'投一颗石子',incense:'点香',rock:'拾取石子'};
  let toastTimer,first=true,page='',off=false;
- names.tower='登塔或下塔';names.peer='打招呼';names.board='走近看海湾公告';names.fishseat='走到钓位坐下';
+ names.club='听潮棋牌室';names.tower='登塔或下塔';names.peer='打招呼';names.board='走近看海湾公告';names.fishseat='走到钓位坐下';
  names.sunbed='使用躺椅或沙垫';
  Object.assign(names,{jar:'书桌赞助罐',bottle:'捡起漂流瓶',tulips:'查看花牌',trees:'查看树牌'});
  names.windowseat='坐在窗边';
@@ -113,8 +114,8 @@ export function hud(options,action,solo=false){
     grid([['first','第一人称'],['third','第三人称']],'perspective',true)+'<button data-gift="book" class="choice bookLink">海湾纪念册　›</button>';
   }
   if(p==='activity')html=activity();
-  if(p==='places')html='<h2>去哪里</h2><h3>步行</h3>'+grid([['tower',action('atTop')?'走下灯塔':'登上灯塔'],['garden','郁金香田'],['grove','林间野餐地'],['board','公告牌'],['toDeck','露台茶桌'],['toPier','海上钓台']],'',true)+
-   '<h3>直达</h3>'+grid([['windowseat','窗前书桌'],['home','露台'],['room','木屋'],['pier','海上钓台'],['beachclub','伞滩'],['surf','浅湾'],['pool','潮池'],['meadow','野菊坡'],...action('scenes')]);
+  if(p==='places')html='<h2>去哪里</h2><h3>步行</h3>'+grid([['tower',action('atTop')?'走下灯塔':'登上灯塔'],['garden','郁金香田'],['grove','林间野餐地'],['forest','山顶纪念林'],['villa','棋牌别墅'],['board','公告牌'],['toDeck','露台茶桌'],['toPier','海上钓台']],'',true)+
+   '<h3>直达</h3>'+grid([['windowseat','窗前书桌'],['home','露台'],['room','木屋'],['hall','棋牌大厅'],['pier','海上钓台'],['beachclub','伞滩'],['surf','浅湾'],['pool','潮池'],['meadow','野菊坡'],...action('scenes')]);
   if(p==='views'){
    const saved=action('hasview');
    html='<h2>取景</h2>'+grid([['snap','下载明信片'],['bookmark',saved?'更新机位':'收藏机位'],['quiet','静驻欣赏'],['journal','海边小记']],'',true)+
@@ -124,16 +125,21 @@ export function hud(options,action,solo=false){
   if(p==='climate')html='<h2>海湾天气</h2><div class="weatherNow"><strong id="weatherNow">'+action('conditions')+'</strong><time>北京时间</time></div><p>天气和潮位随北京时间变化，全湾同步。</p>';
   if(p==='guide')html='<h2>设置</h2><h3>画质</h3>'+grid([['auto','自动'],['high','精细'],['low','省电']],'quality')+'<h3>镜头</h3>'+grid([['normal','自然'],['still','减晃']],'motion',true)+
    '<h3>海浪音量</h3>'+grid([['soft','轻'],['normal','适中'],['full','清晰']],'volume')+
-   '<details><summary>操作与快捷键</summary><p>点地行走，拖动环顾，滚轮或双指缩放。<br>写沙时右键或双指转向。</p><p>WASD 行走　空格 起坐　Esc 退出<br>E 附近互动　V 视角　C 角色　G 招呼　B 公告<br>F 全屏　H 隐藏　P 取景　Q 静驻</p></details>';
+   '<details><summary>操作与快捷键</summary><p>点地行走，拖动环顾，滚轮或双指缩放。<br>写沙时右键或双指转向。</p><p>WASD 行走　空格 起坐　Esc 退出<br>I 小仓库　E 附近互动　V 视角　C 角色　G 招呼　B 公告<br>F 全屏　H 隐藏　P 取景　Q 静驻</p></details>';
   if(p==='book')html='<h2>潮汐随笔</h2><p>潮水退了。风吹过花田，灯塔下的小路露了出来。</p>'+grid([['tower','去灯塔'],['journal','小记']],'',true);
   if(p==='card')html='<h2>海湾明信片</h2>'+grid([['snap','保存当前风景']]);
   if(p==='journal')html='<h2>海边小记</h2>'+action('notes')+grid([['kept','海湾纪念册']],'',true);
+  if(p==='club')html=action('clubHtml');
+  if(p==='chest')html=action('chestHtml');
   if(p==='patron')html=action('patronHtml');
   $('content').innerHTML=html;panel.scrollTop=0;
   if(p==='profile'&&$('nickname'))$('nickname').value=options.nickname;
  }
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;dismiss();
+  if(b.dataset.pack!==undefined)return action('chestCmd',b.dataset.pack);
+  if(b.dataset.club!==undefined)return action('clubCmd',b.dataset.club);
+  if(b.id==='returnClub')return action('club');
   if(b.dataset.gift!==undefined)return action('patronCmd',b.dataset.gift);
   if(b.dataset.peer!==undefined)return action('peer',b.dataset.peer);
   if(b.id==='reply'){$('reply').hidden=true;return action('peer',replyId)}

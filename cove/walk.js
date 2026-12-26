@@ -10,6 +10,7 @@ export function shorelinePaths(ocean,house,nature,state,resort,marina,cape){
  const stairs=(x,z)=>x>=-2.15&&x<=.85&&z>=4.2&&z<6.6;
  const pier=marina?.contains||((x,z,pad=0)=>z>=-19.36+pad&&z<=.8&&Math.abs(x+2)<(z< -16.48?1.87:1.02)-pad);
  function surface(x,z){
+  if(x>=11.8&&x<=41.2&&z>=12.3&&z<=28.7&&cape?.clubFloor)return cape.clubFloor;
   if(deck(x,z))return 2.1;
   if(stairs(x,z))return 1.15+(z-4.2)*.95/2.4;
   if(pier(x,z))return .903;

@@ -549,7 +549,7 @@ export function createNature(T, scene, ocean, register) {
     }
     // Bare sand on both sides of the jetty. Retain small ledges at the
     // tidal pool and a single weathered outcrop under the distant bluff.
-    for(const pars of [[8.12,-6.62,.74,5,1.08],[-31,-13.5,1.45,7,1.92],[11,14,1.06,6,1.42],[-15,20,1.14,5,1.35],[25,15.6,1.34,7,2.2]])cluster(...pars);
+    for(const pars of [[8.12,-6.62,.74,5,1.08],[-31,-13.5,1.45,7,1.92],[9.2,14,1.06,6,1.42],[-15,20,1.14,5,1.35],[45.6,17.9,1.34,7,2.2]])cluster(...pars);
     // Low broken sills share the grain, strata and contact shadows of the headland.
     const previousSeed=seed;
     for(const [cx,cz,n,scale] of [[4.64,-4.56,11,.21],[5.12,-4.92,8,.12],[5.93,-4.88,10,.21],[6.55,-4.43,16,.27],[6.47,-3.88,6,.11],[5.92,-3.69,6,.067],[4.98,-3.79,9,.073]]){
@@ -780,6 +780,11 @@ export function createNature(T, scene, ocean, register) {
       if(!near&&z>20&&z<30&&Math.abs(x)<6.2){
         x=Math.sign(x||1)*(6.5+.56*sin(z));z+=3.3;
       }
+      // Preserve the procedural grove's other trees and random sequence.
+      // Move only those in the new club or orchard to their outer shelter belts.
+      if(x>9.8&&x<43&&z>9.2&&z<31.6)z=32.4+.28*(z-9);
+      if(x>20&&x<28&&z>5.6&&z<9.3)x=18.4+.45*sin(z);
+      if(x> -36.6&&x< -27.7&&z>8.75&&z<22.48)z=23.4+.29*(z-8);
       const foot=v(x,ground(x,z)-.16,z),phase=r(0,6.28),bark=pick([0x675d50,0x584a3f,0x705b49,0x584d43]);
       const tint=pick([0x445634,0x405a46,0x4c603e,0x3e553e,0x344d38]);
       const path=f=>foot.clone().add(v(h*(bend*f+.067*sin(f*7+phase)*f),h*f,h*(.15*f+.04*sin(f*9))));
@@ -873,7 +878,7 @@ export function createNature(T, scene, ocean, register) {
       for(let j=0;j<4;j++){
         const dx=x+r(-.77,.77),dz=z+r(-.78,.78),s=size*r(.67,1.17);
         const clump=[dx,ground(dx,dz)+s*.27,dz,s,s*r(.51,.79),s*r(.64,1.2),tilt(0,r(0,6),r(-.2,.2)),color(pick([0x6a793f,0x3d5737,0x677845,0x536237]),r(.6,1.06))];
-        if(!(Math.abs(dx)<6.5&&dz>16.8||dx< -7.5&&dz<12.7))brush.push(clump);
+        if(!(Math.abs(dx)<6.5&&dz>16.8||dx< -7.5&&dz<12.7||dx>10.3&&dz>10.8||Math.abs(dx-24)<3.28&&dz>6))brush.push(clump);
       }
     }
     const barkMat=reliefMaterial(`
@@ -954,6 +959,7 @@ export function createNature(T, scene, ocean, register) {
           if(Math.abs(x)<3.9&&z<28.12||Math.abs(x)>5.52&&z<21.1)continue;
         }else{
           const p=3.1+1.25*sin((x+8)*.32),trail=p+(-3-p)*smooth(23,37,-x);
+          if(Math.abs(x+32)<3.93&&z>7.98&&z<21.75)continue;
           if(Math.abs(z-trail)<1.94||Math.hypot(x+41,z+3)<4.68||x> -30.5&&z> -2.9&&z<11.8)continue;
         }
         const y=ground(x,z);
@@ -995,6 +1001,7 @@ export function createNature(T, scene, ocean, register) {
     }
     blooms.part(pebble,0xffb833,.053,.643,.027,.015,.013,.016);
     function tuft(x,z,h,flowersProb){
+      if(x>11.05&&z>11.46||Math.abs(x-24)<2.12&&z>6||Math.abs(x+32)<3.46&&z>8.45&&z<21.55)return;
       if(beachStrip(x,z)||x>7.6&&z>-.95&&z<.72||x< -7.16&&z<11.3) return;
       if(Math.abs(x)<4.55&&z>19.8&&z<28.4||Math.abs(x)<6.76&&z>17.7&&z<20.9||Math.abs(Math.abs(x)-6.31)<.56&&z>4&&z<19.3)return;
       const y=ground(x,z)-.034,a=r(0,TAU),stretch=r(.71,1.39);

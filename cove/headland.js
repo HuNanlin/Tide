@@ -387,6 +387,85 @@ export function headland(T,scene,ocean,register){
    if(big)picnic.add(rod,bark,p.x,p.y-.269,p.z,.036,.027,.036);
   }
  }
+ // Follow the two paths around the house, bending back to the picnic
+ // clearing. All luminaires share one opaque batch and one glow pass.
+ const pearl=new T.SphereGeometry(1,7,5);
+ const toLocal=(x,z,height)=>v(x,ocean.ground(x,z)+height-2.36,z-24.7);
+ function mast(x,z,height,r=.046){
+  const foot=toLocal(x,z,-.12),tip=toLocal(x,z,height);
+  const base=foot.y;
+  picnic.line(foot,tip,r,bark);
+  picnic.add(rod,teal,x,base+.37,tip.z,r*1.21,.58,r*1.21);
+  for(const y of [base+.67,tip.y-.063])picnic.add(rod,brass,x,y,tip.z,r*1.42,.055,r*1.42);
+  picnic.add(sphere,brass,x,tip.y+.04,tip.z,r*1.33,r*.96,r*1.33);
+  colliders.push([x-r-.075,x+r+.075,z-r-.075,z+r+.075]);
+  return tip;
+ }
+ function jewel(p,r,c,drop=.07){
+  const h=p.y-drop;
+  if(drop>.033)picnic.add(rod,iron,p.x,p.y-drop*.5,p.z,.008,drop,.008);
+  lanterns.add(pearl,c,p.x,h,p.z,r,r*1.32,r);
+  bulbs.push(p.x,h,p.z);
+  if(r>.082){
+   for(const side of [-1,1])picnic.add(rod,teal,p.x,h+r*1.22*side,p.z,r*.52,.036,r*.52);
+   for(const side of [-1,0,1])picnic.add(rod,brass,p.x,h+side*r*.67,p.z,r*(side?.89:1.01),.008,r*(side?.89:1.01));
+   picnic.add(rod,0xce4d31,p.x,h-r*1.77,p.z,.012,r*.87,.012);
+  }
+ }
+ function strand(a,b,sag,spacing,style=0){
+  let prev=a;
+  const count=Math.max(3,Math.ceil(a.distanceTo(b)/spacing));
+  for(let j=1;j<=count;j++){
+   const f=j/count,p=a.clone().lerp(b,f);p.y-=4*f*(1-f)*sag;
+   picnic.line(prev,p,.006,cable);prev=p;
+   if(j===count)continue;
+   if(style===1&&j%5===2)jewel(p,.099,0xff9760,.183);
+   else if(style===2&&j%3===1){
+    const n=3+(j%4);
+    for(let k=0;k<n;k++){
+     const u=p.clone();u.y-=k*.147;
+     jewel(u,k===n-1?.043:.029,k%2?0xffd381:0xffefd9,.147);
+    }
+   }else jewel(p,j%3?.032:.051,j%3?0xffcc71:0xfff2d0,j%3?.028:.053);
+  }
+ }
+ // A loose canopy over the long table, with a lower veil of lights
+ // across the dark pine trunks. No cables cross below head height.
+ const high=v(0,3.91,.084);
+ for(const p of uprights)strand(p,high,.211,.34);
+ jewel(high,.164,0xffad6f,.72);
+ for(const side of [-1,1]){
+  const a=mast(side*4.16,21.28,3.36),b=mast(side*4.16,28.18,3.63);
+  strand(a,b,.42,.338,1);
+  strand(a,uprights[side<0?0:1],.136,.27);
+  strand(b,uprights[side<0?2:3],.11,.26);
+  const shift=side<0?0:.34;
+  let prev;
+  for(const [i,z] of [5.05,8.49,11.93,15.37,18.63].entries()){
+   const x=side*(7.22+.089*cos(z))+shift;
+   const top=mast(x,z,3.12+.12*sin(i));
+   if(prev)strand(prev,top,.245,.33,1);
+   const hook=v(side*5.345+shift,top.y+.38,top.z-.18);
+   if(i===0||i===4){
+    if(!i)hook.set(side*3.12,2.13,-18.18);
+    else hook.set(4.7*side,2.33,17.95-24.7);
+   }
+   strand(top,hook,.19,.358,1);
+   jewel(top,.102,0xffbc72,.116);
+   prev=top;
+  }
+  strand(prev,a,.256,.32,1);
+  for(const [i,z] of [6.57,10.13,13.64,17.21,19.74,22.43,25.05,27.38].entries()){
+   const x=i<4?side*7.055+shift:i===4?side*4.95:side*3.81;
+   const b=mast(x,z,.58,.051);
+   lanterns.add(rod,0xffd681,x,b.y+.12,b.z,.078,.182,.078);
+   picnic.add(rod,teal,x,b.y+.23,b.z,.119,.037,.119);
+   picnic.add(sphere,brass,x,b.y+.262,b.z,.049,.027,.049);
+   bulbs.push(x,b.y+.13,b.z);
+  }
+ }
+ strand(toLocal(-4.16,28.18,3.6),toLocal(4.16,28.18,3.6),.318,.297,2);
+ strand(toLocal(-4.16,21.28,3.3),toLocal(4.16,21.28,3.3),.46,.401,1);
  const glowGeo=new T.BufferGeometry();
  glowGeo.setAttribute('position',new T.Float32BufferAttribute(bulbs,3));
  const halo=new T.Points(glowGeo,new T.ShaderMaterial({
@@ -394,11 +473,11 @@ export function headland(T,scene,ocean,register){
   vertexShader:`void main(){
    vec4 pos=modelViewMatrix*vec4(position,1.);
    gl_Position=projectionMatrix*pos;
-   gl_PointSize=clamp(355./max(.01,-pos.z),5.,112.);
+   gl_PointSize=clamp(395./max(.01,-pos.z),5.,134.);
   }`,
   fragmentShader:`uniform float dim;void main(){
    vec2 d=gl_PointCoord-.5;
-   gl_FragColor=vec4(1.,.61,.21,dim*.42*exp(-19.*dot(d,d)));
+   gl_FragColor=vec4(1.,.61,.21,dim*(.42*exp(-38.*dot(d,d))+.165*exp(-16.*dot(d,d))));
   }`
  }));
  clearing.add(halo);
@@ -609,6 +688,7 @@ export function headland(T,scene,ocean,register){
   const x=-7.82-rand()*47,z=-12.1+rand()*25.7;
   const y=ocean.ground(x,z),p=3.1+1.25*sin((x+8)*.32);
   const a=max(0,min(1,(-x-23)/14)),trail=p+(-3-p)*a*a*(3-2*a);
+  if(abs(x+32)<3.36&&z>7.8||abs(x+32)<.92&&z>-.2)continue;
   if(y<1.02||abs(z-trail)<.81||hypot(x-x0,z-z0)<4.26||z<-.22+.21*(x+10))continue;
   const h=(.54+rand()*(x<-26?1.07:.45))*(.84+.18*cos(.62*x-z));
   grass.push([x,y,z,h,h,h,rand()*tau,rgb(0xf7ffeb,.68+rand()*.46)]);
@@ -624,6 +704,7 @@ export function headland(T,scene,ocean,register){
   for(let j=0;j<13;j++){
    const a=j*2.4+rand()*.35,r=clump*rand(),x=cx+cos(a)*r,z=cz+sin(a)*r;
    const h=.61+rand()*.88,y=ocean.ground(x,z);
+   if(abs(x+32)<3.21&&z>8.57&&z<21.5)continue;
    if(j<3&&rand()<.67){
     const item=[x,y-.022,z,h,h,h,a];
     stems.push([...item,rgb(0xa6ca68,.78+rand()*.43)]);
@@ -682,7 +763,7 @@ export function headland(T,scene,ocean,register){
   glass.emissiveIntensity=dark*2.12;
   lanternMat.color.setRGB(.91+dark*1.96,.92+dark*.27,.90-dark*.44);
   halo.visible=dark>.02&&!env.low;halo.material.uniforms.dim.value=dark;
-  picnicMat.emissiveIntensity=dark*.153;
+  picnicMat.emissiveIntensity=dark*.211;
   vines.visible=hypot(player.x,player.z-18)<(env.low?15:23);
   windowMaterial.color.setRGB(.64+2.58*dark,.72+1.11*dark,.78-.33*dark);
   beacon.visible=dark>.025;beacon.rotation.y=(roomNow%17500)*tau/17500;
@@ -696,5 +777,5 @@ export function headland(T,scene,ocean,register){
    mesh.count=env.low?Math.ceil(size*.63):size;
   }
  };
- return {update,pass,height,zone,colliders,base,top,garden,grove,benches,furniture,waypoints,center:{x:x0,z:z0}};
+ return {atelier:{Batch,v,box,rod,sphere,rgb},update,pass,height,zone,colliders,base,top,garden,grove,benches,furniture,waypoints,center:{x:x0,z:z0}};
 }

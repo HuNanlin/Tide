@@ -2,14 +2,14 @@
 // Add them to the walking grid before its spatial cache is built.
 function plots(){
  const rows={tulips:[],trees:[]},heads={
-  tulips:{x:-15,z:3.32,a:Math.PI}, trees:{x:-1.74,z:22.36,a:Math.PI-.48}
+  tulips:{x:-15,z:3.32,a:Math.PI}, trees:{x:-32,z:10.73,a:Math.PI}
  };
  for(let i=0;i<12;i++){
   const x=-15+(i<6?1:-1)*(.81+.5*(i<6?5-i:i-6));
   const z=3.1+1.25*Math.sin((x+8)*.32)+.88;
   rows.tulips.push({x,z,a:Math.PI-Math.atan(.4*Math.cos((x+8)*.32))});
   const side=i<6?-1:1;
-  rows.trees.push({x:side*(3.62+.043*Math.sin(3*i)),z:[21.15,22.2,23.51,24.67,25.85,27.42][i%6],a:-side*Math.PI/2});
+  rows.trees.push({x:-32+side*(2.36+.09*Math.sin(3*i)),z:11.8+(i%6)*1.72,a:-side*Math.PI/2});
  }
  return {heads,rows};
 }
@@ -213,7 +213,7 @@ export function keepsakes({T,scene,hotspot,path,ocean,cape,player}){
   }
   add(main,b.bake(),body);
   const id=trees?25:24;
-  paint(id,trees?'种一棵树':'认领郁金香',trees?'林 间 纪 念 园':'海 湾 花 圃');
+  paint(id,trees?'种一棵树':'认领郁金香',trees?'山 顶 纪 念 林':'海 湾 花 圃');
   plaque(main,id,0,.89,.026,.78);
   hotspot(main,tag);
   for(const [i,o] of rows[tag].entries()){
@@ -293,7 +293,7 @@ export function keepsakes({T,scene,hotspot,path,ocean,cape,player}){
 keepsakes.prepare=cape=>{
  const {heads,rows}=plots();
  function box(o,w,d){cape.furniture.push([o.x-w,o.x+w,o.z-d,o.z+d])}
- for(const p of rows.trees)box(p,.27,.28);
+ for(const p of rows.trees)cape.colliders.push([p.x-.275,p.x+.275,p.z-.285,p.z+.285]);
  box(heads.trees,.34,.16);box(heads.tulips,.33,.12);
 };
 

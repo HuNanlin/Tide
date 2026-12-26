@@ -42,10 +42,19 @@ function ground(x,z) {
     const swell=fade(1.7,10,d)*rise*(5.1+.21*sin(.54*x+z*.37)+.22*sin(.53*z)+.11*sin(.87*x-.7*z));
     const inland=fade(17,29,z)*(1-fade(8,21,-x))*(.6*sin(.34*x+.2*z)+.22*sin(.75*x-.23*z));
     const height=y+swell+inland+2.37*(1-fade(4.8,12.5,radius));
-    return height+(8.35-height)*(1-fade(4.65,8.7,radius));
+    // A terrace above the flower field preserves the bluff's outline.
+    const bench=(1-fade(3.49,7.31,abs(x+32)))*(1-fade(5.85,9.7,abs(z-15.6)));
+    return height+(8.35-height)*(1-fade(4.65,8.7,radius))+(6.01-height)*bench;
   }
   const inlandY=y + hill*(4.2 + .89*sin(x*.21+z*.14)+.65*sin(z*.6-x*.2) +.23*sin(x*1.25+z*.38))
     + fade(17,29,z)*(.6*sin(.34*x+.2*z)+.22*sin(.75*x-.23*z));
+  // Grade a broad dune below the games house. The apron reaches the
+  // shoreline without stairs. The west and north banks remain continuous.
+  if(x>5.85&&x<50&&z>6.4&&z<40){
+    const terrace=fade(5.85,11.7,x)*(1-fade(42,50,x))*(1-fade(30.3,40,z));
+    const apron=z<11.9?1.24+2.91*fade(6.4,11.9,z):4.15;
+    return inlandY+terrace*(apron-inlandY);
+  }
   // Small level terrace beneath the table. Blend into the forest floor.
   if(z<19.7||z>29.7||abs(x)>5.6)return inlandY;
   return 2.36+(inlandY-2.36)*fade(1,2,max(abs(x)/2.8,abs(z-24.7)/2.49));
@@ -382,6 +391,17 @@ function sandMaterial(T,uniforms) {
           earth*=1.-west*.22*sunMeadow;
           earth*=.78+.22*smoothstep(2.14,3.9,cape);
         }
+        if(p.x< -27.&&p.y>0.){
+          float gate=abs(p.x+32.+.34*sin(1.8*p.y)*(1.-smoothstep(5.9,8.6,p.y)));
+          float grove=1.-smoothstep(.64,1.03,gate+.14*(grit.b-.5));
+          float lawn=(1.-smoothstep(2.93,3.47,abs(p.x+32.)))*(1.-smoothstep(5.65,6.28,abs(p.y-15.84)));
+          earth=mix(earth,vec3(.185,.33,.08)*(.67+.6*grit.b),lawn);
+          track=max(track,grove*(1.-smoothstep(20.15,21.25,p.y)));
+        }
+        if(p.y>5.8&&p.x>19.){
+          float ascent=1.-smoothstep(1.13,1.65,abs(p.x-24.)+.28*(macro.b-.5));
+          track=max(track,ascent*smoothstep(5.8,7.2,p.y)*(1.-smoothstep(12.5,13.,p.y)));
+        }
         earth=mix(earth,vec3(.43,.315,.167)+.16*grit.b,track*.86);
         vec3 albedo=mix(pale,earth,meadow)*tint;
         albedo*=mix(vec3(1.),vec3(.394,.377,.346),.74*wet+.26*damp);
@@ -415,8 +435,20 @@ function sandMaterial(T,uniforms) {
           vec2 center=vec2(abs(p.x),abs(p.y-24.7));
           vec2 light=max(vec2(0.),center-vec2(2.9,2.1));
           float band=min(abs(center.x-2.9),abs(center.y-2.1));
-          float glow=(.082+.041*exp(-.5*band*band))*exp(-.74*dot(light,light));
+          float glow=(.235+.094*exp(-.5*band*band))*exp(-.74*dot(light,light));
           outgoingLight+=vec3(1.,.56,.22)*albedo*glow*uNight;
+        }
+        if(uNight>.008&&p.y>3.&&p.y<24.&&abs(p.x)<10.){
+          float path=abs(p.x)-6.35;
+          float lane=exp(-1.3*path*path)*smoothstep(3.5,5.3,p.y)*(1.-smoothstep(17.8,20.,p.y));
+          float bend=p.y-20.75+.43*abs(p.x);
+          float arch=exp(-.94*bend*bend)*(1.-smoothstep(5.85,7.45,abs(p.x)));
+          float light=.28*lane*(.76+.24*cos(1.82*p.y))+.23*arch*(.78+.22*cos(2.4*p.x));
+          outgoingLight+=vec3(1.,.51,.16)*albedo*light*uNight;
+        }
+        if(uNight>.01&&p.x>18.&&p.y<12.8&&p.y>4.){
+          vec2 line=vec2(1.33-abs(p.x-24.),p.y-clamp(p.y,6.9,11.85));
+          outgoingLight+=vec3(.37,.19,.056)*uNight*albedo*exp(-.84*dot(line,line));
         }
         if (wet>.02) {
           vec3 eye=normalize(cameraPosition-vSand);

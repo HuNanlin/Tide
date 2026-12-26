@@ -78,7 +78,8 @@ export function climate(T,scene,renderer,options){
    const gust=.13+.034*Math.sin(t*.79)+.011*Math.sin(t*1.95);
    for(let i=0;i<count;i++){
     const [x,z,offset,rate]=seeds[i],y=9-((offset+t*8*rate)%9),X=x+1-gust*y+anchorX,Z=z+1.7+anchorZ;
-    const under=Z>6.12&&Z<18&&X> -5.56&&X<6.08&&y+y0<5.32;
+    const under=Z>6.12&&Z<18&&X> -5.56&&X<6.08&&y+y0<5.32||
+            Z>11.95&&Z<29.05&&X>11.45&&X<41.55&&y+y0<7.92;
     const len=(.042+.116*rate)*Math.min(1,.28*Math.hypot(X-player.x,Z-player.z));
     const j=i*6;positions[j]=X;positions[j+1]=under?-10:y+y0;positions[j+2]=Z;
     positions[j+3]=X-gust*len;positions[j+4]=positions[j+1]+len;positions[j+5]=Z;

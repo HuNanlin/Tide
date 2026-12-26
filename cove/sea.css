@@ -240,3 +240,102 @@ nav{width:min(95vw,375px);justify-content:space-around;padding:4px 8px}nav butto
  #ui:has(#exitdesk:not([hidden])):not(:has(#panel:not([hidden]))) #nearby:not([hidden]){bottom:77px}
  #panel[data-page=patron]{max-height:calc(100% - 28px)}
 }
+
+/* Small luggage tag at left. Larger paper and felt surfaces only when opened. */
+#chest,#returnClub{position:absolute;left:var(--edge);border-radius:24px;font-size:12px;min-height:37px;padding:8px 15px;gap:8px;letter-spacing:.06em}
+#chest{top:calc(108px + max(env(safe-area-inset-top),clamp(22px,4vh,44px)))}
+#returnClub{top:calc(154px + max(env(safe-area-inset-top),clamp(22px,4vh,44px)));background:#153e40e6}
+#chest:hover,#returnClub.turn{background:#f6dfaa;color:#20453f}
+#ui:has(#panel:not([hidden])) :is(#returnClub,#chest){display:none}
+#toast{z-index:9}
+#panel:is([data-page=chest],[data-page=club]){
+ --paper:#fff6df;--sea:#183e3f;--honey:#ffdfa6;--pine:#24534e;
+ z-index:6;top:50%;bottom:auto;left:50%;right:auto;transform:translate(-50%,-50%);
+ max-height:calc(100dvh - 40px);width:min(620px,95vw);max-width:calc(100% - 20px);padding:0;
+ background:radial-gradient(ellipse at 32% 0,#345957,#133536 60%,#102b30);box-shadow:0 22px 80px #041c2066;
+ scrollbar-width:thin;overscroll-behavior:contain;animation:none;touch-action:pan-y;
+}
+#panel[data-page=chest]{width:415px;background:linear-gradient(122deg,#fff9eb,#f2e3c7);color:#284e49}
+#panel:is([data-page=chest],[data-page=club]) #close{z-index:3;top:9px;right:10px;background:#81988825}
+.chestPaper,.clubPaper{padding:22px 25px;letter-spacing:.03em}
+:is(.chestPaper,.clubPaper)>small{font:11px/1.7 Georgia,"Microsoft YaHei",serif;letter-spacing:.16em;opacity:.75}
+#panel :is(.chestPaper,.clubPaper) h2{margin:5px 30px 15px 0;font:600 clamp(16px,3.4vw,21px)/1.45 "STSong","SimSun",serif;letter-spacing:.08em}
+#panel .chestPaper p{color:#516e64}
+.storageGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:15px 0}
+.storageGrid>*{color:#9da18d;aspect-ratio:1;display:flex;justify-content:center;align-items:center;border-radius:12px;background:#6447210c;border:1px solid #65512b19;font:12px Georgia}
+.storageGrid button{background:#fffff599;flex-direction:column;gap:0;color:#2e534d}
+.storageGrid button:is(:hover,.chosen){border-color:#cc9760;box-shadow:0 2px 8px #a87a3833}
+.storageGrid svg{width:65%}.storageGrid small{font:10px/1.5 "Microsoft YaHei"}
+.chestPaper section{padding:13px;border-block:1px solid #725b3d2b;margin-bottom:10px}
+.chestPaper section small{margin-left:12px}
+.bar,.peerList,.cards,.river,.sets{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center}
+.bar{margin:10px 0}.bar:empty{display:none}
+.chestPaper .bar button,.clubPaper .lbtn{border-radius:20px;min-height:36px;background:#ffffff13;border:1px solid #fff2;padding:8px 16px;font-size:13px}
+.chestPaper .bar button{background:#214d48;color:#fff6dd}
+.clubPaper h3,.clubPaper summary{font-size:13px;color:var(--honey);margin:14px 0 8px}
+.clubPaper summary{cursor:pointer}.clubPaper .lbtn:hover:not(:disabled){background:#ffffff28}
+.clubPaper .lbtn.lit{color:var(--honey);border-color:#efd192b0;background:#ffdc9015}
+.clubPaper .lbtn.gold,.clubPaper .lbtn.gold:hover:not(:disabled){color:#173733;background:linear-gradient(120deg,#fff1c4,#efc078);font-weight:600}
+.clubPaper .lbtn.link{color:#d8e1d8;font-size:12px;border:0;background:none;padding:4px 10px;min-height:24px;text-decoration:underline;text-underline-offset:4px}
+.clubPaper button:disabled:not(.piece,.cell){opacity:.48;cursor:default}
+.louGrid,.variants,.louSeats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.louGrid .lbtn,.variants .lbtn{flex-direction:column;border-radius:13px;gap:5px;padding:11px 2px;min-height:82px}
+.louGrid strong{font:600 17px "STSong","SimSun",serif}
+.louGrid small,.variants i{font:16px Georgia;color:var(--honey)}
+.louGrid span,.variants small{font-size:11px;opacity:.76}
+.louGrid .waiting{background:#44997e48}.louGrid :is(.playing,.break,.final){background:#cc9e5b29}
+.variants{grid-template-columns:repeat(4,1fr);margin:18px 0}.variants i{font-size:25px;line-height:30px}
+.louSeats{grid-template-columns:repeat(auto-fit,minmax(21%,1fr))}
+.seatName,.clubNote,.invite{border-radius:12px;background:#ffffff0a;border:1px solid #ffffff13;padding:8px 10px;min-width:0}
+.seatName b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;margin:3px 0}
+.seatName small,.seatName span{font-size:11px;opacity:.8}
+.seatName.active{border-color:#f6daa2;background:#d8ae5417}.seatName.mine b,.clubNote{color:#ffe2a7}
+.invite,.clubNote{margin-bottom:10px;line-height:1.6}
+.turnLabel,.bidding,.mat{font-size:13px;font-weight:500;color:#ffdfaa;text-align:center;margin:10px auto}
+.turnLabel time,.results small{opacity:.7;font:12px Georgia,"Microsoft YaHei";margin-left:10px}
+.mat{min-height:55px;display:grid;align-content:center;gap:8px;background:radial-gradient(ellipse,#315f54,#244b43);border:1px solid #bfc99f35;border-radius:14px;padding:9px;margin-bottom:17px}
+.cards{gap:14px 4px;margin:18px 0 10px}.cards .lbtn,.river .lbtn{flex-direction:column;gap:1px;padding:0;min-height:0;border-radius:6px;width:41px;height:58px;
+ background:linear-gradient(130deg,#fffef6,#f7e3ba);color:#202f34;box-shadow:0 3px 0 #bda789,0 5px 6px #09232a40;transition:transform .14s}
+.cards .piece strong{font:bold 19px Georgia,'SimSun'}.cards .piece.tile strong{font:700 20px 'KaiTi','SimSun'}
+.cards .piece.tile,.river .piece.tile{font:700 15px 'STKaiti','KaiTi','SimSun';height:54px;width:35px;box-shadow:0 4px 0 #699686,0 7px 4px #0b242838}
+.clubPaper .piece.rust{color:#b94331}.clubPaper .piece.jade{color:#147060}.clubPaper .piece.blue{color:#245f94}
+.clubPaper .piece:hover:not(:disabled){background:#fff8db;transform:translateY(-4px)}
+.clubPaper .piece.picked,.clubPaper .piece.picked:hover{transform:translateY(-9px);outline:2px solid #f3aa45;background:#ffe298}
+.clubPaper .piece:disabled,.clubPaper .cell:disabled{cursor:default;opacity:1}
+.river,.sets{font-size:11px;gap:3px}
+.clubPaper .river .lbtn.piece{width:25px;height:34px;font-size:11px;box-shadow:none;border-radius:3px}
+.sets{margin-top:6px;color:#ecd7ae;gap:6px}
+.xiangqi,.starboard{position:relative;margin:9px auto;isolation:isolate}
+.xiangqi{width:min(97%,43vh,408px);aspect-ratio:9/10;background:repeating-linear-gradient(177deg,#b684390d 1px,transparent 7px),linear-gradient(130deg,#ffdda1,#dca256);border-radius:8px;box-shadow:inset 0 0 8px #6e401b87,0 3px 0 #905929}
+.xiangqi>svg{width:100%;height:100%;stroke:#693817;stroke-width:.25}
+.xiangqi i{position:absolute;inset:45% 5%;font:600 min(5vw,2.7vh) 'STKaiti','KaiTi','SimSun';color:#874c2d;align-items:center;justify-content:center;letter-spacing:.26em}
+.cell{position:absolute;translate:-50% -50%;border-radius:50%;aspect-ratio:1;width:9.6%;line-height:1}
+.xiangqi .cell:not(.blank){background:radial-gradient(circle at 40% 20%,#fff5ca,#f7cb83 80%);color:#142931;border:1px solid;outline:1px solid;outline-offset:-4px;font:700 min(4.7vw,2.75vh,23px) 'KaiTi','SimSun';box-shadow:1px 2px 2px #60451b87}
+.xiangqi .cell.red:not(.blank){color:#b42719}
+.starboard{width:min(100%,49vh,440px);aspect-ratio:1.05;background:radial-gradient(ellipse,#4b8075,#194942 74%);border-radius:40%}
+.starboard .cell{background:#11302c99;box-shadow:inset 0 2px 3px #0019158a,0 1px 0 #dad9af4f;width:5.78%}
+.starboard .north{outline:1px solid #ff978677}.starboard .south{outline:1px solid #8beeff88}
+.starboard .red{background:radial-gradient(circle at 33% 24%,#fff1c5,#f07953 31%,#a5332c 74%)}
+.starboard .black{background:radial-gradient(circle at 33% 24%,#ecfff6,#6ae4e6 31%,#1382a2 74%)}
+.cell.trail:after,.cell.dest:after,.cell.chosen:after{content:'';position:absolute;inset:-5%;border:2px solid #f3b645;border-radius:50%;box-shadow:0 0 6px #ffd68d}
+.cell.dest:after{inset:15%;background:#3fcea0ba;border:2px solid #fff9cf}
+.cell.chosen:after{background:#f6be5b5c;border-color:white}
+.results>div{display:grid;grid-template-columns:34px 1fr auto auto;align-items:center;gap:10px;border-bottom:1px solid #fff2;padding:12px 0;font-size:13px}
+.results>div:first-child{color:var(--honey)}.results b{font:italic 23px Georgia}.ledger{font-size:12px;opacity:.8;line-height:1.9;margin-top:14px}
+@media(max-width:780px){
+ #chest{top:calc(49px + max(16px,env(safe-area-inset-top)));min-height:34px;left:calc(var(--edge) + 111px);padding:4px 10px;font-size:11px}
+ #returnClub{top:calc(91px + max(16px,env(safe-area-inset-top)));min-height:33px}
+ .chestPaper,.clubPaper{padding:16px 13px}.storageGrid{gap:4px}.storageGrid small{font-size:9px}
+ .louGrid{grid-template-columns:repeat(2,1fr)}.louGrid .room{min-height:55px;display:grid;grid-template-columns:24px auto;gap:2px 7px}
+ .louGrid .room span{grid-column:1/3}
+ .variants{grid-template-columns:repeat(2,1fr)}
+ .louSeats{gap:4px}.seatName{padding:6px 4px}.seatName :is(small,span){font-size:10px;letter-spacing:0}
+ .seatName b{font-size:11px}.bar{gap:5px}
+ .cards .lbtn.piece{width:34px;height:46px;font-size:12px}.cards .lbtn.piece strong{font-size:16px}
+ #panel[data-page=club]{max-height:calc(100dvh - 20px)}.clubPaper .bar button{padding:7px 11px}
+ .results>div{gap:6px;grid-template-columns:16px 1fr auto auto}
+}
+@media(max-height:570px){
+ #chest{top:calc(46px + max(env(safe-area-inset-top),20px));left:calc(var(--edge) + 122px)}
+ .xiangqi,.starboard{width:min(84vw,320px)}.xiangqi .cell:not(.blank){font-size:18px}
+}

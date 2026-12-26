@@ -611,6 +611,9 @@ export function traveler(T,scene,path,house,nature){
  const fixtures=house.colliders.filter(a=>a[3]-a[2]<.36||a[1]-a[0]<.36||a[2]>16.63);
  function obstruction(x,y,z,door){
   if(y<path.surface(x,z)+.16)return true;
+  // Keep the shoulder boom below the club's lintels and out of its eaves.
+  if(x>11.28&&x<41.72&&z>11.79&&z<29.21&&y>7.26)return true;
+  if(x>11.8&&x<41.2&&(Math.abs(z-18.26)<.18||Math.abs(z-22.74)<.18)&&y>6.46)return true;
   if(y>17.9&&y<19.26&&(x+41)**2+(z+3)**2<2.23**2)return true;
   if(z>6.27&&z<17.9&&x> -5.26&&x<5.77&&y>4.28)return true;
   if(z>6.16&&y>1.77&&y<5.3){
@@ -649,7 +652,7 @@ export function traveler(T,scene,path,house,nature){
    camera.position.y-=ritualWeight*.175;
    camera.rotation.set(pitch-.135*ritualWeight,-yaw,0,'YXZ');reset=true;return;
   }
-  const sun=posture==='sun',lounge=posture==='lounger'||sun,indoors=path.deck(x,z);
+  const sun=posture==='sun',lounge=posture==='lounger'||sun,indoors=path.deck(x,z),clubbed=x>11.7&&x<41.3&&z>11.9&&z<29.1;
   const bench=posture==='chair'&&detail.seatY===.39;
   const a=reset?1:1-Math.exp(-dt*8);
   const settle=lounge||bed||bench?Math.min(a,dt*3.66):a;
@@ -660,13 +663,13 @@ export function traveler(T,scene,path,house,nature){
   const speed=lerp(lounge||bed||bench?2.17:2.46,1.37,byBench);
   orbit+=reset?turn:clamp(turn,-dt*speed,dt*speed);
   const face=sin(orbit),forward=-cos(orbit),phone=camera.aspect<.85;
-  const arm=lerp(bench?3.06:bed?2.22:lounge?phone?3.04:2.24:indoors?2.58:3.66,phone?1.89:1.68,ritualWeight);
+  const arm=lerp(bench?3.06:bed?2.22:lounge?phone?3.04:2.24:indoors?2.58:clubbed?1.95:3.66,phone?1.89:1.68,ritualWeight);
   const want=draw?clamp(1.405-.34*(pitch+1.18),1.16,1.52):clamp((bench?.334:bed?.72:lounge?.73:posture==='seat'?.252:.082)-.86*pitch,-.23,1.42);
   const goal=lerp(want,detail.action==='light'?.31:.41,ritualWeight);
   lift+=reset?goal:clamp(goal-lift,-dt*1.65,dt*1.65);
   const eye=lerp(posture==='stand'?1.23:posture==='sit'?.70:bed?.86:sun?(detail?.seatY??.37)+.31:lounge?.86:1.04,.90,ritualWeight);
   focus+=(eye-focus)*(reset?1:settle);
-  const side=(bench?-.35*Math.sign((z-24.7)*x):bed?.39:lounge?.08:posture==='seat'?.61:indoors?.25:.43)*(phone?.48:1);
+  const side=clubbed&&(z<18.32||z>22.68)?(phone?.36:.59):(bench?-.35*Math.sign((z-24.7)*x):bed?.39:lounge?.08:posture==='seat'?.61:indoors?.25:.43)*(phone?.48:1);
   shoulder+=(lerp(side,detail.action==='light'?.23:-.29,ritualWeight)-shoulder)*(reset?1:Math.min(settle,dt*lerp(16,3.6,byBench)));
   base.set(x,floor+focus,z);
   target.copy(base);target.x+=draw?face*1.13:-forward*shoulder;target.z+=draw?forward*1.13:face*shoulder;
@@ -694,6 +697,7 @@ export function traveler(T,scene,path,house,nature){
     target.x=lerp(target.x,base.x,aperture);
    }
   }
+  if(clubbed)dest.y=Math.min(6.95,dest.y);
   // Hold a gentle downhill view when the ground rises behind the player.
   // Sampling the complete sightline handles the convex shoulder of the hill.
   if(x< -23&&x> -35.8){

@@ -1,5 +1,5 @@
 // All peers use metres in the same scene. One open EventSource owns one seat.
-export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clock,onGreet,onSupport,solo=false}){
+export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clock,onGreet,onSupport,onClub,solo=false}){
  const peers=new Map(),clamp=T.MathUtils.clamp;
  let channel,id='',token='',previous=0,sent='',last=-99,pending=false,first=true;
  let tableUser=null;
@@ -31,6 +31,7 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
     if(m.type==='clock')return;
     clock.refresh();
    }
+   if(m.type==='club'){onClub?.(m);return}
    if(m.type==='support'){onSupport?.(m);return}
    if(m.type==='table'){tableUser=m;return}
    if(m.type==='greet'){
@@ -48,11 +49,11 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
     const self=m.players?.find(p=>p.id===id);
     if(!first)onSupport?.();
     if(first&&self)onPresence(peers.size+1,id,self);
-    first=false;local();
+    first=false;local();onClub?.(null);
    }else if(m.type==='leave'){remove(m.id);onPresence(peers.size+1,id)}
    else receive(m.player||m);
   };
-  channel.onerror=()=>{id='';for(const key of peers.keys())remove(key);local()};
+  channel.onerror=()=>{id='';onClub?.(false);for(const key of peers.keys())remove(key);local()};
  }
  function close(){channel?.close();id='';for(const k of peers.keys())remove(k)}
  function update(t,player,angle,pose,surface,detail,seat){
@@ -118,6 +119,15 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
  update.occupied=seat=>[...peers.values()].some(g=>g.p?.seat===seat);
  update.identity=local;
  update.online=()=>!!id;
+ update.club=async m=>{
+  const me=id;if(!me)throw Error('等待连接海湾');
+  const r=await fetch('/api/v1/club',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...m,id,token}),signal:globalThis.AbortSignal?.timeout?.(8000)});
+  const reply=await r.json();
+  if(me!==id)throw Error('已重新连接');
+  if(reply.state)onClub?.(reply.state);
+  if(!r.ok)throw Error(reply.error||'牌桌暂不可用');
+  return reply
+ };
  update.busy=()=>!!(tableUser?.id&&tableUser.id!==id&&tableUser.until>clock.now());
  update.reserve=async(ticket,release=false)=>{
   const owner=id;if(!owner)return 403;
