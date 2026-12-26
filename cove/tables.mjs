@@ -49,7 +49,7 @@ export function tableHouse(rules,users,send,now=Date.now){
   else if(r.status==='playing'&&r.g.turn===i)r.until=now()+850;
   update(r,true)
  }
- function deadline(r){r.until=now()+(r.members[r.g.turn].bot?700:r.g.phase==='response'?15000:60000)}
+ function deadline(r){r.until=now()+(r.members[r.g.turn].bot?(r.kind==="mahjong"&&r.g.phase==="discard"?1250:700):r.g.phase==='response'?15000:60000)}
  function start(r){
   if(r.round&&rules.sizes[r.kind]===2)r.members.reverse();
   r.g=rules.create(r.kind,++r.round);r.status='playing';r.delta=null;clean(r.room);deadline(r);update(r,true)
@@ -105,6 +105,7 @@ export function tableHouse(rules,users,send,now=Date.now){
       guard(r.status==='waiting');const cap=rules.sizes[r.kind];
       guard(r.members.length===cap||m.fill===true,'还有空位，邀请伙伴或选择陪练');
       while(r.members.length<cap){const i=r.members.length;r.members.push({spot:[0,1,2,3].find(n=>!r.members.some(p=>p.spot===n)),id:'bot'+i,name:['白帆','阿棠','小满','云朵'][i]+' · 陪练',bot:true,points:0})}
+      if(r.kind==="mahjong")r.members.sort((a,b)=>a.spot-b.spot);
       start(r)
      }else if(op==='next'){guard(r.status==='break');start(r)}
      else if(op==='again'){

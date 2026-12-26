@@ -130,7 +130,11 @@ export function bayGames(random=Math.random){
   g.turn=s;g.phase='discard';g.afterKong=afterKong;
   g.drawn=g.deck.pop();g.hands[s].push(g.drawn);sort(g.hands[s])
  }
+ function record(g,seat,action,tile,from=null){
+  g.events.push({seat,action,tile,from,step:g.steps+1})
+ }
  function kong(g,s,v,type,by){
+  record(g,s,{open:'明杠',hidden:'暗杠',added:'补杠'}[type],v,by);
   if(type==='open')pay(g,by,s,2,true);
   else for(const j of active(g))if(j!==s)pay(g,j,s,type==='hidden'?2:1,true);
   g.notice=(s+1)+'号杠牌';g.last=null;draw(g,s,true)
@@ -141,6 +145,7 @@ export function bayGames(random=Math.random){
   need(n);
   if(self){for(const j of active(g))if(j!==s)pay(g,j,s,n+1)}
   else pay(g,by,s,n);
+  record(g,s,self?(g.afterKong?'杠上花':'自摸'):rob?'抢杠胡':g.afterKong?'杠上炮':'胡',self?g.drawn:g.last.tile,self?null:by);
   g.winners.push(s);
   g.notice=(s+1)+'号'+(self?'自摸':rob?'抢杠胡':'胡牌')+' +'+(self?(n+1)*active(g).length:n);
   g.log.push(g.notice)
@@ -157,6 +162,7 @@ export function bayGames(random=Math.random){
  }
  function reactions(g,s,i,rob=false){
   g.last={tile:i,by:s,rob};g.drawn=null;g.hits=0;
+  record(g,s,rob?'申请补杠':'打出',i);
   if(!rob)g.river.push(g.last);
   const wins=[],meld=[];
   for(let j=1;j<4;j++){
@@ -198,7 +204,7 @@ export function bayGames(random=Math.random){
    const tiles=Array(m.op==='kong'?4:3).fill(v),by=g.last.by;
    g.hands[s]=minus(h,tiles.slice(1));g.melds[s].push(tiles);g.river.pop();
    g.queue=[];g.drawn=null;g.phase='discard';g.last=null;g.afterKong=false;
-   if(m.op==='kong')kong(g,s,v,'open',by);
+   if(m.op==='kong')kong(g,s,v,'open',by);else record(g,s,'碰',v,by);
    return
   }
   if(m.op==='hu'){need(g.drawn!==null);winTile(g,s,true);g.opening=false;g.last=null;draw(g,(s+1)%4);return}
@@ -300,7 +306,7 @@ export function bayGames(random=Math.random){
    Object.assign(g,{phase:'bid',bid:0,boss:-1,bids:[null,null,null],hands:seq(3).map(()=>sort(deck.splice(0,17))),bottom:deck})
   }else if(kind==='mahjong'){
    const deck=shuffle(seq(108).map(i=>i%27));
-   Object.assign(g,{deck,hands:seq(4).map(()=>sort(deck.splice(0,13))),melds:seq(4).map(()=>[]),queue:[],river:[],phase:"exchange",direction:1+Math.floor(random()*3),swaps:[],lack:Array(4).fill(-1),winners:[],balance:[0,0,0,0],tax:[],log:[],drawn:null});g.hands[first].push(deck.pop());sort(g.hands[first])
+   Object.assign(g,{deck,hands:seq(4).map(()=>sort(deck.splice(0,13))),melds:seq(4).map(()=>[]),queue:[],river:[],phase:"exchange",direction:1+Math.floor(random()*3),swaps:[],lack:Array(4).fill(-1),winners:[],balance:[0,0,0,0],tax:[],events:[],log:[],drawn:null});g.hands[first].push(deck.pop());sort(g.hands[first])
   }else{
    g.repeat={};g.quiet=0;g.turn=0;
    const b=g.board=Array(kind==='chess'?90:121).fill(0);
@@ -328,7 +334,7 @@ export function bayGames(random=Math.random){
   v.hand=g.hands[s];v.counts=g.hands.map(a=>a.length);
   if(kind==='landlord')return {...v,bid:g.bid,bids:g.bids,boss:g.boss,bottom:phase==='bid'?[]:g.bottom,
    hint:turn===s&&phase==='play'&&win===null?suggest(g,s):[]};
-  return {...v,direction:g.direction,lack:phase==="lack"?g.lack.map((x,j)=>j===s?x:-1):g.lack,winners:g.winners,balance:g.balance,wall:g.deck.length,melds:g.melds,river:g.river,drawn:s===turn&&!g.opening?g.drawn:null,options:offers(g,s)}
+  return {...v,events:g.events.slice(),first:g.first,direction:g.direction,lack:phase==="lack"?g.lack.map((x,j)=>j===s?x:-1):g.lack,winners:g.winners,balance:g.balance,wall:g.deck.length,melds:g.melds,river:g.river,drawn:s===turn&&!g.opening?g.drawn:null,options:offers(g,s)}
  }
  function bot(g,s=g.turn){
   if(g.kind==='landlord'){

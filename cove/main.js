@@ -201,7 +201,24 @@ function start(){
   ui.incoming(name+(directed?' 向你':' 向大家')+signs[m.gesture],m.id);
  }});
  const nearClub=()=>club.near(player.x,player.z);
- lounge=teaLounge({ui,others,clock,solo,club,options,rules:bayGames(),tableHouse,near:nearClub,ready:atRest,
+ const clubGuests=new Map(),tableLamp=new T.PointLight(0xffe4bf,4.8,4,2);
+ tableLamp.visible=false;scene.add(tableLamp);
+ function seatPlayers(r){
+  const room=r&&club.rooms[r.room-1];
+  tableLamp.visible=!!room;
+  if(room)tableLamp.position.set(room.chairs[0].x,cape.clubFloor+2.24,room.chairs[1].z);
+  const bots=new Set();
+  if(room)for(const m of r.members)if(m.bot){
+   const key=r.serial+':'+m.spot+':'+m.name;bots.add(key);
+   if(!clubGuests.has(key))clubGuests.set(key,{p:room.chairs[m.spot],actor:avatar.createGuest(['otter','cat','bunny','panda'][m.spot],m.name)})
+  }
+  for(const [key,v] of clubGuests)if(!bots.has(key)){v.actor.dispose();clubGuests.delete(key)}
+  if(!room){if(seat?.kind==='club')stand();ui.perspective(options.perspective);return}
+  const p=room.chairs[r.members[r.mine].spot];
+  if(seat!==p){stop();held.clear();setPose([p.x,p.z,1.32,p.yaw,p.pitch,'chair']);seat=p}
+  ui.perspective('first')
+ }
+ lounge=teaLounge({seatPlayers,ui,others,clock,solo,club,options,rules:bayGames(),tableHouse,near:nearClub,ready:atRest,
   enter(n,slot){
    const target=n?club.rooms[n-1]:club.lobby;
    const p=target.spots?.[slot]||target;
@@ -308,6 +325,7 @@ function start(){
  }
  function stand(){
   if(seat){
+   if(seat.kind==="club")ui.perspective(options.perspective);
    if(!shift?.leaving){
     shift={start:t,from:player.clone(),to:seat.approach,leaving:true};
     seat=null;pitchGoal=-.105;
@@ -651,6 +669,7 @@ function start(){
    options.kind=a.slice(5);options.perspective='third';ui.perspective('third');
    write('cove.prefs',options);others.identity();avatar.reset();return
   }
+  if(seat?.kind==='club'&&(a==='perspective'||a.startsWith('perspective-'))){ui.note('离桌后恢复原视角');return}
   if(a==='perspective')options.perspective=options.perspective==='first'?'third':'first';
   if(a==='perspective'||a.startsWith('perspective-')){
    write('cove.prefs',options);ui.perspective(options.perspective);
@@ -860,7 +879,7 @@ function start(){
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();lastSeen=performance.now();ui.dismiss();
   if(quiet){leaveQuiet();return}
-  if(k==='escape'){ui.hide(false);ui.open('');stop();if(seat)stand();zoom=0;return}
+  if(k==='escape'){ui.hide(false);ui.open('');stop();if(seat&&seat.kind!=='club')stand();zoom=0;return}
   if(k==='i'&&!e.repeat){ui.open(ui.page==='chest'?'':'chest');return}
   if(k==='g'&&!e.repeat){ui.open(ui.page==='social'?'':'social');return}
   if(k==='b'&&!e.repeat){ui.open(ui.page==='schedule'?'':'schedule');return}
@@ -983,7 +1002,7 @@ function start(){
   detail.hideName=quiet||!!snapshot;
   // Orbit toward the throwing hand during release. Cast, drift and retrieval
   // share a single angle so the camera never snaps at a phase boundary.
-  const act=motion?.action,third=options.perspective==='third';
+  const act=motion?.action,third=seat?.kind!=='club'&&options.perspective==='third';
   const active=third&&options.motion!=='still'&&!motion?.freeLook;
   const side=active?({castle:1.08,stone:.75,lantern:1.03,cast:.92,fish:.87,reel:.95})[act]||0:0;
   const follow=1-Math.exp(-dt*(side?5.2:3.8));
@@ -1090,6 +1109,7 @@ function start(){
   if(Math.abs(x+32)<3.8&&z>8.6&&z<21.7)return '山顶纪念林';
   const region=cape.zone(x,z);
   if(region)return {grove:'林间野餐地',top:'灯塔观景台',stairs:'灯塔旋梯',base:'灯塔山',garden:'郁金香田'}[region];
+  if(seat?.kind==='club')return '棋牌室 · 已入座';
   if(seat?.kind==='terrace')return '露台躺椅';
   if(seat?.kind==='fishing')return '钓位 · '+seat.name;
   if(path.pier(x,z)&&z<-14)return '海上钓台';
@@ -1126,6 +1146,7 @@ function start(){
   const now=Date.now(),roomNow=clock.now();
   const sky=light.tick(t,dt,player,t===dt,roomNow,program.weather(roomNow));
   cape.update(t,env,player,roomNow);relics.update(t,env);club.update(t,env,player);lounge.tick();
+  for(const {p,actor} of clubGuests.values())actor.update(p.x,path.surface(p.x,p.z),p.z,p.yaw,'chair',0,t,dt,{yaw:p.yaw,seatY:p.seatY});
   const events=program.at(roomNow);
   ocean.setTide(options.tide,roomNow,dt);
   extensions.frame({t,dt,now:roomNow,events,quiet});ui.announce(events,roomNow,program);

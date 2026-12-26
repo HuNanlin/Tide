@@ -250,7 +250,7 @@ export function villa(T,scene,ocean,register,cape){
   const tint=[0x23685a,0x27565e,0x2c6355,0x38576e,0x486c44,0x864732,0x26695e,0x306266,0x734e3a,0x36705c][i];
   const spot=(a,b)=>({x:x+a,z:z+b,yaw:atan2(-a,b),pitch:-.425});
   const spots=[spot(-1.04,-s*1.07),spot(1.04,s*1.07),spot(1.04,-s*1.07),spot(-1.04,s*1.07)];
-  rooms.push({...spot(0,-s*2.02),title:titles[i],spots});
+  rooms.push({...spot(0,-s*2.02),title:titles[i],spots,chairs:[[0,1.14],[1.14,0],[0,-1.14],[-1.14,0]].map(([a,b],j)=>({...spot(a,b),pitch:-.34,seatY:.54,kind:"club",approach:spots[[0,2,1,3][j]]}))});
   if(i%5!==0)wall(x-2.5,z,.147,5.72,chalk);
   if(i%5===1)wall(x+2.5,z,.147,5.72,chalk);
   for(const k of [-1,1]){
@@ -296,7 +296,7 @@ export function villa(T,scene,ocean,register,cape){
   slab(x,2.885,out+s*.162,4.69,.143,.528,patina);
   for(let j=-2;j<=2;j++)slab(x+j*.914,3.23,z,.062,.203,5.55,cedar);
   limit(x,out,5,.222);light(x,z,.354,2.499);
-  const detail=new Batch();
+  let detail=new Batch();
   const add=(a,y,b,w,h,d,c)=>slab(x+a,y,z+b,w,h,d,c,detail);
   add(0,.009,0,3.863,.018,4.166,tint);add(0,.019,0,3.507,.003,3.81,gold);
   add(0,.021,0,3.486,.003,3.783,rgb(tint,.82));
@@ -319,6 +319,9 @@ export function villa(T,scene,ocean,register,cape){
     limit(x+(top?0:1.165*side),z+(top?1.165*side:0),top?.564:.571,top?.571:.564,cape.furniture);
    }
   }
+  const table=detail.mesh(root,'棋室 '+String(i+1).padStart(2,'0')+' · '+titles[i],material,false);
+  table.userData.room=i+1;register(table,'club');rooms[i].table=table;
+  detail=new Batch();
   const game=i%4;
   if(game===0){
    for(let j=-4;j<=4;j++)for(const k of [-1,1]){
@@ -350,8 +353,8 @@ export function villa(T,scene,ocean,register,cape){
     detail.add(sphere,[rose,patina,brass,0x245d84,0xb84271,0x88ac38][a],x+sin(phi)*d+cos(phi)*w,.89,z+cos(phi)*d-sin(phi)*w,.035,.036,.035);
    }
   }
-  const table=detail.mesh(root,'棋室 '+String(i+1).padStart(2,'0')+' · '+titles[i],material,false);
-  table.userData.room=i+1;register(table,'club');rooms[i].table=table;
+  const decor=detail.mesh(root,'桌面摆设 '+titles[i],material,false);
+  decor.userData.room=i+1;register(decor,'club');rooms[i].decor=decor;
  }
  const house=shell.mesh(root,'青瓦木作与拱廊',material,true);
  house.receiveShadow=true;
@@ -373,5 +376,45 @@ export function villa(T,scene,ocean,register,cape){
   print.color.setRGB(.94-.09*dusk,.91-.16*dusk,.85-.29*dusk);
   for(const room of rooms)room.table.visible=hypot(player.x-room.x,player.z-room.z)<(env.low?14:22);
  }
- return {rooms,lobby,near,update};
+ // Reuse a single public tabletop texture for the occupied room.
+ let board,feltCanvas,backs,current;
+ function showGame(r){
+  const target=r?.kind==='mahjong'&&r.round?rooms[r.room-1]:null;
+  if(current&&target!==current){current.decor.visible=true;board.visible=backs.visible=false}
+  current=target;if(!target)return;
+  if(!board){
+   feltCanvas=document.createElement('canvas');feltCanvas.width=feltCanvas.height=1024;
+   const map=new T.CanvasTexture(feltCanvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+   board=new T.Mesh(new T.PlaneGeometry(1.35,1.35),new T.MeshBasicMaterial({map}));
+   board.rotation.x=-PI/2;
+   backs=new T.InstancedMesh(new T.BoxGeometry(.051,.083,.038),new T.MeshStandardMaterial({color:0x47b8a0,roughness:.45,emissive:0x143531}),56);
+   backs.frustumCulled=false;root.add(board,backs)
+  }
+  const g=r.game,c=feltCanvas.getContext('2d'),x=target.chairs[0].x,z=target.chairs[1].z;
+  target.decor.visible=false;board.visible=backs.visible=true;board.position.set(x,.812,z);
+  c.fillStyle='#106354';c.fillRect(0,0,1024,1024);c.textAlign='center';c.textBaseline='middle';
+  c.strokeStyle='#cdb375';c.lineWidth=3;c.strokeRect(12,12,1000,1000);c.strokeRect(428,428,168,168);
+  c.fillStyle='#fff1c8';c.font='bold 46px sans-serif';c.fillText(g.wall+' 张',512,512);
+  let count=0;
+  const dummy=new T.Object3D();
+  function stamp(v,a,b){
+   c.fillStyle='#fff7df';c.fillRect(a,b,40,54);
+   c.fillStyle=['#bb3020','#154c91','#056445'][Math.floor(v/9)];
+   c.font='900 24px sans-serif';c.fillText(v%9+1,a+20,b+14);c.fillText('万筒条'[Math.floor(v/9)],a+20,b+40)
+  }
+  r.members.forEach((m,j)=>{
+   const theta=m.spot*PI/2;c.save();c.translate(512,512);c.rotate(-theta);
+   if(j===g.turn){c.fillStyle='#ffda60';c.fillRect(-70,87,140,9)}
+   g.river.filter(q=>q.by===j).slice(-28).forEach(({tile},i)=>stamp(tile,-152+i%7*44,170+Math.floor(i/7)*59));
+   g.melds[j].flat().forEach((v,i)=>stamp(v,-358+i*45,412));c.restore();
+   if(j===r.mine||g.winners.includes(j))return;
+   for(let k=0;k<g.counts[j];k++){
+    const offset=(k-(g.counts[j]-1)/2)*.054;
+    dummy.position.set(x+.642*sin(theta)+offset*cos(theta),.855,z+.642*cos(theta)-offset*sin(theta));
+    dummy.rotation.y=theta;dummy.updateMatrix();backs.setMatrixAt(count++,dummy.matrix)
+   }
+  });
+  backs.count=count;backs.instanceMatrix.needsUpdate=true;board.material.map.needsUpdate=true
+ }
+ return {rooms,lobby,near,update,showGame};
 }

@@ -1,4 +1,4 @@
-export function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,enter,near,ready}){
+export function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,seatPlayers=()=>{},enter,near,ready}){
  const offline=solo||location.protocol==='file:',now=()=>clock.now();
  const labels={landlord:'斗地主',mahjong:'四川麻将',chess:'象棋',jump:'跳棋'};
  const help={
@@ -40,11 +40,11 @@ export function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,en
   if(r&&!data?.table){
    enter(r.room,r.members[r.mine].spot)
   }
-  data=next;lastKey=key;lastInvite=inv;badge();if(changed)refresh()
+  observe(r,data?.table);data=next;lastKey=key;lastInvite=inv;badge();if(changed)refresh()
  }
  function receive(m){
   if(offline)return;
-  if(!m){data=null;lastKey='';ask='';room=0;selected=[];from=-1;badge();refresh();if(m===null)sync();return}
+  if(!m){club.showGame?.(null);if(data?.table?.round)seatPlayers(null);data=null;lastKey='';ask='';room=0;selected=[];from=-1;badge();refresh();if(m===null)sync();return}
   apply(m)
  }
  async function sync(){
@@ -52,6 +52,7 @@ export function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,en
   catch{if(!data)refresh()}
  }
  function open(n){
+  unlock();if(data?.table?.round)seatPlayers(data.table);
   if(!data?.table){room=n??Math.max(0,near());feedback='';ask=''}
   if(offline){localUsers.get('self').nickname=options.nickname;apply(practice.snapshot('self'))}
   ui.open('club');if(!offline)sync()
@@ -115,35 +116,111 @@ export function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,en
  }
  const ranks=['3','4','5','6','7','8','9','10','J','Q','K','A','2','小王','大王'];
  const tile=i=>i<27?'一二三四五六七八九'[i%9]+'万筒条'[Math.floor(i/9)]:'东南西北中发白'[i-27];
- function card(i,mj,pos=-1,disabled=true){
-  const suit=mj?['rust','blue','jade','dark'][Math.floor(i/9)]:i===14||i<13&&i%2?'rust':'dark';
-  const v=mj?tile(i):ranks[i];
-  const ink=mj?'<strong>'+v[0]+'</strong>'+(v[1]||''):'<strong>'+v+'</strong>'+(i<13?'♠♥♣♦'[i%4]:'★');
-  return btn('card:'+pos,ink,'piece '+suit+(mj?' tile':'')+(pos!==-1&&selected.includes(pos)?' picked':''),disabled)
+ let live=true,ac,voice=false,sound=true,drawer='',heard='',lastCue=0;
+ function unlock(){
+  if(!sound||!globalThis.AudioContext)return;
+  try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume().catch(()=>{})}catch{}
  }
- const showCards=(a,mj)=>a.map(i=>card(i,mj)).join('');
+ function cue(e,side){
+  if(!sound||globalThis.document?.hidden)return;
+  const discard=e.action==='打出',win=/胡|自摸|杠上/.test(e.action);
+  if(ac&&ac.state==='running'){
+   const t=ac.currentTime;
+   const pan=ac.createStereoPanner?.();if(pan){pan.pan.value=[0,.68,0,-.68][side];pan.connect(ac.destination)}
+   const knocks=win?[0,.085,.18,.31]:discard?[0,.04]:e.action==='碰'?[0,.12]:[0,.08,.16];
+   knocks.forEach((d,k)=>{
+    const at=t+d;
+    for(const f of [1,2.37,3.76]){
+     const o=ac.createOscillator(),a=ac.createGain();
+     o.frequency.value=(win?930:discard?680:480)*f*(1+.09*k);
+     a.gain.setValueAtTime(.0001,at);a.gain.exponentialRampToValueAtTime(.052/f,at+.002);
+     a.gain.exponentialRampToValueAtTime(.0001,at+(win?.39:.054)/f);
+     o.connect(a).connect(pan||ac.destination);o.start(at);o.stop(at+.42)
+    }
+   });
+   if(pan)setTimeout(()=>pan.disconnect(),1000)
+  }
+  if(voice&&globalThis.speechSynthesis){
+   const line=new SpeechSynthesisUtterance(discard?tile(e.tile):e.action);
+   line.lang='zh-CN';line.rate=1.24;line.volume=.8;
+   if(!speechSynthesis.pending)speechSynthesis.speak(line)
+  }
+ }
+ function observe(r,prev){
+  const playing=r?.round>0;
+  if(r?.rev!==prev?.rev||r?.serial!==prev?.serial)club.showGame?.(r);
+  if(!playing&&prev?.round){live=true;seatPlayers(null)}
+  if(playing&&(!prev?.round||prev.round!==r.round||prev.serial!==r.serial||r.members.some((m,i)=>m.id!==prev.members[i]?.id)))seatPlayers(r);
+  const g=r?.game,e=g?.events?.at(-1);
+  if(!playing||prev?.round!==r.round){drawer='';heard='';lastCue=0}
+  if(!e)return;
+  const id=[r.serial,r.round,e.step,e.action].join('/');
+  if(id!==heard){
+   heard=id;
+   if(prev?.serial===r.serial&&prev.round===r.round){lastCue=now();cue(e,(e.seat-r.mine+4)%4)}
+  }
+ }
+ const positions=['自己','下家','对家','上家'];
+ const suitOf=i=>Math.floor(i/9);
+ function face(i){
+  const n=i%9+1,s=suitOf(i);
+  if(!s)return '<b>'+tile(i)[0]+'</b><em>萬</em>';
+  const points=[[],[4],[1,7],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8],[0,2,3,4,5,6,8],[0,1,2,3,5,6,7,8],[0,1,2,3,4,5,6,7,8]][n];
+  return '<svg viewBox="0 0 36 46" aria-hidden="true">'+points.map((p,k)=>{
+   const x=7+11*(p%3),y=9+14*Math.floor(p/3),c=p===4||n===3&&k===0?'#be3630':s===2||k%3===1?'#007557':'#174f8e';
+   return s===1?'<g fill="'+c+'"><circle cx="'+x+'" cy="'+y+'" r="'+(n===1?13:5)+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(n===1?9:3)+'" fill="none" stroke="#fff7da" stroke-width="1.3"/></g>':'<path transform="translate('+x+' '+y+') scale('+(n===1?2.65:1)+')" fill="'+c+'" d="M-3 -6H3V-4H2V-1H3V1H2V4H3V6H-3V4H-2V1H-3V-1H-2V-4H-3Z"/>'
+  }).join('')+'</svg><u>'+n+'万筒条'[s]+'</u>'
+ }
+ const mini=(v,lit=false)=>'<i class="mjMini s'+suitOf(v)+(lit?' mjNew':'')+'" title="'+tile(v)+'">'+(v%9+1)+'<span>'+'万筒条'[suitOf(v)]+'</span></i>';
+ function mahjong(r){
+  const g=r.game,me=r.mine,mine=g.turn===me,events=g.events||[],last=events.at(-1);
+  const rel=j=>(j-me+4)%4,who=j=>j===me?'我':safe(r.members[j].name.split(' · ')[0]);
+  const play=e=>who(e.seat)+' '+e.action+' '+tile(e.tile)+(e.from!=null?' ← '+who(e.from):'');
+  const exchange=g.phase==='exchange',lack=g.phase==='lack',response=g.phase==='response';
+  const forced=mine&&g.phase==='discard'&&g.hand.some(v=>suitOf(v)===g.lack[me]);
+  function station(m,j){
+   const d=rel(j),out=g.river.filter(x=>x.by===j),won=g.winners.includes(j),action=events.findLast(x=>x.seat===j);
+   const tags=(g.first===j?'<b>庄</b> ':'')+(won?'已胡':g.lack[j]>=0?'缺'+'万筒条'[g.lack[j]]:'')+' '+sign(g.balance[j]);
+   const melds=g.melds[j].map(a=>{
+    const v=a[0],kind=events.findLast(e=>e.seat===j&&e.tile===v&&['碰','明杠','补杠','暗杠'].includes(e.action))?.action;
+    return '<span>'+ (kind||(a.length===4?'杠':'碰'))+mini(v)+'×'+a.length+'</span>'
+   }).join('');
+   return '<div class="mjSeat d'+d+(g.turn===j?' active':'')+(won?' won':'')+'"><div class="mjPlayer"><div class="mjPortrait">'+['🦦','🐈','🐇','🐼'][m.spot]+'</div><div><strong>'+who(j)+'</strong><small>'+positions[d]+' '+tags+'</small></div></div>'+
+    (d&&!won?'<div class="mjBack" aria-label="余牌 '+g.counts[j]+' 张">'+'<i></i>'.repeat(g.counts[j])+'</div>':'')+
+    '<div class="mjSets">'+melds+'</div>'+(action?'<div class="mjAction">'+action.action+' '+tile(action.tile)+'</div>':'')+'</div>'+
+    '<div class="mjRiver d'+d+'">'+out.map((x,k)=>mini(x.tile,k===out.length-1&&last?.seat===j&&last.action==='打出')).join('')+'</div>'
+  }
+  const hand=g.hand.map((v,i)=>({v,i}));
+  if(g.drawn!=null){const idx=g.hand.lastIndexOf(g.drawn);if(idx>=0)hand.push(...hand.splice(idx,1))}
+  const tiles=hand.map(({v,i},k)=>{
+   const picked=selected.includes(i),off=!mine||response||lack||forced&&suitOf(v)!==g.lack[me]||exchange&&!picked&&selected.length&&(selected.length===3||suitOf(v)!==suitOf(g.hand[selected[0]]));
+   return '<button class="mjTile s'+suitOf(v)+(picked?' picked':'')+(g.drawn!=null&&k===hand.length-1?' drawn':'')+(forced&&off?' dim':'')+'" title="'+tile(v)+'" aria-label="'+tile(v)+'" aria-pressed="'+picked+'" data-club="card:'+i+'" '+(off?'disabled':'')+'>'+face(v)+'</button>'
+  }).join('');
+  const buttons=mine?g.options.map((o,i)=>btn('offer:'+i,o.op==='lack'?'缺'+'万筒条'[o.suit]:({pong:'碰',hu:'胡',kong:'杠'})[o.op]+(o.tile!=null?' '+tile(o.tile):''),'call '+o.op)).join('')+
+   (exchange?btn('exchange','确认换牌','call',selected.length!==3):lack?'':response?btn('pass','过','pass'):btn('discard','出牌','call',!selected.length)):'';
+  const tip=g.winners.includes(me)?'已胡 · 观战中':!mine?'等待 '+who(g.turn)+(exchange?' 换牌':lack?' 定缺':response?' 响应':' 出牌'):exchange?['','传给下家','传给对家','传给上家'][g.direction]+' · 选同门三张 '+selected.length+'/3':lack?'请选择定缺花色':response?play(last):forced?'先打完缺门 · '+'万筒条'[g.lack[me]]:'点选手牌，再点一次打出';
+  const overlay=drawer?'<aside class="mjDrawer">'+btn('drawer:hide','收起')+(drawer==='help'?'<p>'+help.mahjong+'</p>':events.slice().reverse().map(e=>'<div>'+play(e)+'</div>').join('')||'尚未出牌')+'</aside>':'';
+  return '<div class="mjRoom'+(live?' live':'')+'"><div class="mjHead"><strong>血战到底 <small>'+r.round+'/'+r.rounds+' 局</small></strong>'+btn('live',live?'牌桌':'实景')+btn('sound',sound?'音效开':'音效关')+(globalThis.speechSynthesis?btn('voice',voice?'报牌开':'报牌关'):'')+btn('drawer:history','牌谱')+btn('drawer:help','规则')+btn('exit','离桌')+'</div>'+
+   '<div class="mjFelt">'+r.members.map(station).join('')+'<div class="mjCompass dir'+rel(g.turn)+'"><strong>'+g.wall+'</strong>张'+time(r)+'</div>'+
+   (last?'<div role="status" class="mjLatest '+(now()-lastCue<650?'fresh':'')+'">'+play(last)+'</div>':'')+'</div>'+
+   '<div class="mjControls"><span>'+(feedback?safe(feedback):tip)+'</span>'+buttons+'</div><div class="mjRack">'+tiles+'</div>'+overlay+'</div>'
+ }
+ function card(i,pos=-1,disabled=true){
+  const suit=i===14||i<13&&i%2?'rust':'dark';
+  return btn('card:'+pos,'<strong>'+ranks[i]+'</strong>'+(i<13?'♠♥♣♦'[i%4]:'★'),'piece '+suit+(pos!==-1&&selected.includes(pos)?' picked':''),disabled)
+ }
+ const showCards=a=>a.map(i=>card(i)).join('');
  function hand(g,mine){
-  const mj=g.kind==='mahjong';
-  const exchange=g.phase==='exchange',lack=g.phase==='lack',suit=v=>Math.floor(v/9);
-  const forced=mj&&mine&&g.phase==='discard'&&g.hand.some(x=>suit(x)===g.lack[g.turn]);
-  const status=mj?g.balance.map((n,j)=>(j+1)+'号 '+(g.winners.includes(j)?'已胡':g.lack[j]>=0?'缺'+'万筒条'[g.lack[j]]:'')+' '+sign(n)).join('　'):'';
-  const top=mj?'<div class="sets">'+status+'</div>'+'<div class="river"><small>余 '+g.wall+' 张　弃牌</small>'+showCards(g.river.slice(-14).map(v=>v.tile),true)+'</div><div class="sets">'+g.melds.map((a,i)=>a.length?'<span>'+(i+1)+' · '+a.map(b=>b.map(tile).join('')).join(' / ')+'</span>':'').join('')+'</div>':
-   g.phase==='bid'?'<div class="bidding">'+g.bids.map((n,i)=>(i+1)+' 号 '+(n===null?'待叫':n===0?'不叫':n+' 分')).join('　')+'</div>':
-    '<div class="river">底牌 '+showCards(g.bottom,false)+'　× '+g.factor+'</div>';
-  const center=exchange?'换三张 · '+['','传给下家','传给对家','传给上家'][g.direction]+(mine?'　同门已选 '+selected.length+'/3':''):lack?'定缺 · 选择优先打出的花色':mj?(forced?'先打缺门 · '+'万筒条'[g.lack[g.turn]]+'　':'')+(g.last?(g.last.by+1)+(g.last.rob?' 号补杠 ':' 号打出 ')+tile(g.last.tile):'整理手牌')+(mine&&g.drawn!==null?'　摸到 '+tile(g.drawn):''):
-   g.last?(g.last.by+1)+' 号 · '+g.last.form.name+'<div class="river">'+showCards(g.last.cards,false)+'</div>':g.phase==='bid'?'三人依次叫分':'自由出牌';
+  const top=g.phase==='bid'?'<div class="bidding">'+g.bids.map((n,i)=>(i+1)+' 号 '+(n===null?'待叫':n===0?'不叫':n+' 分')).join('　')+'</div>':
+    '<div class="river">底牌 '+showCards(g.bottom)+'　× '+g.factor+'</div>';
+  const center=g.last?(g.last.by+1)+' 号 · '+g.last.form.name+'<div class="river">'+showCards(g.last.cards)+'</div>':g.phase==='bid'?'三人依次叫分':'自由出牌';
   const buttons=[];
   if(mine){
-   if(mj){
-    g.options.forEach((m,i)=>buttons.push(btn('offer:'+i,m.op==='lack'?'缺'+'万筒条'[m.suit]:({hu:'胡牌',pong:'碰',kong:'杠'})[m.op]+(m.tile!==undefined?tile(m.tile):''),'gold')));
-    if(exchange)buttons.push(btn('exchange','确认换牌','gold',selected.length!==3));
-    else if(!lack)
-    buttons.push(g.phase==='response'?btn('pass','过'):btn('discard','出牌','gold',!selected.length))
-   }else if(g.phase==='bid'){
+   if(g.phase==='bid'){
     for(let n=0;n<=3;n++)if(!n||n>g.bid)buttons.push(btn('bid:'+n,n?n+' 分':'不叫'))
    }else buttons.push(btn('hint','提示'),btn('pass','不出','',!g.last),btn('play','出牌','gold',!selected.length))
   }
-  return top+'<div class="mat">'+center+'</div><div class="cards">'+g.hand.map((v,i)=>card(v,mj,i,!mine||!['discard','play','exchange'].includes(g.phase)||forced&&suit(v)!==g.lack[g.turn]||exchange&&selected.length>0&&!selected.includes(i)&&(selected.length===3||suit(v)!==suit(g.hand[selected[0]])))).join('')+'</div>'+bar(...buttons)
+  return top+'<div class="mat">'+center+'</div><div class="cards">'+g.hand.map((v,i)=>card(v,i,!mine||g.phase!=='play')).join('')+'</div>'+bar(...buttons)
  }
 
  function board(g,mine,reverse){
@@ -180,7 +257,8 @@ export function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,en
   else{
    const host=r.members[r.mine].id===r.host,g=r.game,mine=g?.turn===r.mine;
    if(r.status==='waiting')content=waiting(r,host);
-   else if(r.status!=='playing')content=results(r,host);
+   else if(r.status!=='playing')content=results(r,host)+(g.events?.length?'<details id="clubRules"><summary>本局牌谱</summary>'+g.events.map(e=>'<div>'+safe(r.members[e.seat].name)+' '+e.action+' '+tile(e.tile)+'</div>').join('')+'</details>':'');
+   else if(g.kind==='mahjong'&&!ask)return mahjong(r);
    else content=guests(r)+'<div class="turnLabel">'+(mine?'轮到你':safe(r.members[g.turn].name)+' 思考中')+'　'+g.notice+time(r)+'</div>'+
     (g.board?board(g,mine,r.mine===1):hand(g,mine))+
     '<details id="clubRules"><summary>规则与计时</summary><p>'+help[r.kind]+' 超时由陪练代走一步。'+(g.kind==='landlord'?'只比较点数，花色仅作装饰。':'')+'</p></details>';
@@ -194,6 +272,11 @@ export function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,en
   if(pending)return;
   const [k,arg]=cmd.split(':'),i=+arg,r=data?.table,g=r?.game;
   feedback='';
+  if(k==='live'){live=!live;return refresh()}
+  if(k==='sound'){sound=!sound;if(!sound)voice=false;unlock();return refresh()}
+  if(k==='voice'){voice=!voice;if(voice)sound=true;unlock();return refresh()}
+  if(k==='drawer'){drawer=arg==='hide'||drawer===arg?'':arg;return refresh()}
+  if(r?.kind==='mahjong'||kind==='mahjong')unlock();
   if(k==='sync')return sync();
   if(k==='reach')return enter(0,0);
   if(k==='visit')return enter(room,-1);
@@ -222,6 +305,7 @@ export function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,en
     from=i===from?-1:i
    }
    if(k==='card'){
+    if(g.phase==='discard'&&selected.includes(i))return act({op:'discard',tile:g.hand[i]});
     if(selected.includes(i))selected=selected.filter(j=>j!==i);
     else if(g.kind==='mahjong'&&g.phase!=='exchange')selected=[i];else selected.push(i)
    }
