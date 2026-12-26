@@ -348,6 +348,97 @@ nav{width:min(95vw,375px);justify-content:space-around;padding:4px 8px}nav butto
  #chest{top:calc(46px + max(env(safe-area-inset-top),20px));left:calc(var(--edge) + 122px)}
  .xiangqi,.starboard{width:min(84vw,320px)}.xiangqi .cell:not(.blank){font-size:18px}
 }
+
+/* Sichuan table, seen from the local chair. */
+#panel[data-page=club]:has(.mjRoom){width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;background:linear-gradient(#031a20bd,#031a2026 18%,#03252bde 85%);backdrop-filter:none;-webkit-backdrop-filter:none;overflow:hidden;z-index:20}
+#panel[data-page=club]:has(.mjRoom) #close{top:5px;right:5px;background:#03272d99}
+.mjRoom{--tile:min(6.55vw,9.6dvh,86px);--pip:clamp(14px,min(2.25vw,3.4dvh),32px);height:100dvh;display:grid;grid-template-rows:clamp(42px,7dvh,66px) 1fr clamp(46px,8dvh,80px) calc(var(--tile)*1.55 + 15px);color:#fffae6;isolation:isolate}
+.mjRoom button{letter-spacing:0}
+.mjHead,.mjControls,.mjRack,.mjPlayer,.mjSets,.mjBack,.mjSets>span{display:flex;align-items:center;justify-content:center}
+.mjHead{gap:1vw;padding:0 48px 0 2vw;background:linear-gradient(#05232ade,transparent)}
+.mjHead strong{font:700 clamp(16px,1.6vw,26px) KaiTi,serif;color:#ffe3a5;margin-right:auto;letter-spacing:.12em}
+.mjHead small{font:500 13px system-ui;letter-spacing:0;color:white}
+.mjHead button,.mjDrawer button{background:#092b32af;padding:7px 12px;border:1px solid #ffffff29;border-radius:20px;font-size:13px}
+.mjFelt{position:relative;min-height:0;margin:0 auto;width:min(99vw,158dvh);font-size:clamp(12px,1.6dvh,18px)}
+.mjFelt:before,.mjFelt:after{content:"";position:absolute;inset:7% 3% -4%;border-radius:7% / 10%;transform:perspective(110dvh) rotateX(13deg);pointer-events:none;z-index:-1}
+.mjFelt:before{background:repeating-linear-gradient(45deg,#ffffff03 0px 1px,#0001 1px 2px),radial-gradient(ellipse at 50% 46%,#218678,#0c6057 64%,#043e3d);border:4px solid #a77a44;box-shadow:0 0 0 5px #4f3326,0 0 0 7px #b38c5f,0 18px 36px #00101891,inset 0 0 45px #001d2580}
+.mjFelt:after{inset:10% 5% -1%;border:1px solid #eed29363}
+.mjSeat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;width:22%;text-shadow:0 1px 2px #072431}
+.mjSeat.d0{bottom:0;left:6%;align-items:start}.mjSeat.d2{top:0;left:34%;width:32%}
+.mjSeat.d1,.mjSeat.d3{top:47%;transform:translateY(-50%);width:19%}.mjSeat.d1{right:0}.mjSeat.d3{left:0}
+.mjPlayer{max-width:100%;gap:7px;border-radius:13px;padding:5px 11px 5px 5px;background:linear-gradient(115deg,#102c39fa,#102931cb);border:1px solid #cce4db55;box-shadow:0 4px 12px #062a3440}
+.mjPlayer>div:last-child{min-width:0}
+.mjPlayer strong,.mjPlayer small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mjPlayer small{font-size:.88em;color:#fbe1ae}.mjPlayer b{color:#ffbb57}
+.mjPortrait{background:linear-gradient(140deg,#ffe0a6,#d49959);border-radius:10px;font-size:clamp(20px,3.7dvh,42px);line-height:1.25}
+.active .mjPlayer{border-color:#ffce5f;box-shadow:0 0 0 2px #e8ac47,0 0 20px #ffe37675}
+.won .mjPlayer{background:#852e24}.mjAction{color:#fff7d8;font-weight:700}
+.mjBack{gap:1px}.mjBack i{width:min(1.1vw,1.55dvh);height:min(1.6vw,2.25dvh);background:linear-gradient(#79d9c0,#178c84);border:1px solid #bfe7d1;border-bottom:3px solid #fff8da;border-radius:3px;box-shadow:0 2px 1px #103b3a}
+.mjSets{gap:3px;flex-wrap:wrap;font-size:.9em}.mjSets:empty{display:none}.mjSets>span{gap:3px;background:#062e32ba;border-radius:5px;padding:2px 4px;color:#ffda96}
+.mjMini{display:inline-flex;justify-content:center;align-items:center;width:var(--pip);height:calc(var(--pip)*1.28);border-radius:3px;background:#fffbea;box-shadow:0 2px #b7bdab,0 3px 2px #002c32;line-height:1;font-weight:800;font-size:calc(var(--pip)*.55);text-shadow:none}
+.mjMini span{font-size:.77em}.s0{color:#ad2d24}.s1{color:#144c92}.s2{color:#00684e}
+.mjRiver{position:absolute;display:flex;align-content:start;flex-wrap:wrap;gap:3px 2px;width:calc((var(--pip) + 2px)*7);max-height:27%;overflow:auto;scrollbar-width:thin;padding:2px 0 4px}
+.mjRiver.d0,.mjRiver.d2{left:50%;transform:translateX(-50%)}.mjRiver.d0{top:65%}.mjRiver.d2{bottom:64%;flex-wrap:wrap-reverse}
+.mjRiver.d1,.mjRiver.d3{top:50%;transform:translateY(-50%);max-width:21%;max-height:56%}.mjRiver.d1{right:20%}.mjRiver.d3{left:20%}
+.mjNew{background:#ffcf66;box-shadow:inset 0 0 0 2px #ff9f21}
+.mjCompass{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(#15484a,#081f29);width:min(13vw,15dvh);aspect-ratio:1;text-align:center;padding-top:min(2.45dvh,2vw);border:2px solid #ceab70;box-shadow:0 0 0 4px #103636,0 5px 9px #05282d;border-radius:24%;font-size:.85em}
+.mjCompass strong{font:700 min(4dvh,3vw) system-ui;margin-right:2px}.mjCompass time{display:block;color:#ffcf73;font-weight:bold;font-size:1.2em}
+.mjCompass:after{content:"";position:absolute;inset:-6px;border:4px solid transparent;border-radius:24%}
+.dir0:after{border-bottom-color:#ffdf70}.dir1:after{border-right-color:#ffdf70}.dir2:after{border-top-color:#ffdf70}.dir3:after{border-left-color:#ffdf70}
+.mjLatest{position:absolute;right:6%;bottom:3%;max-width:29%;color:#ffe1a1;font-size:1.15em;font-weight:bold;padding:.48em .8em;background:#06292ecf;border:1px solid #efc67e99;border-radius:9px}
+.mjControls{gap:10px;position:relative;align-self:center;text-shadow:0 1px 3px #001617;font-weight:600}
+.mjControls span{background:#092e33ce;padding:6px 14px;border-radius:20px}
+.mjControls button{padding:6px 22px;border-radius:22px;box-shadow:inset 0 1px #fff9,0 3px #75471c;background:linear-gradient(#ffed9e,#efa545);color:#592d0d;font-size:clamp(16px,2.6dvh,28px);font-weight:800}
+.mjControls .pass{background:#24648a;color:white;box-shadow:0 3px #173948}.mjControls .hu{color:white;background:linear-gradient(#ff7752,#b92518)}
+.mjRoom button:disabled{cursor:default}.mjControls button:disabled{filter:saturate(.35);opacity:.75}
+.mjRack{gap:.22vw;align-self:center;position:relative;padding-bottom:10px}
+.mjTile{position:relative;display:flex;flex-direction:column;width:var(--tile);height:calc(var(--tile)*1.39);border-radius:10%;gap:0;line-height:1;background:linear-gradient(115deg,#fff,#fff8df 78%,#e6d9be);border:1px solid #fffbdc;box-shadow:inset 0 0 2px #ac9979,0 3px #d8c5a2,0 6px #278775,0 8px #0e4a43,0 10px 7px #001c22aa;flex:none}
+.mjTile b,.mjTile em{font:900 calc(var(--tile)*.57)/1.02 KaiTi,serif}.mjTile b{color:#192735}
+.mjTile svg{width:92%;stroke:none;margin-top:8%}.mjTile u{position:absolute;top:1%;left:5%;font-size:calc(var(--tile)*.225);font-weight:800;text-decoration:none}
+.mjTile.drawn{margin-left:1vw}.mjTile.dim{filter:brightness(.74)}.mjTile.picked{transform:translateY(-16%);background:#ffe79e;outline:2px solid #ffc553}
+.mjDrawer{position:absolute;top:9%;right:3%;width:min(380px,94%);max-height:72%;overflow:auto;background:#092c32f7;padding:16px;border-radius:14px;box-shadow:0 15px 40px #00151aa6;z-index:4}
+.mjDrawer div{padding:7px 0;border-bottom:1px solid #fff2}.mjDrawer button{position:sticky;top:0;margin-left:auto;background:#26665c}
+@media(hover:hover){.mjTile:not(:disabled):not(.picked):hover{transform:translateY(-8%)}.mjHead button:hover{background:#31726c}}
+@media(prefers-reduced-motion:no-preference){.mjLatest.fresh{animation:mjFlash .45s ease-out}}@keyframes mjFlash{from{transform:scale(1.18);background:#af512c}}
+@media(max-width:760px),(max-height:510px){
+ .mjHead{gap:3px}.mjHead button{font-size:11px;padding:6px}.mjHead small,.mjBack{display:none}.mjHead strong{font-size:14px;letter-spacing:0}
+ .mjControls{gap:4px;font-size:12px}.mjControls span,.mjControls button{padding:6px 10px}
+ .mjPlayer{padding:3px 5px;gap:3px}.mjPortrait{display:none}.mjPlayer small{font-size:10px}
+ .mjLatest{font-size:12px;bottom:1%}.mjAction{font-size:11px}.mjSets{gap:2px}.mjSets>span{padding:1px 2px}
+ .mjCompass{padding-top:1vh}.mjCompass time{font-size:11px}
+}
+@media(max-aspect-ratio:4/5){
+ .mjRoom{--tile:min(12vw,6.5dvh);--pip:clamp(16px,4.65vw,24px);grid-template-rows:46px 1fr 51px calc(var(--tile)*3.18 + 12px)}
+ .mjRack{display:grid;grid-template-columns:repeat(7,var(--tile));gap:12px 3px}.mjTile.drawn{margin:0}.mjTile.picked{transform:translateY(-9%)}
+ .mjSeat.d1,.mjSeat.d3{width:25%;top:34%}.mjSeat.d0{width:31%;left:3%}.mjSeat.d2{width:48%;left:26%}
+ .mjRiver.d1,.mjRiver.d3{top:53%;max-height:24%;max-width:31%}.mjRiver.d1{right:2%}.mjRiver.d3{left:2%}
+ .mjRiver.d0{top:67%;max-width:31%}.mjRiver.d2{bottom:61%;max-width:35%}
+ .mjCompass{width:19vw;top:53%}.mjCompass strong{font-size:5vw}.mjLatest{max-width:30%;right:2%}
+ .mjHead button{padding:5px 3px}.mjPlayer small{white-space:normal}
+}
+@media(max-height:510px){.mjRoom{--tile:min(6.2vw,9dvh);--pip:14px}.mjSeat.d2{top:-4%}.mjAction{display:none}.mjSeat.d0{left:3%}.mjCompass{padding-top:3px}.mjRiver.d0{top:68%}.mjRiver.d2{bottom:67%}}
+.mjSeat.d2 .mjSets{position:absolute;left:calc(50% + 10dvh);top:1dvh;width:75%;justify-content:start}
+.mjSeat.d2 .mjAction{position:absolute;right:calc(50% + 10dvh);top:2dvh;white-space:nowrap}
+.mjRoom.live .mjFelt:before,.mjRoom.live .mjFelt:after,.mjRoom.live .mjBack,.mjRoom.live .mjRiver{display:none}
+.mjRoom.live .mjCompass{top:auto;bottom:1%;left:50%;transform:translateX(-50%);width:auto;aspect-ratio:auto;padding:5px 13px;border-radius:12px}
+.mjRoom.live .mjCompass strong{font-size:16px}
+.mjRoom.live .mjSeat.d1,.mjRoom.live .mjSeat.d3{top:32%}
+.mjRoom.live .mjAction{background:#03282cba;border-radius:6px;padding:2px 5px}
+#ui:has(#panel[data-page=club]:not([hidden]) .mjRoom)>:not(#panel){visibility:hidden}
+@media(max-width:760px){
+ .mjSeat.d2 .mjSets{left:calc(50% + 52px);width:64%}
+ .mjSeat.d2 .mjAction{right:calc(50% + 52px)}
+ .mjHead{padding-left:4px;gap:2px}.mjHead button{white-space:nowrap}
+}
+@media(max-width:410px){.mjHead strong{display:none}.mjHead{justify-content:space-evenly}.mjHead button{font-size:12px;padding:7px 4px}}
+@media(max-height:510px){.mjSeat.d2 .mjSets{left:calc(50% + 56px)}.mjRiver.d2{max-height:21%}}
+
+#panel[data-page=club]:has(.mjRoom.live){background:linear-gradient(#031a2077,transparent 14%,transparent 72%,#01181cbb)}
+.mjRoom.live .mjSeat.d1,.mjRoom.live .mjSeat.d3{top:56%}
+.mjRoom.live .mjSeat.d1{right:1%}.mjRoom.live .mjSeat.d3{left:1%}
+.mjRoom.live .mjPlayer{background:#092b31dc}
+.mjRoom.live .mjLatest{background:#04262af5}
+@media(max-aspect-ratio:4/5){.mjRoom.live .mjSeat.d1,.mjRoom.live .mjSeat.d3{top:46%}}
 </style>
 </head>
 <body>
@@ -55250,7 +55341,7 @@ function villa(T,scene,ocean,register,cape){
   const tint=[0x23685a,0x27565e,0x2c6355,0x38576e,0x486c44,0x864732,0x26695e,0x306266,0x734e3a,0x36705c][i];
   const spot=(a,b)=>({x:x+a,z:z+b,yaw:atan2(-a,b),pitch:-.425});
   const spots=[spot(-1.04,-s*1.07),spot(1.04,s*1.07),spot(1.04,-s*1.07),spot(-1.04,s*1.07)];
-  rooms.push({...spot(0,-s*2.02),title:titles[i],spots});
+  rooms.push({...spot(0,-s*2.02),title:titles[i],spots,chairs:[[0,1.14],[1.14,0],[0,-1.14],[-1.14,0]].map(([a,b],j)=>({...spot(a,b),pitch:-.34,seatY:.54,kind:"club",approach:spots[[0,2,1,3][j]]}))});
   if(i%5!==0)wall(x-2.5,z,.147,5.72,chalk);
   if(i%5===1)wall(x+2.5,z,.147,5.72,chalk);
   for(const k of [-1,1]){
@@ -55296,7 +55387,7 @@ function villa(T,scene,ocean,register,cape){
   slab(x,2.885,out+s*.162,4.69,.143,.528,patina);
   for(let j=-2;j<=2;j++)slab(x+j*.914,3.23,z,.062,.203,5.55,cedar);
   limit(x,out,5,.222);light(x,z,.354,2.499);
-  const detail=new Batch();
+  let detail=new Batch();
   const add=(a,y,b,w,h,d,c)=>slab(x+a,y,z+b,w,h,d,c,detail);
   add(0,.009,0,3.863,.018,4.166,tint);add(0,.019,0,3.507,.003,3.81,gold);
   add(0,.021,0,3.486,.003,3.783,rgb(tint,.82));
@@ -55319,6 +55410,9 @@ function villa(T,scene,ocean,register,cape){
     limit(x+(top?0:1.165*side),z+(top?1.165*side:0),top?.564:.571,top?.571:.564,cape.furniture);
    }
   }
+  const table=detail.mesh(root,'棋室 '+String(i+1).padStart(2,'0')+' · '+titles[i],material,false);
+  table.userData.room=i+1;register(table,'club');rooms[i].table=table;
+  detail=new Batch();
   const game=i%4;
   if(game===0){
    for(let j=-4;j<=4;j++)for(const k of [-1,1]){
@@ -55350,8 +55444,8 @@ function villa(T,scene,ocean,register,cape){
     detail.add(sphere,[rose,patina,brass,0x245d84,0xb84271,0x88ac38][a],x+sin(phi)*d+cos(phi)*w,.89,z+cos(phi)*d-sin(phi)*w,.035,.036,.035);
    }
   }
-  const table=detail.mesh(root,'棋室 '+String(i+1).padStart(2,'0')+' · '+titles[i],material,false);
-  table.userData.room=i+1;register(table,'club');rooms[i].table=table;
+  const decor=detail.mesh(root,'桌面摆设 '+titles[i],material,false);
+  decor.userData.room=i+1;register(decor,'club');rooms[i].decor=decor;
  }
  const house=shell.mesh(root,'青瓦木作与拱廊',material,true);
  house.receiveShadow=true;
@@ -55373,7 +55467,47 @@ function villa(T,scene,ocean,register,cape){
   print.color.setRGB(.94-.09*dusk,.91-.16*dusk,.85-.29*dusk);
   for(const room of rooms)room.table.visible=hypot(player.x-room.x,player.z-room.z)<(env.low?14:22);
  }
- return {rooms,lobby,near,update};
+ // Reuse a single public tabletop texture for the occupied room.
+ let board,feltCanvas,backs,current;
+ function showGame(r){
+  const target=r?.kind==='mahjong'&&r.round?rooms[r.room-1]:null;
+  if(current&&target!==current){current.decor.visible=true;board.visible=backs.visible=false}
+  current=target;if(!target)return;
+  if(!board){
+   feltCanvas=document.createElement('canvas');feltCanvas.width=feltCanvas.height=1024;
+   const map=new T.CanvasTexture(feltCanvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+   board=new T.Mesh(new T.PlaneGeometry(1.35,1.35),new T.MeshBasicMaterial({map}));
+   board.rotation.x=-PI/2;
+   backs=new T.InstancedMesh(new T.BoxGeometry(.051,.083,.038),new T.MeshStandardMaterial({color:0x47b8a0,roughness:.45,emissive:0x143531}),56);
+   backs.frustumCulled=false;root.add(board,backs)
+  }
+  const g=r.game,c=feltCanvas.getContext('2d'),x=target.chairs[0].x,z=target.chairs[1].z;
+  target.decor.visible=false;board.visible=backs.visible=true;board.position.set(x,.812,z);
+  c.fillStyle='#106354';c.fillRect(0,0,1024,1024);c.textAlign='center';c.textBaseline='middle';
+  c.strokeStyle='#cdb375';c.lineWidth=3;c.strokeRect(12,12,1000,1000);c.strokeRect(428,428,168,168);
+  c.fillStyle='#fff1c8';c.font='bold 46px sans-serif';c.fillText(g.wall+' 张',512,512);
+  let count=0;
+  const dummy=new T.Object3D();
+  function stamp(v,a,b){
+   c.fillStyle='#fff7df';c.fillRect(a,b,40,54);
+   c.fillStyle=['#bb3020','#154c91','#056445'][Math.floor(v/9)];
+   c.font='900 24px sans-serif';c.fillText(v%9+1,a+20,b+14);c.fillText('万筒条'[Math.floor(v/9)],a+20,b+40)
+  }
+  r.members.forEach((m,j)=>{
+   const theta=m.spot*PI/2;c.save();c.translate(512,512);c.rotate(-theta);
+   if(j===g.turn){c.fillStyle='#ffda60';c.fillRect(-70,87,140,9)}
+   g.river.filter(q=>q.by===j).slice(-28).forEach(({tile},i)=>stamp(tile,-152+i%7*44,170+Math.floor(i/7)*59));
+   g.melds[j].flat().forEach((v,i)=>stamp(v,-358+i*45,412));c.restore();
+   if(j===r.mine||g.winners.includes(j))return;
+   for(let k=0;k<g.counts[j];k++){
+    const offset=(k-(g.counts[j]-1)/2)*.054;
+    dummy.position.set(x+.642*sin(theta)+offset*cos(theta),.855,z+.642*cos(theta)-offset*sin(theta));
+    dummy.rotation.y=theta;dummy.updateMatrix();backs.setMatrixAt(count++,dummy.matrix)
+   }
+  });
+  backs.count=count;backs.instanceMatrix.needsUpdate=true;board.material.map.needsUpdate=true
+ }
+ return {rooms,lobby,near,update,showGame};
 }
 
 return villa;})();
@@ -55600,7 +55734,11 @@ function bayGames(random=Math.random){
   g.turn=s;g.phase='discard';g.afterKong=afterKong;
   g.drawn=g.deck.pop();g.hands[s].push(g.drawn);sort(g.hands[s])
  }
+ function record(g,seat,action,tile,from=null){
+  g.events.push({seat,action,tile,from,step:g.steps+1})
+ }
  function kong(g,s,v,type,by){
+  record(g,s,{open:'明杠',hidden:'暗杠',added:'补杠'}[type],v,by);
   if(type==='open')pay(g,by,s,2,true);
   else for(const j of active(g))if(j!==s)pay(g,j,s,type==='hidden'?2:1,true);
   g.notice=(s+1)+'号杠牌';g.last=null;draw(g,s,true)
@@ -55611,6 +55749,7 @@ function bayGames(random=Math.random){
   need(n);
   if(self){for(const j of active(g))if(j!==s)pay(g,j,s,n+1)}
   else pay(g,by,s,n);
+  record(g,s,self?(g.afterKong?'杠上花':'自摸'):rob?'抢杠胡':g.afterKong?'杠上炮':'胡',self?g.drawn:g.last.tile,self?null:by);
   g.winners.push(s);
   g.notice=(s+1)+'号'+(self?'自摸':rob?'抢杠胡':'胡牌')+' +'+(self?(n+1)*active(g).length:n);
   g.log.push(g.notice)
@@ -55627,6 +55766,7 @@ function bayGames(random=Math.random){
  }
  function reactions(g,s,i,rob=false){
   g.last={tile:i,by:s,rob};g.drawn=null;g.hits=0;
+  record(g,s,rob?'申请补杠':'打出',i);
   if(!rob)g.river.push(g.last);
   const wins=[],meld=[];
   for(let j=1;j<4;j++){
@@ -55668,7 +55808,7 @@ function bayGames(random=Math.random){
    const tiles=Array(m.op==='kong'?4:3).fill(v),by=g.last.by;
    g.hands[s]=minus(h,tiles.slice(1));g.melds[s].push(tiles);g.river.pop();
    g.queue=[];g.drawn=null;g.phase='discard';g.last=null;g.afterKong=false;
-   if(m.op==='kong')kong(g,s,v,'open',by);
+   if(m.op==='kong')kong(g,s,v,'open',by);else record(g,s,'碰',v,by);
    return
   }
   if(m.op==='hu'){need(g.drawn!==null);winTile(g,s,true);g.opening=false;g.last=null;draw(g,(s+1)%4);return}
@@ -55770,7 +55910,7 @@ function bayGames(random=Math.random){
    Object.assign(g,{phase:'bid',bid:0,boss:-1,bids:[null,null,null],hands:seq(3).map(()=>sort(deck.splice(0,17))),bottom:deck})
   }else if(kind==='mahjong'){
    const deck=shuffle(seq(108).map(i=>i%27));
-   Object.assign(g,{deck,hands:seq(4).map(()=>sort(deck.splice(0,13))),melds:seq(4).map(()=>[]),queue:[],river:[],phase:"exchange",direction:1+Math.floor(random()*3),swaps:[],lack:Array(4).fill(-1),winners:[],balance:[0,0,0,0],tax:[],log:[],drawn:null});g.hands[first].push(deck.pop());sort(g.hands[first])
+   Object.assign(g,{deck,hands:seq(4).map(()=>sort(deck.splice(0,13))),melds:seq(4).map(()=>[]),queue:[],river:[],phase:"exchange",direction:1+Math.floor(random()*3),swaps:[],lack:Array(4).fill(-1),winners:[],balance:[0,0,0,0],tax:[],events:[],log:[],drawn:null});g.hands[first].push(deck.pop());sort(g.hands[first])
   }else{
    g.repeat={};g.quiet=0;g.turn=0;
    const b=g.board=Array(kind==='chess'?90:121).fill(0);
@@ -55798,7 +55938,7 @@ function bayGames(random=Math.random){
   v.hand=g.hands[s];v.counts=g.hands.map(a=>a.length);
   if(kind==='landlord')return {...v,bid:g.bid,bids:g.bids,boss:g.boss,bottom:phase==='bid'?[]:g.bottom,
    hint:turn===s&&phase==='play'&&win===null?suggest(g,s):[]};
-  return {...v,direction:g.direction,lack:phase==="lack"?g.lack.map((x,j)=>j===s?x:-1):g.lack,winners:g.winners,balance:g.balance,wall:g.deck.length,melds:g.melds,river:g.river,drawn:s===turn&&!g.opening?g.drawn:null,options:offers(g,s)}
+  return {...v,events:g.events.slice(),first:g.first,direction:g.direction,lack:phase==="lack"?g.lack.map((x,j)=>j===s?x:-1):g.lack,winners:g.winners,balance:g.balance,wall:g.deck.length,melds:g.melds,river:g.river,drawn:s===turn&&!g.opening?g.drawn:null,options:offers(g,s)}
  }
  function bot(g,s=g.turn){
   if(g.kind==='landlord'){
@@ -55896,7 +56036,7 @@ function tableHouse(rules,users,send,now=Date.now){
   else if(r.status==='playing'&&r.g.turn===i)r.until=now()+850;
   update(r,true)
  }
- function deadline(r){r.until=now()+(r.members[r.g.turn].bot?700:r.g.phase==='response'?15000:60000)}
+ function deadline(r){r.until=now()+(r.members[r.g.turn].bot?(r.kind==="mahjong"&&r.g.phase==="discard"?1250:700):r.g.phase==='response'?15000:60000)}
  function start(r){
   if(r.round&&rules.sizes[r.kind]===2)r.members.reverse();
   r.g=rules.create(r.kind,++r.round);r.status='playing';r.delta=null;clean(r.room);deadline(r);update(r,true)
@@ -55952,6 +56092,7 @@ function tableHouse(rules,users,send,now=Date.now){
       guard(r.status==='waiting');const cap=rules.sizes[r.kind];
       guard(r.members.length===cap||m.fill===true,'还有空位，邀请伙伴或选择陪练');
       while(r.members.length<cap){const i=r.members.length;r.members.push({spot:[0,1,2,3].find(n=>!r.members.some(p=>p.spot===n)),id:'bot'+i,name:['白帆','阿棠','小满','云朵'][i]+' · 陪练',bot:true,points:0})}
+      if(r.kind==="mahjong")r.members.sort((a,b)=>a.spot-b.spot);
       start(r)
      }else if(op==='next'){guard(r.status==='break');start(r)}
      else if(op==='again'){
@@ -55968,7 +56109,7 @@ function tableHouse(rules,users,send,now=Date.now){
 
 return tableHouse;})();
 const teaLounge=(()=>{
-function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,enter,near,ready}){
+function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,seatPlayers=()=>{},enter,near,ready}){
  const offline=solo||location.protocol==='file:',now=()=>clock.now();
  const labels={landlord:'斗地主',mahjong:'四川麻将',chess:'象棋',jump:'跳棋'};
  const help={
@@ -56010,11 +56151,11 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,enter,nea
   if(r&&!data?.table){
    enter(r.room,r.members[r.mine].spot)
   }
-  data=next;lastKey=key;lastInvite=inv;badge();if(changed)refresh()
+  observe(r,data?.table);data=next;lastKey=key;lastInvite=inv;badge();if(changed)refresh()
  }
  function receive(m){
   if(offline)return;
-  if(!m){data=null;lastKey='';ask='';room=0;selected=[];from=-1;badge();refresh();if(m===null)sync();return}
+  if(!m){club.showGame?.(null);if(data?.table?.round)seatPlayers(null);data=null;lastKey='';ask='';room=0;selected=[];from=-1;badge();refresh();if(m===null)sync();return}
   apply(m)
  }
  async function sync(){
@@ -56022,6 +56163,7 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,enter,nea
   catch{if(!data)refresh()}
  }
  function open(n){
+  unlock();if(data?.table?.round)seatPlayers(data.table);
   if(!data?.table){room=n??Math.max(0,near());feedback='';ask=''}
   if(offline){localUsers.get('self').nickname=options.nickname;apply(practice.snapshot('self'))}
   ui.open('club');if(!offline)sync()
@@ -56085,35 +56227,111 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,enter,nea
  }
  const ranks=['3','4','5','6','7','8','9','10','J','Q','K','A','2','小王','大王'];
  const tile=i=>i<27?'一二三四五六七八九'[i%9]+'万筒条'[Math.floor(i/9)]:'东南西北中发白'[i-27];
- function card(i,mj,pos=-1,disabled=true){
-  const suit=mj?['rust','blue','jade','dark'][Math.floor(i/9)]:i===14||i<13&&i%2?'rust':'dark';
-  const v=mj?tile(i):ranks[i];
-  const ink=mj?'<strong>'+v[0]+'</strong>'+(v[1]||''):'<strong>'+v+'</strong>'+(i<13?'♠♥♣♦'[i%4]:'★');
-  return btn('card:'+pos,ink,'piece '+suit+(mj?' tile':'')+(pos!==-1&&selected.includes(pos)?' picked':''),disabled)
+ let live=true,ac,voice=false,sound=true,drawer='',heard='',lastCue=0;
+ function unlock(){
+  if(!sound||!globalThis.AudioContext)return;
+  try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume().catch(()=>{})}catch{}
  }
- const showCards=(a,mj)=>a.map(i=>card(i,mj)).join('');
+ function cue(e,side){
+  if(!sound||globalThis.document?.hidden)return;
+  const discard=e.action==='打出',win=/胡|自摸|杠上/.test(e.action);
+  if(ac&&ac.state==='running'){
+   const t=ac.currentTime;
+   const pan=ac.createStereoPanner?.();if(pan){pan.pan.value=[0,.68,0,-.68][side];pan.connect(ac.destination)}
+   const knocks=win?[0,.085,.18,.31]:discard?[0,.04]:e.action==='碰'?[0,.12]:[0,.08,.16];
+   knocks.forEach((d,k)=>{
+    const at=t+d;
+    for(const f of [1,2.37,3.76]){
+     const o=ac.createOscillator(),a=ac.createGain();
+     o.frequency.value=(win?930:discard?680:480)*f*(1+.09*k);
+     a.gain.setValueAtTime(.0001,at);a.gain.exponentialRampToValueAtTime(.052/f,at+.002);
+     a.gain.exponentialRampToValueAtTime(.0001,at+(win?.39:.054)/f);
+     o.connect(a).connect(pan||ac.destination);o.start(at);o.stop(at+.42)
+    }
+   });
+   if(pan)setTimeout(()=>pan.disconnect(),1000)
+  }
+  if(voice&&globalThis.speechSynthesis){
+   const line=new SpeechSynthesisUtterance(discard?tile(e.tile):e.action);
+   line.lang='zh-CN';line.rate=1.24;line.volume=.8;
+   if(!speechSynthesis.pending)speechSynthesis.speak(line)
+  }
+ }
+ function observe(r,prev){
+  const playing=r?.round>0;
+  if(r?.rev!==prev?.rev||r?.serial!==prev?.serial)club.showGame?.(r);
+  if(!playing&&prev?.round){live=true;seatPlayers(null)}
+  if(playing&&(!prev?.round||prev.round!==r.round||prev.serial!==r.serial||r.members.some((m,i)=>m.id!==prev.members[i]?.id)))seatPlayers(r);
+  const g=r?.game,e=g?.events?.at(-1);
+  if(!playing||prev?.round!==r.round){drawer='';heard='';lastCue=0}
+  if(!e)return;
+  const id=[r.serial,r.round,e.step,e.action].join('/');
+  if(id!==heard){
+   heard=id;
+   if(prev?.serial===r.serial&&prev.round===r.round){lastCue=now();cue(e,(e.seat-r.mine+4)%4)}
+  }
+ }
+ const positions=['自己','下家','对家','上家'];
+ const suitOf=i=>Math.floor(i/9);
+ function face(i){
+  const n=i%9+1,s=suitOf(i);
+  if(!s)return '<b>'+tile(i)[0]+'</b><em>萬</em>';
+  const points=[[],[4],[1,7],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8],[0,2,3,4,5,6,8],[0,1,2,3,5,6,7,8],[0,1,2,3,4,5,6,7,8]][n];
+  return '<svg viewBox="0 0 36 46" aria-hidden="true">'+points.map((p,k)=>{
+   const x=7+11*(p%3),y=9+14*Math.floor(p/3),c=p===4||n===3&&k===0?'#be3630':s===2||k%3===1?'#007557':'#174f8e';
+   return s===1?'<g fill="'+c+'"><circle cx="'+x+'" cy="'+y+'" r="'+(n===1?13:5)+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(n===1?9:3)+'" fill="none" stroke="#fff7da" stroke-width="1.3"/></g>':'<path transform="translate('+x+' '+y+') scale('+(n===1?2.65:1)+')" fill="'+c+'" d="M-3 -6H3V-4H2V-1H3V1H2V4H3V6H-3V4H-2V1H-3V-1H-2V-4H-3Z"/>'
+  }).join('')+'</svg><u>'+n+'万筒条'[s]+'</u>'
+ }
+ const mini=(v,lit=false)=>'<i class="mjMini s'+suitOf(v)+(lit?' mjNew':'')+'" title="'+tile(v)+'">'+(v%9+1)+'<span>'+'万筒条'[suitOf(v)]+'</span></i>';
+ function mahjong(r){
+  const g=r.game,me=r.mine,mine=g.turn===me,events=g.events||[],last=events.at(-1);
+  const rel=j=>(j-me+4)%4,who=j=>j===me?'我':safe(r.members[j].name.split(' · ')[0]);
+  const play=e=>who(e.seat)+' '+e.action+' '+tile(e.tile)+(e.from!=null?' ← '+who(e.from):'');
+  const exchange=g.phase==='exchange',lack=g.phase==='lack',response=g.phase==='response';
+  const forced=mine&&g.phase==='discard'&&g.hand.some(v=>suitOf(v)===g.lack[me]);
+  function station(m,j){
+   const d=rel(j),out=g.river.filter(x=>x.by===j),won=g.winners.includes(j),action=events.findLast(x=>x.seat===j);
+   const tags=(g.first===j?'<b>庄</b> ':'')+(won?'已胡':g.lack[j]>=0?'缺'+'万筒条'[g.lack[j]]:'')+' '+sign(g.balance[j]);
+   const melds=g.melds[j].map(a=>{
+    const v=a[0],kind=events.findLast(e=>e.seat===j&&e.tile===v&&['碰','明杠','补杠','暗杠'].includes(e.action))?.action;
+    return '<span>'+ (kind||(a.length===4?'杠':'碰'))+mini(v)+'×'+a.length+'</span>'
+   }).join('');
+   return '<div class="mjSeat d'+d+(g.turn===j?' active':'')+(won?' won':'')+'"><div class="mjPlayer"><div class="mjPortrait">'+['🦦','🐈','🐇','🐼'][m.spot]+'</div><div><strong>'+who(j)+'</strong><small>'+positions[d]+' '+tags+'</small></div></div>'+
+    (d&&!won?'<div class="mjBack" aria-label="余牌 '+g.counts[j]+' 张">'+'<i></i>'.repeat(g.counts[j])+'</div>':'')+
+    '<div class="mjSets">'+melds+'</div>'+(action?'<div class="mjAction">'+action.action+' '+tile(action.tile)+'</div>':'')+'</div>'+
+    '<div class="mjRiver d'+d+'">'+out.map((x,k)=>mini(x.tile,k===out.length-1&&last?.seat===j&&last.action==='打出')).join('')+'</div>'
+  }
+  const hand=g.hand.map((v,i)=>({v,i}));
+  if(g.drawn!=null){const idx=g.hand.lastIndexOf(g.drawn);if(idx>=0)hand.push(...hand.splice(idx,1))}
+  const tiles=hand.map(({v,i},k)=>{
+   const picked=selected.includes(i),off=!mine||response||lack||forced&&suitOf(v)!==g.lack[me]||exchange&&!picked&&selected.length&&(selected.length===3||suitOf(v)!==suitOf(g.hand[selected[0]]));
+   return '<button class="mjTile s'+suitOf(v)+(picked?' picked':'')+(g.drawn!=null&&k===hand.length-1?' drawn':'')+(forced&&off?' dim':'')+'" title="'+tile(v)+'" aria-label="'+tile(v)+'" aria-pressed="'+picked+'" data-club="card:'+i+'" '+(off?'disabled':'')+'>'+face(v)+'</button>'
+  }).join('');
+  const buttons=mine?g.options.map((o,i)=>btn('offer:'+i,o.op==='lack'?'缺'+'万筒条'[o.suit]:({pong:'碰',hu:'胡',kong:'杠'})[o.op]+(o.tile!=null?' '+tile(o.tile):''),'call '+o.op)).join('')+
+   (exchange?btn('exchange','确认换牌','call',selected.length!==3):lack?'':response?btn('pass','过','pass'):btn('discard','出牌','call',!selected.length)):'';
+  const tip=g.winners.includes(me)?'已胡 · 观战中':!mine?'等待 '+who(g.turn)+(exchange?' 换牌':lack?' 定缺':response?' 响应':' 出牌'):exchange?['','传给下家','传给对家','传给上家'][g.direction]+' · 选同门三张 '+selected.length+'/3':lack?'请选择定缺花色':response?play(last):forced?'先打完缺门 · '+'万筒条'[g.lack[me]]:'点选手牌，再点一次打出';
+  const overlay=drawer?'<aside class="mjDrawer">'+btn('drawer:hide','收起')+(drawer==='help'?'<p>'+help.mahjong+'</p>':events.slice().reverse().map(e=>'<div>'+play(e)+'</div>').join('')||'尚未出牌')+'</aside>':'';
+  return '<div class="mjRoom'+(live?' live':'')+'"><div class="mjHead"><strong>血战到底 <small>'+r.round+'/'+r.rounds+' 局</small></strong>'+btn('live',live?'牌桌':'实景')+btn('sound',sound?'音效开':'音效关')+(globalThis.speechSynthesis?btn('voice',voice?'报牌开':'报牌关'):'')+btn('drawer:history','牌谱')+btn('drawer:help','规则')+btn('exit','离桌')+'</div>'+
+   '<div class="mjFelt">'+r.members.map(station).join('')+'<div class="mjCompass dir'+rel(g.turn)+'"><strong>'+g.wall+'</strong>张'+time(r)+'</div>'+
+   (last?'<div role="status" class="mjLatest '+(now()-lastCue<650?'fresh':'')+'">'+play(last)+'</div>':'')+'</div>'+
+   '<div class="mjControls"><span>'+(feedback?safe(feedback):tip)+'</span>'+buttons+'</div><div class="mjRack">'+tiles+'</div>'+overlay+'</div>'
+ }
+ function card(i,pos=-1,disabled=true){
+  const suit=i===14||i<13&&i%2?'rust':'dark';
+  return btn('card:'+pos,'<strong>'+ranks[i]+'</strong>'+(i<13?'♠♥♣♦'[i%4]:'★'),'piece '+suit+(pos!==-1&&selected.includes(pos)?' picked':''),disabled)
+ }
+ const showCards=a=>a.map(i=>card(i)).join('');
  function hand(g,mine){
-  const mj=g.kind==='mahjong';
-  const exchange=g.phase==='exchange',lack=g.phase==='lack',suit=v=>Math.floor(v/9);
-  const forced=mj&&mine&&g.phase==='discard'&&g.hand.some(x=>suit(x)===g.lack[g.turn]);
-  const status=mj?g.balance.map((n,j)=>(j+1)+'号 '+(g.winners.includes(j)?'已胡':g.lack[j]>=0?'缺'+'万筒条'[g.lack[j]]:'')+' '+sign(n)).join('　'):'';
-  const top=mj?'<div class="sets">'+status+'</div>'+'<div class="river"><small>余 '+g.wall+' 张　弃牌</small>'+showCards(g.river.slice(-14).map(v=>v.tile),true)+'</div><div class="sets">'+g.melds.map((a,i)=>a.length?'<span>'+(i+1)+' · '+a.map(b=>b.map(tile).join('')).join(' / ')+'</span>':'').join('')+'</div>':
-   g.phase==='bid'?'<div class="bidding">'+g.bids.map((n,i)=>(i+1)+' 号 '+(n===null?'待叫':n===0?'不叫':n+' 分')).join('　')+'</div>':
-    '<div class="river">底牌 '+showCards(g.bottom,false)+'　× '+g.factor+'</div>';
-  const center=exchange?'换三张 · '+['','传给下家','传给对家','传给上家'][g.direction]+(mine?'　同门已选 '+selected.length+'/3':''):lack?'定缺 · 选择优先打出的花色':mj?(forced?'先打缺门 · '+'万筒条'[g.lack[g.turn]]+'　':'')+(g.last?(g.last.by+1)+(g.last.rob?' 号补杠 ':' 号打出 ')+tile(g.last.tile):'整理手牌')+(mine&&g.drawn!==null?'　摸到 '+tile(g.drawn):''):
-   g.last?(g.last.by+1)+' 号 · '+g.last.form.name+'<div class="river">'+showCards(g.last.cards,false)+'</div>':g.phase==='bid'?'三人依次叫分':'自由出牌';
+  const top=g.phase==='bid'?'<div class="bidding">'+g.bids.map((n,i)=>(i+1)+' 号 '+(n===null?'待叫':n===0?'不叫':n+' 分')).join('　')+'</div>':
+    '<div class="river">底牌 '+showCards(g.bottom)+'　× '+g.factor+'</div>';
+  const center=g.last?(g.last.by+1)+' 号 · '+g.last.form.name+'<div class="river">'+showCards(g.last.cards)+'</div>':g.phase==='bid'?'三人依次叫分':'自由出牌';
   const buttons=[];
   if(mine){
-   if(mj){
-    g.options.forEach((m,i)=>buttons.push(btn('offer:'+i,m.op==='lack'?'缺'+'万筒条'[m.suit]:({hu:'胡牌',pong:'碰',kong:'杠'})[m.op]+(m.tile!==undefined?tile(m.tile):''),'gold')));
-    if(exchange)buttons.push(btn('exchange','确认换牌','gold',selected.length!==3));
-    else if(!lack)
-    buttons.push(g.phase==='response'?btn('pass','过'):btn('discard','出牌','gold',!selected.length))
-   }else if(g.phase==='bid'){
+   if(g.phase==='bid'){
     for(let n=0;n<=3;n++)if(!n||n>g.bid)buttons.push(btn('bid:'+n,n?n+' 分':'不叫'))
    }else buttons.push(btn('hint','提示'),btn('pass','不出','',!g.last),btn('play','出牌','gold',!selected.length))
   }
-  return top+'<div class="mat">'+center+'</div><div class="cards">'+g.hand.map((v,i)=>card(v,mj,i,!mine||!['discard','play','exchange'].includes(g.phase)||forced&&suit(v)!==g.lack[g.turn]||exchange&&selected.length>0&&!selected.includes(i)&&(selected.length===3||suit(v)!==suit(g.hand[selected[0]])))).join('')+'</div>'+bar(...buttons)
+  return top+'<div class="mat">'+center+'</div><div class="cards">'+g.hand.map((v,i)=>card(v,i,!mine||g.phase!=='play')).join('')+'</div>'+bar(...buttons)
  }
 
  function board(g,mine,reverse){
@@ -56150,7 +56368,8 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,enter,nea
   else{
    const host=r.members[r.mine].id===r.host,g=r.game,mine=g?.turn===r.mine;
    if(r.status==='waiting')content=waiting(r,host);
-   else if(r.status!=='playing')content=results(r,host);
+   else if(r.status!=='playing')content=results(r,host)+(g.events?.length?'<details id="clubRules"><summary>本局牌谱</summary>'+g.events.map(e=>'<div>'+safe(r.members[e.seat].name)+' '+e.action+' '+tile(e.tile)+'</div>').join('')+'</details>':'');
+   else if(g.kind==='mahjong'&&!ask)return mahjong(r);
    else content=guests(r)+'<div class="turnLabel">'+(mine?'轮到你':safe(r.members[g.turn].name)+' 思考中')+'　'+g.notice+time(r)+'</div>'+
     (g.board?board(g,mine,r.mine===1):hand(g,mine))+
     '<details id="clubRules"><summary>规则与计时</summary><p>'+help[r.kind]+' 超时由陪练代走一步。'+(g.kind==='landlord'?'只比较点数，花色仅作装饰。':'')+'</p></details>';
@@ -56164,6 +56383,11 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,enter,nea
   if(pending)return;
   const [k,arg]=cmd.split(':'),i=+arg,r=data?.table,g=r?.game;
   feedback='';
+  if(k==='live'){live=!live;return refresh()}
+  if(k==='sound'){sound=!sound;if(!sound)voice=false;unlock();return refresh()}
+  if(k==='voice'){voice=!voice;if(voice)sound=true;unlock();return refresh()}
+  if(k==='drawer'){drawer=arg==='hide'||drawer===arg?'':arg;return refresh()}
+  if(r?.kind==='mahjong'||kind==='mahjong')unlock();
   if(k==='sync')return sync();
   if(k==='reach')return enter(0,0);
   if(k==='visit')return enter(room,-1);
@@ -56192,6 +56416,7 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,enter,nea
     from=i===from?-1:i
    }
    if(k==='card'){
+    if(g.phase==='discard'&&selected.includes(i))return act({op:'discard',tile:g.hand[i]});
     if(selected.includes(i))selected=selected.filter(j=>j!==i);
     else if(g.kind==='mahjong'&&g.phase!=='exchange')selected=[i];else selected.push(i)
    }
@@ -65421,7 +65646,24 @@ function start(){
   ui.incoming(name+(directed?' 向你':' 向大家')+signs[m.gesture],m.id);
  }});
  const nearClub=()=>club.near(player.x,player.z);
- lounge=teaLounge({ui,others,clock,solo,club,options,rules:bayGames(),tableHouse,near:nearClub,ready:atRest,
+ const clubGuests=new Map(),tableLamp=new T.PointLight(0xffe4bf,4.8,4,2);
+ tableLamp.visible=false;scene.add(tableLamp);
+ function seatPlayers(r){
+  const room=r&&club.rooms[r.room-1];
+  tableLamp.visible=!!room;
+  if(room)tableLamp.position.set(room.chairs[0].x,cape.clubFloor+2.24,room.chairs[1].z);
+  const bots=new Set();
+  if(room)for(const m of r.members)if(m.bot){
+   const key=r.serial+':'+m.spot+':'+m.name;bots.add(key);
+   if(!clubGuests.has(key))clubGuests.set(key,{p:room.chairs[m.spot],actor:avatar.createGuest(['otter','cat','bunny','panda'][m.spot],m.name)})
+  }
+  for(const [key,v] of clubGuests)if(!bots.has(key)){v.actor.dispose();clubGuests.delete(key)}
+  if(!room){if(seat?.kind==='club')stand();ui.perspective(options.perspective);return}
+  const p=room.chairs[r.members[r.mine].spot];
+  if(seat!==p){stop();held.clear();setPose([p.x,p.z,1.32,p.yaw,p.pitch,'chair']);seat=p}
+  ui.perspective('first')
+ }
+ lounge=teaLounge({seatPlayers,ui,others,clock,solo,club,options,rules:bayGames(),tableHouse,near:nearClub,ready:atRest,
   enter(n,slot){
    const target=n?club.rooms[n-1]:club.lobby;
    const p=target.spots?.[slot]||target;
@@ -65528,6 +65770,7 @@ function start(){
  }
  function stand(){
   if(seat){
+   if(seat.kind==="club")ui.perspective(options.perspective);
    if(!shift?.leaving){
     shift={start:t,from:player.clone(),to:seat.approach,leaving:true};
     seat=null;pitchGoal=-.105;
@@ -65871,6 +66114,7 @@ function start(){
    options.kind=a.slice(5);options.perspective='third';ui.perspective('third');
    write('cove.prefs',options);others.identity();avatar.reset();return
   }
+  if(seat?.kind==='club'&&(a==='perspective'||a.startsWith('perspective-'))){ui.note('离桌后恢复原视角');return}
   if(a==='perspective')options.perspective=options.perspective==='first'?'third':'first';
   if(a==='perspective'||a.startsWith('perspective-')){
    write('cove.prefs',options);ui.perspective(options.perspective);
@@ -66080,7 +66324,7 @@ function start(){
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();lastSeen=performance.now();ui.dismiss();
   if(quiet){leaveQuiet();return}
-  if(k==='escape'){ui.hide(false);ui.open('');stop();if(seat)stand();zoom=0;return}
+  if(k==='escape'){ui.hide(false);ui.open('');stop();if(seat&&seat.kind!=='club')stand();zoom=0;return}
   if(k==='i'&&!e.repeat){ui.open(ui.page==='chest'?'':'chest');return}
   if(k==='g'&&!e.repeat){ui.open(ui.page==='social'?'':'social');return}
   if(k==='b'&&!e.repeat){ui.open(ui.page==='schedule'?'':'schedule');return}
@@ -66203,7 +66447,7 @@ function start(){
   detail.hideName=quiet||!!snapshot;
   // Orbit toward the throwing hand during release. Cast, drift and retrieval
   // share a single angle so the camera never snaps at a phase boundary.
-  const act=motion?.action,third=options.perspective==='third';
+  const act=motion?.action,third=seat?.kind!=='club'&&options.perspective==='third';
   const active=third&&options.motion!=='still'&&!motion?.freeLook;
   const side=active?({castle:1.08,stone:.75,lantern:1.03,cast:.92,fish:.87,reel:.95})[act]||0:0;
   const follow=1-Math.exp(-dt*(side?5.2:3.8));
@@ -66310,6 +66554,7 @@ function start(){
   if(Math.abs(x+32)<3.8&&z>8.6&&z<21.7)return '山顶纪念林';
   const region=cape.zone(x,z);
   if(region)return {grove:'林间野餐地',top:'灯塔观景台',stairs:'灯塔旋梯',base:'灯塔山',garden:'郁金香田'}[region];
+  if(seat?.kind==='club')return '棋牌室 · 已入座';
   if(seat?.kind==='terrace')return '露台躺椅';
   if(seat?.kind==='fishing')return '钓位 · '+seat.name;
   if(path.pier(x,z)&&z<-14)return '海上钓台';
@@ -66346,6 +66591,7 @@ function start(){
   const now=Date.now(),roomNow=clock.now();
   const sky=light.tick(t,dt,player,t===dt,roomNow,program.weather(roomNow));
   cape.update(t,env,player,roomNow);relics.update(t,env);club.update(t,env,player);lounge.tick();
+  for(const {p,actor} of clubGuests.values())actor.update(p.x,path.surface(p.x,p.z),p.z,p.yaw,'chair',0,t,dt,{yaw:p.yaw,seatY:p.seatY});
   const events=program.at(roomNow);
   ocean.setTide(options.tide,roomNow,dt);
   extensions.frame({t,dt,now:roomNow,events,quiet});ui.announce(events,roomNow,program);
