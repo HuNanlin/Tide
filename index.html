@@ -55550,9 +55550,9 @@ function bayGames(random=Math.random){
   g.hands[s]=h;g.last={by:s,cards:b,form};g.notice='';g.turn=(s+1)%3;
   if(!h.length){g.win=s;g.reason=g.boss===s?'地主胜':'农民胜'}
  }
- // 136 tiles. Four groups and a pair, or seven pairs.
+ // 108 tiles. Four groups and a pair, or seven pairs.
  function hu(a){
-  if(a.length%3!==2)return false;
+  if(a.length%3!==2||a.some(i=>!valid(i,27)))return false;
   const c=counts(a);
   if(a.length===14&&c.every(n=>n%2===0))return true;
   function groups(){
@@ -55566,59 +55566,131 @@ function bayGames(random=Math.random){
   for(let i=0;i<34;i++)if(c[i]>=2){c[i]-=2;const ok=groups();c[i]+=2;if(ok)return true}
   return false
  }
- function draw(g,s){
-  g.turn=s;g.phase='discard';g.drawn=null;
-  if(!g.deck.length){g.win=-1;g.reason='流局';return}
+
+ const suit=i=>Math.floor(i/9),missing=(g,s,i)=>suit(i)===g.lack[s];
+ function price(g,s,h,extra=0){
+  if(h.some(i=>missing(g,s,i))||!hu(h))return 0;
+  const all=h.concat(g.melds[s].flat()),c=counts(h);
+  const pairs=h.length===14&&c.every(n=>n%2===0);
+  const fan=(pairs?2:+c.every(n=>n%3!==1))+(new Set(all.map(suit)).size===1?2:0)+counts(all).filter(n=>n===4).length+extra;
+  return 2**Math.min(3,fan)
+ }
+ function pay(g,from,to,n,kong=false){
+  g.balance[from]-=n;g.balance[to]+=n;
+  if(kong)g.tax.push({from,to,n})
+ }
+ const active=g=>seq(4).filter(i=>!g.winners.includes(i));
+ function finish(g){
+  if(g.winners.length<3){
+   const live=active(g),ready=live.map(s=>{
+    const h=g.hands[s],own=counts(h.concat(g.melds[s].flat()));
+    return h.some(i=>missing(g,s,i))?-1:Math.max(...seq(27).map(i=>own[i]<4?price(g,s,[...h,i]):0))
+   });
+   for(const {from,to,n} of g.tax)if(live.includes(to)&&ready[live.indexOf(to)]<=0)pay(g,to,from,n);
+   live.forEach((s,i)=>{
+    if(ready[i]<0)for(const j of seq(4))if(!live.includes(j)||ready[live.indexOf(j)]>=0)pay(g,s,j,8);
+    if(ready[i]===0)live.forEach((j,k)=>{if(ready[k]>0)pay(g,s,j,ready[k])})
+   })
+  }
+  g.win=-1;g.phase='over';g.reason=(g.winners.length===3?'三家胡牌':'牌尽查叫')+(g.log.length?' · '+g.log.join('、'):'')
+ }
+ function draw(g,s,afterKong=false){
+  if(g.winners.length===3||!g.deck.length)return finish(g);
+  while(g.winners.includes(s))s=(s+1)%4;
+  g.turn=s;g.phase='discard';g.afterKong=afterKong;
   g.drawn=g.deck.pop();g.hands[s].push(g.drawn);sort(g.hands[s])
  }
+ function kong(g,s,v,type,by){
+  if(type==='open')pay(g,by,s,2,true);
+  else for(const j of active(g))if(j!==s)pay(g,j,s,type==='hidden'?2:1,true);
+  g.notice=(s+1)+'号杠牌';g.last=null;draw(g,s,true)
+ }
+ function winTile(g,s,self){
+  const by=self?s:g.last.by,rob=!self&&g.last.rob;
+  const n=price(g,s,self?g.hands[s]:[...g.hands[s],g.last.tile],+(g.afterKong||rob));
+  need(n);
+  if(self){for(const j of active(g))if(j!==s)pay(g,j,s,n+1)}
+  else pay(g,by,s,n);
+  g.winners.push(s);
+  g.notice=(s+1)+'号'+(self?'自摸':rob?'抢杠胡':'胡牌')+' +'+(self?(n+1)*active(g).length:n);
+  g.log.push(g.notice)
+ }
  function respond(g){
-  const q=g.queue[0];if(!q)return draw(g,(g.last.by+1)%4);
-  g.turn=q.seat;g.phase='response'
+  const q=g.queue[0];
+  if(q){g.turn=q.seat;g.phase='response';return}
+  const {by,tile,rob}=g.last;
+  if(rob&&!g.hits){
+   g.melds[by].find(a=>a.length===3&&a[0]===tile).push(tile);
+   return kong(g,by,tile,'added')
+  }
+  draw(g,g.hits>1?by:((g.hits?g.winners.at(-1):by)+1)%4)
+ }
+ function reactions(g,s,i,rob=false){
+  g.last={tile:i,by:s,rob};g.drawn=null;g.hits=0;
+  if(!rob)g.river.push(g.last);
+  const wins=[],meld=[];
+  for(let j=1;j<4;j++){
+   const seat=(s+j)%4,b=g.hands[seat],options=[];
+   if(g.winners.includes(seat)||missing(g,seat,i))continue;
+   if(price(g,seat,[...b,i]))wins.push({seat,options:[{op:'hu'}]});
+   const n=counts(b)[i];
+   if(!rob&&n>=2){
+    if(n===3&&g.deck.length)options.push({op:'kong'});
+    options.push({op:'pong'});meld.push({seat,options})
+   }
+  }
+  g.queue=wins.concat(meld);respond(g)
  }
  function tilesTurn(g,s,m){
   const h=g.hands[s],i=m.tile;
+  if(g.phase==='exchange'){
+   const t=m.tiles;
+   need(m.op==='exchange'&&Array.isArray(t)&&t.length===3&&t.every(x=>valid(x,27)&&suit(x)===suit(t[0])),'请选择同一门的三张牌');
+   minus(h,t);g.swaps[s]=t.slice();g.turn=(s+1)%4;
+   if(g.turn===g.first){
+    g.hands=g.hands.map((a,j)=>sort(minus(a,g.swaps[j]).concat(g.swaps[(j+4-g.direction)%4])));
+    g.phase='lack'
+   }
+   return
+  }
+  if(g.phase==='lack'){
+   need(m.op==='lack'&&valid(m.suit,3));g.lack[s]=m.suit;g.turn=(s+1)%4;
+   if(g.turn===g.first){g.phase='discard';g.drawn=g.hands[g.first].at(-1);g.opening=true}
+   return
+  }
   if(g.phase==='response'){
    const q=g.queue[0],v=g.last.tile;
    if(m.op==='pass'){g.queue.shift();respond(g);return}
-   const o=q.options.find(a=>m.op===a.op&&(a.op!=='chi'||m.start===a.start));need(o);
-   if(m.op==='hu'){g.win=s;g.reason='和牌';return}
-   const tiles=m.op==='chi'?[o.start,o.start+1,o.start+2]:Array(m.op==='kong'?4:3).fill(v);
-   g.hands[s]=minus(h,minus(tiles,[v]));g.melds[s].push(tiles);g.river.pop();
-   g.queue=[];g.drawn=null;g.phase='discard';g.last=null;
-   if(m.op==='kong')draw(g,s);
+   need(q.options.some(a=>m.op===a.op));
+   if(m.op==='hu'){
+    winTile(g,s,false);g.hits++;g.queue.shift();g.queue=g.queue.filter(x=>x.options[0].op==='hu');respond(g);return
+   }
+   const tiles=Array(m.op==='kong'?4:3).fill(v),by=g.last.by;
+   g.hands[s]=minus(h,tiles.slice(1));g.melds[s].push(tiles);g.river.pop();
+   g.queue=[];g.drawn=null;g.phase='discard';g.last=null;g.afterKong=false;
+   if(m.op==='kong')kong(g,s,v,'open',by);
    return
   }
-  if(m.op==='hu'){need(g.drawn!==null&&hu(h));g.win=s;g.reason='自摸';return}
+  if(m.op==='hu'){need(g.drawn!==null);winTile(g,s,true);g.opening=false;g.last=null;draw(g,(s+1)%4);return}
   if(m.op==='kong'){
-   need(g.drawn!==null&&g.deck.length&&valid(i,34));
-   const p=g.melds[s].find(a=>a.length===3&&a.every(x=>x===i));
-   g.hands[s]=minus(h,Array(p?1:4).fill(i));if(p)p.push(i);else g.melds[s].push([i,i,i,i]);
-   draw(g,s);return
+   need(offers(g,s).some(o=>o.op==='kong'&&o.tile===i));
+   const p=g.melds[s].find(a=>a.length===3&&a[0]===i);
+   g.hands[s]=minus(h,Array(p?1:4).fill(i));g.opening=false;
+   if(p)return reactions(g,s,i,true);
+   g.melds[s].push([i,i,i,i]);kong(g,s,i,'hidden');return
   }
-  need(m.op==='discard'&&valid(i,34));
-  g.hands[s]=minus(h,[i]);g.last={tile:i,by:s};g.river.push(g.last);g.drawn=null;
-  const wins=[],meld=[],eat=[];
-  for(let j=1;j<4;j++){
-   const seat=(s+j)%4,b=g.hands[seat],c=counts(b),options=[];
-   if(hu([...b,i]))wins.push({seat,options:[{op:'hu'}]});
-   if(c[i]>=2)options.push({op:'pong'});
-   if(c[i]>=3&&g.deck.length)options.push({op:'kong'});
-   if(options.length)meld.push({seat,options});
-   if(j===1&&i<27){
-    const ways=[];
-    for(let start=i-i%9;start<=i;start++)if(start%9<7&&start+2>=i&&[start,start+1,start+2].every(x=>x===i||c[x]))ways.push({op:'chi',start});
-    if(ways.length)eat.push({seat,options:ways})
-   }
-  }
-  g.queue=[...wins,...meld,...eat];respond(g)
+  need(m.op==='discard'&&valid(i,27));
+  need(missing(g,s,i)||!h.some(x=>missing(g,s,x)),'请先打完定缺的花色');
+  g.hands[s]=minus(h,[i]);g.opening=false;reactions(g,s,i)
  }
  function offers(g,s){
   if(s!==g.turn||g.win!==null)return [];
   if(g.phase==='response')return g.queue[0].options;
+  if(g.phase==='lack')return seq(3).map(suit=>({op:'lack',suit}));
   const h=g.hands[s],out=[];
-  if(g.drawn!==null){
-   if(hu(h))out.push({op:'hu'});
-   if(g.deck.length)counts(h).forEach((n,i)=>{if(n===4||n&&g.melds[s].some(a=>a.length===3&&a.every(x=>x===i)))out.push({op:'kong',tile:i})})
+  if(g.phase==='discard'&&g.drawn!==null){
+   if(price(g,s,h))out.push({op:'hu'});
+   if(g.deck.length)counts(h).forEach((n,i)=>{if(!missing(g,s,i)&&(n===4||n&&g.melds[s].some(a=>a.length===3&&a[0]===i)))out.push({op:'kong',tile:i})})
   }
   return out
  }
@@ -55697,8 +55769,8 @@ function bayGames(random=Math.random){
    const deck=shuffle(seq(54).map(i=>i<52?i%13:i-39));
    Object.assign(g,{phase:'bid',bid:0,boss:-1,bids:[null,null,null],hands:seq(3).map(()=>sort(deck.splice(0,17))),bottom:deck})
   }else if(kind==='mahjong'){
-   const deck=shuffle(seq(136).map(i=>i%34));
-   Object.assign(g,{deck,hands:seq(4).map(()=>sort(deck.splice(0,13))),melds:seq(4).map(()=>[]),queue:[],river:[]});draw(g,first)
+   const deck=shuffle(seq(108).map(i=>i%27));
+   Object.assign(g,{deck,hands:seq(4).map(()=>sort(deck.splice(0,13))),melds:seq(4).map(()=>[]),queue:[],river:[],phase:"exchange",direction:1+Math.floor(random()*3),swaps:[],lack:Array(4).fill(-1),winners:[],balance:[0,0,0,0],tax:[],log:[],drawn:null});g.hands[first].push(deck.pop());sort(g.hands[first])
   }else{
    g.repeat={};g.quiet=0;g.turn=0;
    const b=g.board=Array(kind==='chess'?90:121).fill(0);
@@ -55726,7 +55798,7 @@ function bayGames(random=Math.random){
   v.hand=g.hands[s];v.counts=g.hands.map(a=>a.length);
   if(kind==='landlord')return {...v,bid:g.bid,bids:g.bids,boss:g.boss,bottom:phase==='bid'?[]:g.bottom,
    hint:turn===s&&phase==='play'&&win===null?suggest(g,s):[]};
-  return {...v,wall:g.deck.length,melds:g.melds,river:g.river,drawn:s===turn?g.drawn:null,options:offers(g,s)}
+  return {...v,direction:g.direction,lack:phase==="lack"?g.lack.map((x,j)=>j===s?x:-1):g.lack,winners:g.winners,balance:g.balance,wall:g.deck.length,melds:g.melds,river:g.river,drawn:s===turn&&!g.opening?g.drawn:null,options:offers(g,s)}
  }
  function bot(g,s=g.turn){
   if(g.kind==='landlord'){
@@ -55734,10 +55806,14 @@ function bayGames(random=Math.random){
    const cards=suggest(g,s);return cards.length?{op:'play',cards}:{op:'pass'}
   }
   if(g.kind==='mahjong'){
+   const groups=seq(3).map(k=>g.hands[s].filter(x=>suit(x)===k));
+   const order=seq(3).sort((a,b)=>groups[a].length-groups[b].length);
+   if(g.phase==='exchange')return {op:'exchange',tiles:groups[order.find(k=>groups[k].length>=3)].slice(0,3)};
+   if(g.phase==='lack')return {op:'lack',suit:order[0]};
    const o=offers(g,s);if(o.length)return o[0];
    const h=g.hands[s],c=counts(h);
    const value=i=>c[i]*4+(i<27?[-2,-1,1,2].reduce((n,d)=>n+(Math.floor((i+d)/9)===Math.floor(i/9)&&c[i+d]?1:0),0):0)+random();
-   const scores=h.map(value);return {op:'discard',tile:h[scores.indexOf(Math.min(...scores))]}
+   const scores=h.map(i=>value(i)-(missing(g,s,i)?100:0));return {op:'discard',tile:h[scores.indexOf(Math.min(...scores))]}
   }
   let best=-Infinity,move;
   for(const [from,to] of moves(g)){
@@ -55757,6 +55833,7 @@ function bayGames(random=Math.random){
   return move
  }
  function points(g){
+  if(g.kind==="mahjong")return g.balance.slice();
   return seq(sizes[g.kind]).map(i=>{
    if(g.win===-1)return 0;
    if(g.kind==='landlord')return (g.win===g.boss?1:-1)*(i===g.boss?2:-1)*g.factor;
@@ -55893,10 +55970,10 @@ return tableHouse;})();
 const teaLounge=(()=>{
 function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,enter,near,ready}){
  const offline=solo||location.protocol==='file:',now=()=>clock.now();
- const labels={landlord:'斗地主',mahjong:'麻将',chess:'象棋',jump:'跳棋'};
+ const labels={landlord:'斗地主',mahjong:'四川麻将',chess:'象棋',jump:'跳棋'};
  const help={
   landlord:'三人 · 叫分 1–3，最高分为地主，全不叫由首家以 1 分坐庄。顺子从五张起，连对三对起，支持飞机、四带二、炸弹和王炸。炸弹翻倍，地主输赢双倍，农民共同胜负。',
-  mahjong:'四人 · 136 张，四组加一对或七对。可自摸、点和、吃、碰、明暗杠、补杠。先和后碰杠，只有下家能吃，按座次一炮一响。和牌 +3，其他人各 −1，流局 0 分。',
+  mahjong:'四川血战到底 · 108 张万筒条。依次换同门三张、定缺，先打完缺门。可碰杠不可吃，可抢补杠、一炮多响。胡后退出，三家胡或牌尽结算。平胡 1 分，碰碰胡、每根、杠上花或杠上炮、抢杠胡各加一番，清一色、七对各加两番，三番封顶。自摸每家多付 1，点炮者付。直杠收点杠者 2，暗杠、补杠向未胡者各收 2、1。牌尽查花猪赔 8，未听赔听牌者最大牌分，未听退杠。',
   chess:'两人 · 红先，点棋子再点亮格。将死、困毙或认输结束，胜 +1 负 −1。三次重复或连续 120 步无吃子和局，每局换边。',
   jump:'两人 · 点一枚弹珠，再选相邻空穴或连续跳跃的终点。先占满对面十穴获胜，对方滞留的棋子计作占位。胜 +1 负 −1，三次重复和局，每局换边。'
  };
@@ -56017,21 +56094,26 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,enter,nea
  const showCards=(a,mj)=>a.map(i=>card(i,mj)).join('');
  function hand(g,mine){
   const mj=g.kind==='mahjong';
-  const top=mj?'<div class="river"><small>余 '+g.wall+' 张　弃牌</small>'+showCards(g.river.slice(-14).map(v=>v.tile),true)+'</div><div class="sets">'+g.melds.map((a,i)=>a.length?'<span>'+(i+1)+' · '+a.map(b=>b.map(tile).join('')).join(' / ')+'</span>':'').join('')+'</div>':
+  const exchange=g.phase==='exchange',lack=g.phase==='lack',suit=v=>Math.floor(v/9);
+  const forced=mj&&mine&&g.phase==='discard'&&g.hand.some(x=>suit(x)===g.lack[g.turn]);
+  const status=mj?g.balance.map((n,j)=>(j+1)+'号 '+(g.winners.includes(j)?'已胡':g.lack[j]>=0?'缺'+'万筒条'[g.lack[j]]:'')+' '+sign(n)).join('　'):'';
+  const top=mj?'<div class="sets">'+status+'</div>'+'<div class="river"><small>余 '+g.wall+' 张　弃牌</small>'+showCards(g.river.slice(-14).map(v=>v.tile),true)+'</div><div class="sets">'+g.melds.map((a,i)=>a.length?'<span>'+(i+1)+' · '+a.map(b=>b.map(tile).join('')).join(' / ')+'</span>':'').join('')+'</div>':
    g.phase==='bid'?'<div class="bidding">'+g.bids.map((n,i)=>(i+1)+' 号 '+(n===null?'待叫':n===0?'不叫':n+' 分')).join('　')+'</div>':
     '<div class="river">底牌 '+showCards(g.bottom,false)+'　× '+g.factor+'</div>';
-  const center=mj?(g.last?(g.last.by+1)+' 号打出 '+tile(g.last.tile):'整理手牌')+(mine&&g.drawn!==null?'　摸到 '+tile(g.drawn):''):
+  const center=exchange?'换三张 · '+['','传给下家','传给对家','传给上家'][g.direction]+(mine?'　同门已选 '+selected.length+'/3':''):lack?'定缺 · 选择优先打出的花色':mj?(forced?'先打缺门 · '+'万筒条'[g.lack[g.turn]]+'　':'')+(g.last?(g.last.by+1)+(g.last.rob?' 号补杠 ':' 号打出 ')+tile(g.last.tile):'整理手牌')+(mine&&g.drawn!==null?'　摸到 '+tile(g.drawn):''):
    g.last?(g.last.by+1)+' 号 · '+g.last.form.name+'<div class="river">'+showCards(g.last.cards,false)+'</div>':g.phase==='bid'?'三人依次叫分':'自由出牌';
   const buttons=[];
   if(mine){
    if(mj){
-    g.options.forEach((m,i)=>buttons.push(btn('offer:'+i,({hu:'和牌',pong:'碰',kong:'杠',chi:'吃'})[m.op]+(m.op==='chi'?' '+[0,1,2].map(n=>tile(n+m.start)).join(''):m.tile!==undefined?tile(m.tile):''),'gold')));
+    g.options.forEach((m,i)=>buttons.push(btn('offer:'+i,m.op==='lack'?'缺'+'万筒条'[m.suit]:({hu:'胡牌',pong:'碰',kong:'杠'})[m.op]+(m.tile!==undefined?tile(m.tile):''),'gold')));
+    if(exchange)buttons.push(btn('exchange','确认换牌','gold',selected.length!==3));
+    else if(!lack)
     buttons.push(g.phase==='response'?btn('pass','过'):btn('discard','出牌','gold',!selected.length))
    }else if(g.phase==='bid'){
     for(let n=0;n<=3;n++)if(!n||n>g.bid)buttons.push(btn('bid:'+n,n?n+' 分':'不叫'))
    }else buttons.push(btn('hint','提示'),btn('pass','不出','',!g.last),btn('play','出牌','gold',!selected.length))
   }
-  return top+'<div class="mat">'+center+'</div><div class="cards">'+g.hand.map((v,i)=>card(v,mj,i,!mine||!['discard','play'].includes(g.phase))).join('')+'</div>'+bar(...buttons)
+  return top+'<div class="mat">'+center+'</div><div class="cards">'+g.hand.map((v,i)=>card(v,mj,i,!mine||!['discard','play','exchange'].includes(g.phase)||forced&&suit(v)!==g.lack[g.turn]||exchange&&selected.length>0&&!selected.includes(i)&&(selected.length===3||suit(v)!==suit(g.hand[selected[0]])))).join('')+'</div>'+bar(...buttons)
  }
 
  function board(g,mine,reverse){
@@ -56111,7 +56193,7 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,enter,nea
    }
    if(k==='card'){
     if(selected.includes(i))selected=selected.filter(j=>j!==i);
-    else if(g.kind==='mahjong')selected=[i];else selected.push(i)
+    else if(g.kind==='mahjong'&&g.phase!=='exchange')selected=[i];else selected.push(i)
    }
    if(k==='hint'){
     selected=[];for(const c of g.hint)selected.push(g.hand.findIndex((v,j)=>!selected.includes(j)&&v===c));
@@ -56120,6 +56202,7 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,enter,nea
    if(k==='offer')return act(g.options[i]);
    if(k==='pass')return act({op:'pass'});
    if(k==='play')return act({op:'play',cards:selected.map(j=>g.hand[j])});
+   if(k==='exchange')return act({op:'exchange',tiles:selected.map(j=>g.hand[j])});
    if(k==='discard')return act({op:'discard',tile:g.hand[selected[0]]})
   }
   refresh()
