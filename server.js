@@ -271,6 +271,11 @@ const server = http.createServer((req, res) => {
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','no-referrer');
   const p = u.pathname;
+  if(p==='/api/v1/version' && req.method==='GET'){
+    const sha=process.env.RENDER_GIT_COMMIT || '';
+    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+    return res.end(JSON.stringify({commit:/^[a-f0-9]{40}$/.test(sha)?sha:null}));
+  }
   if(p==='/api/v1/club')return handleClub(req,res);
   if(p==='/api/v1/support')return support.handle(req,res);
 
