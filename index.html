@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN" data-solo>
 <head>
-<meta http-equiv="Content-Security-Policy" content="connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; media-src https://tile.loc.gov blob: data:">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#385650">
@@ -439,6 +439,30 @@ nav{width:min(95vw,375px);justify-content:space-around;padding:4px 8px}nav butto
 .mjRoom.live .mjPlayer{background:#092b31dc}
 .mjRoom.live .mjLatest{background:#04262af5}
 @media(max-aspect-ratio:4/5){.mjRoom.live .mjSeat.d1,.mjRoom.live .mjSeat.d3{top:46%}}
+
+.mjMini img,.mjTile img{width:100%;height:100%;display:block;pointer-events:none;object-fit:contain;user-select:none}
+.mjRoom .mjTile{background:linear-gradient(128deg,#fff 15%,#fffdf3 65%,#ebdfc6);border:1px solid #fffdec;box-shadow:inset 0 0 0 1px #ece7d9,inset 1px -3px 4px #dbcdb6,0 3px #ded4b8,0 5px #439082,0 8px #174e49,0 11px 8px #001c22a1;overflow:hidden}
+.mjRoom .mjTile.picked{background:#fff0ad;box-shadow:0 4px #ebb34f,0 8px #7c5b2d,0 0 18px #fff1a1b3}
+.mjTile.dim{filter:brightness(.84)}.mjTile:disabled{opacity:1}
+.mjRoom .mjMini{height:calc(var(--pip)*1.37);border-radius:10%;overflow:hidden}
+.mjLatest,.mjDrawer div{display:flex;align-items:center;gap:.6em}
+.mjLatest .mjMini{--pip:clamp(24px,3vw,38px);background:#fffdef}
+.mjDrawer .quit{position:static;padding:10px 20px;background:#723f34}
+#panel[data-page=club]:has(.mjRoom) #close{display:none}
+.mjRoom .mjHead{padding-right:max(10px,env(safe-area-inset-right));padding-left:max(8px,env(safe-area-inset-left))}
+.mjRoom .mjHead button{min-height:36px}
+.mjRoom [data-club=shrink]{background:#fae3ae;color:#133e3e;font-weight:700}
+#ui:has(#panel:not([data-page=club]):not([hidden])) #returnClub:not([hidden]),#ui #returnClub:not([hidden]){display:flex;z-index:12;top:auto;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);min-height:46px;font-weight:bold;white-space:nowrap;border:1px solid #f2d28b;box-shadow:0 4px 24px #13213080}
+#ui:has(#panel[data-page=club]:not([hidden])) #returnClub{display:none!important}
+@media(max-width:430px){.mjHead button{font-size:11px;padding:6px 5px}.mjRoom .mjHead{gap:2px}.mjRoom .mjLatest{right:2%;font-size:11px;padding:4px;max-width:34%}.mjRoom .mjLatest .mjMini{--pip:20px}.mjRoom .mjControls span{padding:5px 7px}.mjControls{flex-wrap:wrap}}
+
+.mjRoom .mjHead button,.mjControls .lbtn,.mjDrawer button{min-height:40px}
+@media(max-height:510px){
+ .mjRoom.live .mjCompass{position:fixed;top:2px;bottom:auto;left:19%;padding:1px 9px;line-height:15px}
+ .mjRoom.live .mjCompass strong{font-size:13px}.mjRoom.live .mjSeat.d3{top:36%}
+ .mjRoom.live .mjSeat.d0{bottom:-1%;left:1%}.mjRoom.live .mjSets{font-size:10px;gap:1px}.mjRoom.live .mjMini{--pip:13px}
+ .mjRoom.live .mjLatest{right:3%;bottom:-1%}
+}
 </style>
 </head>
 <body>
@@ -55088,6 +55112,191 @@ if ( typeof window !== 'undefined' ) {
 return { ACESFilmicToneMapping, AddEquation, AddOperation, AdditiveAnimationBlendMode, AdditiveBlending, AgXToneMapping, AlphaFormat, AlwaysCompare, AlwaysDepth, AlwaysStencilFunc, AmbientLight, AnimationAction, AnimationClip, AnimationLoader, AnimationMixer, AnimationObjectGroup, AnimationUtils, ArcCurve, ArrayCamera, ArrowHelper, AttachedBindMode, Audio, AudioAnalyser, AudioContext, AudioListener, AudioLoader, AxesHelper, BackSide, BasicDepthPacking, BasicShadowMap, BatchedMesh, Bone, BooleanKeyframeTrack, Box2, Box3, Box3Helper, BoxGeometry, BoxHelper, BufferAttribute, BufferGeometry, BufferGeometryLoader, ByteType, Cache, Camera, CameraHelper, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, CineonToneMapping, CircleGeometry, ClampToEdgeWrapping, Clock, Color, ColorKeyframeTrack, ColorManagement, CompressedArrayTexture, CompressedCubeTexture, CompressedTexture, CompressedTextureLoader, ConeGeometry, ConstantAlphaFactor, ConstantColorFactor, Controls, CubeCamera, CubeReflectionMapping, CubeRefractionMapping, CubeTexture, CubeTextureLoader, CubeUVReflectionMapping, CubicBezierCurve, CubicBezierCurve3, CubicInterpolant, CullFaceBack, CullFaceFront, CullFaceFrontBack, CullFaceNone, Curve, CurvePath, CustomBlending, CustomToneMapping, CylinderGeometry, Cylindrical, Data3DTexture, DataArrayTexture, DataTexture, DataTextureLoader, DataUtils, DecrementStencilOp, DecrementWrapStencilOp, DefaultLoadingManager, DepthFormat, DepthStencilFormat, DepthTexture, DetachedBindMode, DirectionalLight, DirectionalLightHelper, DiscreteInterpolant, DodecahedronGeometry, DoubleSide, DstAlphaFactor, DstColorFactor, DynamicCopyUsage, DynamicDrawUsage, DynamicReadUsage, EdgesGeometry, EllipseCurve, EqualCompare, EqualDepth, EqualStencilFunc, EquirectangularReflectionMapping, EquirectangularRefractionMapping, Euler, EventDispatcher, ExtrudeGeometry, FileLoader, Float16BufferAttribute, Float32BufferAttribute, FloatType, Fog, FogExp2, FramebufferTexture, FrontSide, Frustum, GLBufferAttribute, GLSL1, GLSL3, GreaterCompare, GreaterDepth, GreaterEqualCompare, GreaterEqualDepth, GreaterEqualStencilFunc, GreaterStencilFunc, GridHelper, Group, HalfFloatType, HemisphereLight, HemisphereLightHelper, IcosahedronGeometry, ImageBitmapLoader, ImageLoader, ImageUtils, IncrementStencilOp, IncrementWrapStencilOp, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InstancedMesh, Int16BufferAttribute, Int32BufferAttribute, Int8BufferAttribute, IntType, InterleavedBuffer, InterleavedBufferAttribute, Interpolant, InterpolateDiscrete, InterpolateLinear, InterpolateSmooth, InvertStencilOp, KeepStencilOp, KeyframeTrack, LOD, LatheGeometry, Layers, LessCompare, LessDepth, LessEqualCompare, LessEqualDepth, LessEqualStencilFunc, LessStencilFunc, Light, LightProbe, Line, Line3, LineBasicMaterial, LineCurve, LineCurve3, LineDashedMaterial, LineLoop, LineSegments, LinearFilter, LinearInterpolant, LinearMipMapLinearFilter, LinearMipMapNearestFilter, LinearMipmapLinearFilter, LinearMipmapNearestFilter, LinearSRGBColorSpace, LinearToneMapping, LinearTransfer, Loader, LoaderUtils, LoadingManager, LoopOnce, LoopPingPong, LoopRepeat, LuminanceAlphaFormat, LuminanceFormat, MOUSE, Material, MaterialLoader, MathUtils, Matrix2, Matrix3, Matrix4, MaxEquation, Mesh, MeshBasicMaterial, MeshDepthMaterial, MeshDistanceMaterial, MeshLambertMaterial, MeshMatcapMaterial, MeshNormalMaterial, MeshPhongMaterial, MeshPhysicalMaterial, MeshStandardMaterial, MeshToonMaterial, MinEquation, MirroredRepeatWrapping, MixOperation, MultiplyBlending, MultiplyOperation, NearestFilter, NearestMipMapLinearFilter, NearestMipMapNearestFilter, NearestMipmapLinearFilter, NearestMipmapNearestFilter, NeutralToneMapping, NeverCompare, NeverDepth, NeverStencilFunc, NoBlending, NoColorSpace, NoToneMapping, NormalAnimationBlendMode, NormalBlending, NotEqualCompare, NotEqualDepth, NotEqualStencilFunc, NumberKeyframeTrack, Object3D, ObjectLoader, ObjectSpaceNormalMap, OctahedronGeometry, OneFactor, OneMinusConstantAlphaFactor, OneMinusConstantColorFactor, OneMinusDstAlphaFactor, OneMinusDstColorFactor, OneMinusSrcAlphaFactor, OneMinusSrcColorFactor, OrthographicCamera, PCFShadowMap, PCFSoftShadowMap, PMREMGenerator, Path, PerspectiveCamera, Plane, PlaneGeometry, PlaneHelper, PointLight, PointLightHelper, Points, PointsMaterial, PolarGridHelper, PolyhedronGeometry, PositionalAudio, PropertyBinding, PropertyMixer, QuadraticBezierCurve, QuadraticBezierCurve3, Quaternion, QuaternionKeyframeTrack, QuaternionLinearInterpolant, RED_GREEN_RGTC2_Format, RED_RGTC1_Format, REVISION, RGBADepthPacking, RGBAFormat, RGBAIntegerFormat, RGBA_ASTC_10x10_Format, RGBA_ASTC_10x5_Format, RGBA_ASTC_10x6_Format, RGBA_ASTC_10x8_Format, RGBA_ASTC_12x10_Format, RGBA_ASTC_12x12_Format, RGBA_ASTC_4x4_Format, RGBA_ASTC_5x4_Format, RGBA_ASTC_5x5_Format, RGBA_ASTC_6x5_Format, RGBA_ASTC_6x6_Format, RGBA_ASTC_8x5_Format, RGBA_ASTC_8x6_Format, RGBA_ASTC_8x8_Format, RGBA_BPTC_Format, RGBA_ETC2_EAC_Format, RGBA_PVRTC_2BPPV1_Format, RGBA_PVRTC_4BPPV1_Format, RGBA_S3TC_DXT1_Format, RGBA_S3TC_DXT3_Format, RGBA_S3TC_DXT5_Format, RGBDepthPacking, RGBFormat, RGBIntegerFormat, RGB_BPTC_SIGNED_Format, RGB_BPTC_UNSIGNED_Format, RGB_ETC1_Format, RGB_ETC2_Format, RGB_PVRTC_2BPPV1_Format, RGB_PVRTC_4BPPV1_Format, RGB_S3TC_DXT1_Format, RGDepthPacking, RGFormat, RGIntegerFormat, RawShaderMaterial, Ray, Raycaster, RectAreaLight, RedFormat, RedIntegerFormat, ReinhardToneMapping, RenderTarget, RepeatWrapping, ReplaceStencilOp, ReverseSubtractEquation, RingGeometry, SIGNED_RED_GREEN_RGTC2_Format, SIGNED_RED_RGTC1_Format, SRGBColorSpace, SRGBTransfer, Scene, ShaderChunk, ShaderLib, ShaderMaterial, ShadowMaterial, Shape, ShapeGeometry, ShapePath, ShapeUtils, ShortType, Skeleton, SkeletonHelper, SkinnedMesh, Source, Sphere, SphereGeometry, Spherical, SphericalHarmonics3, SplineCurve, SpotLight, SpotLightHelper, Sprite, SpriteMaterial, SrcAlphaFactor, SrcAlphaSaturateFactor, SrcColorFactor, StaticCopyUsage, StaticDrawUsage, StaticReadUsage, StereoCamera, StreamCopyUsage, StreamDrawUsage, StreamReadUsage, StringKeyframeTrack, SubtractEquation, SubtractiveBlending, TOUCH, TangentSpaceNormalMap, TetrahedronGeometry, Texture, TextureLoader, TextureUtils, TorusGeometry, TorusKnotGeometry, Triangle, TriangleFanDrawMode, TriangleStripDrawMode, TrianglesDrawMode, TubeGeometry, UVMapping, Uint16BufferAttribute, Uint32BufferAttribute, Uint8BufferAttribute, Uint8ClampedBufferAttribute, Uniform, UniformsGroup, UniformsLib, UniformsUtils, UnsignedByteType, UnsignedInt248Type, UnsignedInt5999Type, UnsignedIntType, UnsignedShort4444Type, UnsignedShort5551Type, UnsignedShortType, VSMShadowMap, Vector2, Vector3, Vector4, VectorKeyframeTrack, VideoTexture, WebGL3DRenderTarget, WebGLArrayRenderTarget, WebGLCoordinateSystem, WebGLCubeRenderTarget, WebGLMultipleRenderTargets, WebGLRenderTarget, WebGLRenderer, WebGLUtils, WebGPUCoordinateSystem, WireframeGeometry, WrapAroundEnding, ZeroCurvatureEnding, ZeroFactor, ZeroSlopeEnding, ZeroStencilOp, createCanvasElement };
 
 })();
+const beachCinema=(()=>{
+// East beach outdoor screening. The same Beijing-time slot is used on every client.
+function beachCinema(T,scene,ocean,avatar,register){
+ const films=[
+  ['鲁布和曼迪游康尼岛','01831480','00694289',1903],
+  ['火车大劫案','00000765','00694220',1903],
+  ['小火车大劫案','02612215','00694236',1905]
+ ];
+ const {sin,cos,PI}=Math,clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
+ const clock=now=>{
+  const s=(now/1000+28800)%86400,age=(s-68400+86400)%86400;
+  return {age,open:age<39600,setup:s>=68280&&s<68400,progress:(s-68280)/120,slot:Math.floor(age/900)%3,seek:age%900}
+ };
+ const root=new T.Group(),rig=new T.Group(),drape=new T.Group(),lights=new T.Group();
+ scene.add(root);root.add(rig,lights);rig.add(drape);
+ const X=25.88,Z=-2.95,Y=Math.max(.08,ocean.ground(X,Z)+.04);
+ root.position.set(X,Y,Z);root.visible=false;
+ const box=new T.BoxGeometry(),bulb=new T.SphereGeometry(.052,10,7);
+ const wood=new T.MeshStandardMaterial({color:0x974e2c,roughness:.59}),gold=new T.MeshStandardMaterial({color:0xe5ac5d,metalness:.45,roughness:.38}),ink=new T.MeshStandardMaterial({color:0x132831}),lit=new T.MeshBasicMaterial({color:0xffdf94,toneMapped:false});
+ function item(parent,geom,mat,x,y,z){
+  const m=new T.Mesh(geom,mat);m.position.set(x,y,z);parent.add(m);return m
+ }
+ function beam(parent,x,y,z,w,h,d,mat=wood){
+  const m=item(parent,box,mat,x,y,z);m.scale.set(w,h,d);return m
+ }
+ for(const s of [-1,1]){
+  beam(root,3.19*s,.08,0,.65,.16,.85);
+  beam(root,3.19*s,.22,0,.27,.26,.27,gold);
+  beam(rig,3.19*s,2.56,0,.134,5.12,.134);
+  for(const y of [.46,1,4.73,5.06])beam(rig,3.19*s,y,0,.17,.09,.17,gold);
+  const brace=beam(rig,3.19*s,.7,.31,.08,1.32,.08);brace.rotation.x=-.45;
+  for(let k=1;k<10;k++){
+   const y=.28+k*.468;item(lights,bulb,lit,s*3.19,y,.115)
+  }
+ }
+ beam(rig,0,4.86,0,6.72,.15,.16);
+ beam(rig,0,.56,0,6.27,.12,.12,gold);
+ for(let k=-14;k<=14;k++)item(lights,bulb,lit,k*.22,4.96+.21*(k/14)**2,.11);
+ drape.position.set(0,4.77,.09);
+ beam(drape,0,-2.1,0,6.18,4.2,.06,ink);
+ const canvas=document.createElement('canvas');canvas.width=900;canvas.height=600;
+ const c=canvas.getContext('2d'),map=new T.CanvasTexture(canvas);
+ map.colorSpace=T.SRGBColorSpace;map.generateMipmaps=false;map.minFilter=T.LinearFilter;
+ const screen=item(drape,new T.PlaneGeometry(6,4),new T.MeshBasicMaterial({map,toneMapped:false}),0,-2.1,.04);
+ register(screen,'cinema');
+ const light=new T.PointLight(0xffbd78,8,7,2);light.position.set(0,3.6,1);lights.add(light);
+ const crew=[];
+ function stage(t,dt,p){
+  if(!crew.length)for(const [a,b] of [['otter','阿澜'],['bunny','月白']])crew.push(avatar.createGuest(a,b));
+  for(const [j,v] of crew.entries()){
+   const side=j?1:-1,walk=smooth((p-.04*j)/.28),leave=smooth((p-.78-.03*j)/.18);
+   const x=X+side*(3.18+(1-walk+leave)*4.5),z=Z+.42+1.1*(1-walk+leave);
+   const moving=walk<1||leave>0;
+   v.root.visible=leave<1;v.update(x,ocean.ground(x,z),z,moving?side*(leave>0?1.7:-1.42):0,'stand',moving?dt*.5:0,t,dt,
+    moving?{}:{rigging:true,yaw:0});
+  }
+  rig.scale.y=.065+.935*smooth((p-.29)/.29);
+  drape.scale.y=Math.max(.001,smooth((p-.56)/.2));drape.visible=p>.56;
+  lights.visible=p>.76
+ }
+ function label(txt,x,y,size,color='#fff0c2'){
+  c.fillStyle=color;c.textAlign='center';c.font='bold '+size+'px Microsoft YaHei, sans-serif';c.fillText(txt,x,y)
+ }
+ function disc(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+ // A separate original silent short during changes and network interruptions.
+ function short(sec,reason){
+  const u=sec%75,p=u/75,horizon=332,moon=92+Math.sin(p*PI)*32;
+  const sky=c.createLinearGradient(0,0,0,410);
+  sky.addColorStop(0,'#0b1a40');sky.addColorStop(.58,'#335587');sky.addColorStop(1,'#ee9364');
+  c.fillStyle=sky;c.fillRect(0,0,900,600);
+  for(let i=0;i<92;i++)disc((i*321.3)%899,24+(i*i*37)%260,1.15+sin(u+i)*.8,'#fff2bd');
+  disc(639,moon,53,'#ffe6ac');
+  for(let k=0;k<2;k++){
+   c.fillStyle=['#344466','#17344e'][k];c.beginPath();c.moveTo(0,400);
+   for(let x=0;x<915;x+=8)c.lineTo(x,310+24*k-29*sin(x*.01+k)-16*sin(.036*x+2*k)-4*sin(x*.09+k));
+   c.lineTo(900,407);c.fill()
+  }
+  c.fillStyle='#102b44';c.fillRect(0,horizon,900,268);
+  for(let i=0;i<130;i++){
+   const y=horizon+(i*23.31)%265,x=(i*163.8+sin(u+i)*22)%900;
+   c.fillStyle=Math.abs(x-639)<72?'#fabe75':'#275b71';c.fillRect(x,y,9+i%39,1+i%3)
+  }
+  c.save();c.translate(127,296);
+  c.fillStyle='#f3cfa1';c.beginPath();c.moveTo(-24,48);c.lineTo(-13,-76);c.lineTo(13,-76);c.lineTo(24,48);c.fill();
+  c.fillStyle='#b24f44';c.fillRect(-17,-57,34,24);c.fillRect(-20,-11,40,23);c.fillRect(-22,-85,44,10);
+  c.fillStyle='#11223c';c.fillRect(-15,-113,30,28);disc(0,-100,9,'#ffce72');
+  const beam=640*Math.sin(u*.29);
+  c.fillStyle='rgba(255,234,173,.25)';c.beginPath();c.moveTo(0,-100);c.lineTo(beam,-153);c.lineTo(beam,-15);c.fill();c.restore();
+  const boat=1000-1130*p,bob=411+sin(u*2.15)*5;
+  c.save();c.translate(boat,bob);c.rotate(sin(u*1.74)*.06);
+  c.fillStyle='#f7b96d';c.beginPath();c.moveTo(-65,-8);c.lineTo(62,-8);c.lineTo(40,12);c.lineTo(-39,12);c.fill();
+  c.fillStyle='#ffe6bf';c.fillRect(-3,-140,5,136);
+  c.beginPath();c.moveTo(-9,-132);c.quadraticCurveTo(-55,-95,-68,-18);c.lineTo(-9,-18);c.fill();
+  c.fillStyle='#e87d5c';c.beginPath();c.moveTo(5,-109);c.quadraticCurveTo(58,-58,49,-20);c.lineTo(5,-20);c.fill();
+  c.restore();
+  for(let i=0;i<4;i++){
+   const x=boat-34*i+20*sin(u*.4),y=114+26*i+24*sin(u*.35+i),wing=10*sin(u*4+i);
+   c.strokeStyle='#fef4d6';c.lineWidth=3;c.beginPath();c.moveTo(x-12,y-wing);c.lineTo(x,y);c.lineTo(x+12,y-wing);c.stroke()
+  }
+  if(u<10)label('归 帆',450,246,66);
+  label(u<10?'浅湾原创默片':u<31?'天黑之前，小船丢了回家的航线。':u<57?'每隔几秒，海面就亮起一道光。':'循着那束光，它终于找到了港湾。',450,517,26);
+  label(reason,450,570,19,'#bfdcdb')
+ }
+ const video=document.createElement('video');
+ video.muted=true;video.defaultMuted=true;video.playsInline=true;video.crossOrigin='anonymous';video.preload='auto';
+ let id=-1,failed=false,lastPaint=-1,lastCheck=-1,lastSource=-1,showing=false,attempt=0;
+ function release(){
+  id=-1;attempt++;video.onloadedmetadata=video.onerror=null;video.pause();video.removeAttribute('src');video.load();showing=false
+ }
+ function start(slot,seek,age){
+  release();id=slot;lastSource=age;failed=false;
+  const key=attempt,no=films[slot][1];
+  let triedCatalog=false;
+  video.onerror=async()=>{
+   if(key!==attempt)return;
+   failed=true;
+   if(triedCatalog||document.documentElement?.hasAttribute('data-solo'))return;
+   triedCatalog=true;
+   try{
+    // Only the same archive's silent catalog item, never a third-party reissue.
+    const res=await fetch('https://www.loc.gov/item/'+films[slot][2]+'/?fo=json',{credentials:'omit',signal:AbortSignal.timeout(8000)});
+    if(!res.ok)return;
+    const meta=await res.json();
+    const mp4=(meta.resources||[]).flatMap(r=>r.files||[]).flat().map(f=>f?.url).find(url=>typeof url==='string'&&url.startsWith('https://tile.loc.gov/')&&url.includes(no)&&url.endsWith('.mp4')&&url!==video.src);
+    if(mp4&&key===attempt){failed=false;video.src=mp4}
+   }catch{}
+  };
+  video.onloadedmetadata=()=>{
+   if(key!==attempt)return;
+   if(Number.isFinite(video.duration)&&seek>=video.duration)return;
+   try{video.currentTime=seek}catch{}
+   video.play().catch(()=>{if(key===attempt)failed=true})
+  };
+  video.src='https://tile.loc.gov/streaming-services/iiif/service:mbrs:ntscrm:'+no+':'+no+'/full/,240/0/full/default.mp4'
+ }
+ function update(now,t,dt,player){
+  const {open,setup,slot,seek,progress,age}=clock(now);
+  root.visible=setup||open;
+  if(setup)stage(t,dt,progress);
+  else{
+   if(crew.length)for(const actor of crew.splice(0))actor.dispose();
+   rig.scale.y=drape.scale.y=1;drape.visible=lights.visible=true
+  }
+  if(setup){
+   if(id!==-1)release();
+   if(Math.floor(now/1000)!==lastPaint){
+    lastPaint=Math.floor(now/1000);c.fillStyle='#ede0c2';c.fillRect(0,0,900,600);
+    if(progress>.8){label('海 边 放 映 社',450,263,62,'#15364a');label('距开场 '+Math.ceil((1-progress)*120)+' 秒',450,377,31,'#8f4737')}
+    map.needsUpdate=true
+   }
+   return
+  }
+  const near=Math.hypot(player.x-X,player.z-Z)<17;
+  if(!open||!near){if(id!==-1)release();if(open){
+    if(Math.floor(now/1000)!==lastPaint){lastPaint=Math.floor(now/1000);short(now/1000,'海岸露天影院 · 免费入场');map.needsUpdate=true}
+   }return}
+  if(id!==-1&&!failed&&!showing&&age-lastSource>24&&video.readyState<2)failed=true;
+  if(slot!==id||age<lastSource||age-lastSource>900||(failed&&age-lastSource>120))start(slot,seek,age);
+  if(t-lastCheck<1/20)return;lastCheck=t;
+  const ended=Number.isFinite(video.duration)&&seek>=video.duration;
+  if(!failed&&!ended&&video.readyState>=2&&!video.paused&&Math.abs(video.currentTime-seek)>3&&!video.seeking){
+   try{video.currentTime=seek}catch{}
+  }
+  showing=false;
+  if(!failed&&!ended&&video.readyState>=2&&!video.paused&&!video.seeking&&Math.abs(video.currentTime-seek)<4){
+   const w=Math.min(900,546*video.videoWidth/video.videoHeight);
+   c.fillStyle='#080f17';c.fillRect(0,0,900,600);
+   try{c.drawImage(video,(900-w)/2,0,w,546);showing=true}catch{failed=true}
+  }
+  if(showing)label(films[slot][0]+'   ·   '+films[slot][3]+'      /      美国国会图书馆',450,584,20);
+  else short(seek,ended?'幕间短片 · 下一场 '+films[(slot+1)%3][0]:failed||age-lastSource>10?'片源暂不可用 · 加映《归帆》':'正在连接片源 · '+films[slot][0]);
+  map.needsUpdate=true
+ }
+ function title(now){
+  const s=clock(now);
+  return s.setup?'放映队搭台中':!s.open?'19:00 至次日 06:00':showing?films[s.slot][0]:'《归帆》 · 今晚连映三部公版片'
+ }
+ return {update,title,clock,films,active:()=>root.visible,center:[X,Z]}
+}
+
+return beachCinema;})();
+const gameCalls=(()=>{
+function gameCalls(){return ''}
+
+return gameCalls;})();
 const villa=(()=>{
 // East ridge card house. The cut into the dune, the roof rain mask and
 // the furniture all use the same world axes. Only y is local to the floor.
@@ -55469,7 +55678,7 @@ function villa(T,scene,ocean,register,cape){
  }
  // Reuse a single public tabletop texture for the occupied room.
  let board,feltCanvas,backs,current;
- function showGame(r){
+ function showGame(r,artwork){
   const target=r?.kind==='mahjong'&&r.round?rooms[r.room-1]:null;
   if(current&&target!==current){current.decor.visible=true;board.visible=backs.visible=false}
   current=target;if(!target)return;
@@ -55489,9 +55698,8 @@ function villa(T,scene,ocean,register,cape){
   let count=0;
   const dummy=new T.Object3D();
   function stamp(v,a,b){
-   c.fillStyle='#fff7df';c.fillRect(a,b,40,54);
-   c.fillStyle=['#bb3020','#154c91','#056445'][Math.floor(v/9)];
-   c.font='900 24px sans-serif';c.fillText(v%9+1,a+20,b+14);c.fillText('万筒条'[Math.floor(v/9)],a+20,b+40)
+   c.fillStyle='#fff7ef';c.beginPath();c.roundRect(a,b,41,56,4);c.fill();
+   c.drawImage(artwork(v),a,b,41,56)
   }
   r.members.forEach((m,j)=>{
    const theta=m.spot*PI/2;c.save();c.translate(512,512);c.rotate(-theta);
@@ -56104,12 +56312,19 @@ function tableHouse(rules,users,send,now=Date.now){
   }
   return snapshot(id)
  }
- return {request,snapshot,tick,leave}
+ // A verified replacement connection keeps the seat, host role and score.
+ function restore(old,id){
+  const r=owns(old);if(!r||owns(id)||!users.has(id))return false;
+  r.members.find(m=>m.id===old).id=id;
+  if(r.host===old)r.host=id;
+  mail.delete(old);lastInvite.delete(old);update(r,true);return true
+ }
+ return {request,snapshot,tick,leave,restore,has:id=>!!owns(id)}
 }
 
 return tableHouse;})();
 const teaLounge=(()=>{
-function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,seatPlayers=()=>{},enter,near,ready}){
+function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tableHouse,seatPlayers=()=>{},enter,near,ready}){
  const offline=solo||location.protocol==='file:',now=()=>clock.now();
  const labels={landlord:'斗地主',mahjong:'四川麻将',chess:'象棋',jump:'跳棋'};
  const help={
@@ -56135,7 +56350,7 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,seatPlaye
  function badge(){
   const b=ui.$('returnClub'),r=data?.table,n=data?.invites.filter(m=>m.until>now()).length;
   b.hidden=!n&&!r;
-  b.textContent=r?(r.status==='playing'&&r.game.turn===r.mine?'轮到你 · ':'返回 · ')+num(r.room)+' 室':n?'棋牌邀请 · '+n:'';
+  b.textContent=r?(r.status==='playing'&&r.game.turn===r.mine?'返回牌桌 · 轮到你 · ':'返回牌桌 · ')+num(r.room)+' 室':n?'棋牌邀请 · '+n:'';
   b.classList.toggle('turn',!!n||!!r&&r.status==='playing'&&r.game.turn===r.mine)
  }
  function apply(next){
@@ -56149,21 +56364,23 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,seatPlaye
    if(!r)room=0
   }
   if(r&&!data?.table){
-   enter(r.room,r.members[r.mine].spot)
+   if(!r.round)enter(r.room,r.members[r.mine].spot)
   }
   observe(r,data?.table);data=next;lastKey=key;lastInvite=inv;badge();if(changed)refresh()
  }
  function receive(m){
   if(offline)return;
+  if(m===false&&data?.table){feedback='连接中断，正在尝试恢复座位…';refresh();return}
   if(!m){club.showGame?.(null);if(data?.table?.round)seatPlayers(null);data=null;lastKey='';ask='';room=0;selected=[];from=-1;badge();refresh();if(m===null)sync();return}
-  apply(m)
+  if(m.resumed){lastKey='';feedback='';ask='';selected=[]}
+  apply(m);if(m.resumed&&m.table){seatPlayers(m.table);ui.open('club');ui.note('已回到原座位')}
  }
  async function sync(){
   try{apply(offline?practice.snapshot('self'):await others.club({op:'list'}))}
   catch{if(!data)refresh()}
  }
  function open(n){
-  unlock();if(data?.table?.round)seatPlayers(data.table);
+  ask='';drawer='';unlock();if(data?.table?.round)seatPlayers(data.table);
   if(!data?.table){room=n??Math.max(0,near());feedback='';ask=''}
   if(offline){localUsers.get('self').nickname=options.nickname;apply(practice.snapshot('self'))}
   ui.open('club');if(!offline)sync()
@@ -56227,39 +56444,57 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,seatPlaye
  }
  const ranks=['3','4','5','6','7','8','9','10','J','Q','K','A','2','小王','大王'];
  const tile=i=>i<27?'一二三四五六七八九'[i%9]+'万筒条'[Math.floor(i/9)]:'东南西北中发白'[i-27];
- let live=true,ac,voice=false,sound=true,drawer='',heard='',lastCue=0;
+ let live=true,ac,voice=!!gameCalls(),sound=true,drawer='',heard='',lastCue=0;
+ let recording,loading,playing;
  function unlock(){
   if(!sound||!globalThis.AudioContext)return;
-  try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume().catch(()=>{})}catch{}
+  try{
+   ac??=new AudioContext();if(ac.state==='suspended')ac.resume().catch(()=>{});
+   if(!loading&&gameCalls()){
+    loading=true;
+    const bytes=Uint8Array.from(atob(gameCalls()),x=>x.charCodeAt(0));
+    ac.decodeAudioData(bytes.buffer).then(b=>{recording=b}).catch(()=>{voice=false;feedback='语音包暂不可用';refresh()})
+   }
+  }catch{}
+ }
+ function speak(index,side){
+  if(!voice||!recording||index==null||!ac)return;
+  const src=ac.createBufferSource(),gain=ac.createGain(),t=ac.currentTime+.045;
+  const pan=ac.createStereoPanner?.();if(pan){pan.pan.value=[0,.36,0,-.36][side];pan.connect(ac.destination)}
+  if(playing){playing.gain.gain.setTargetAtTime(0,t-.035,.009);playing.src.stop(t)}
+  src.buffer=recording;src.connect(gain).connect(pan||ac.destination);
+  const samples=recording.getChannelData(0),hz=recording.sampleRate;
+  const begin=index*1.5,end=begin+1.5;
+  let first=Math.round(begin*hz),last=Math.floor(end*hz)-1;
+  while(first<last&&Math.abs(samples[first])<.014)first++;
+  while(last>first&&Math.abs(samples[last])<.014)last--;
+  const offset=Math.max(begin,first/hz-.055),len=Math.min(end,last/hz+.09)-offset;
+  if(len<.1)return;
+  gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.9,t+.009);gain.gain.setValueAtTime(.9,t+len-.025);gain.gain.linearRampToValueAtTime(0,t+len);
+  src.start(t,offset,len);playing={src,gain};src.onended=()=>{if(playing?.src===src)playing=null;pan?.disconnect()}
  }
  function cue(e,side){
-  if(!sound||globalThis.document?.hidden)return;
-  const discard=e.action==='打出',win=/胡|自摸|杠上/.test(e.action);
-  if(ac&&ac.state==='running'){
-   const t=ac.currentTime;
-   const pan=ac.createStereoPanner?.();if(pan){pan.pan.value=[0,.68,0,-.68][side];pan.connect(ac.destination)}
-   const knocks=win?[0,.085,.18,.31]:discard?[0,.04]:e.action==='碰'?[0,.12]:[0,.08,.16];
-   knocks.forEach((d,k)=>{
-    const at=t+d;
-    for(const f of [1,2.37,3.76]){
-     const o=ac.createOscillator(),a=ac.createGain();
-     o.frequency.value=(win?930:discard?680:480)*f*(1+.09*k);
-     a.gain.setValueAtTime(.0001,at);a.gain.exponentialRampToValueAtTime(.052/f,at+.002);
-     a.gain.exponentialRampToValueAtTime(.0001,at+(win?.39:.054)/f);
-     o.connect(a).connect(pan||ac.destination);o.start(at);o.stop(at+.42)
-    }
-   });
-   if(pan)setTimeout(()=>pan.disconnect(),1000)
-  }
-  if(voice&&globalThis.speechSynthesis){
-   const line=new SpeechSynthesisUtterance(discard?tile(e.tile):e.action);
-   line.lang='zh-CN';line.rate=1.24;line.volume=.8;
-   if(!speechSynthesis.pending)speechSynthesis.speak(line)
-  }
+  if(!sound||globalThis.document?.hidden||!ac||ac.state!=='running')return;
+  const discard=e.action==='打出',idx=discard?e.tile:({'碰':27,'明杠':28,'暗杠':28,'补杠':28,'胡':29,'自摸':30,'抢杠胡':31,'杠上花':32,'杠上炮':33})[e.action];
+  if(idx==null)return;
+  speak(idx,side);
+  // A felt-damped ivory impact with a quieter second contact.
+  const hits=discard?[0,.041]:idx===27?[0,.092]:idx===28?[0,.072,.144]:[0,.082,.184];
+  const pan=ac.createStereoPanner?.();if(pan){pan.pan.value=[0,.55,0,-.55][side];pan.connect(ac.destination)}
+  hits.forEach((d,j)=>{
+   const at=ac.currentTime+d,buf=ac.createBuffer(1,Math.ceil(ac.sampleRate*.088),ac.sampleRate),a=buf.getChannelData(0);
+   const rate=1+Math.random()*.08;
+   for(let i=0;i<a.length;i++){
+    const t=i/ac.sampleRate;
+    a[i]=(.23*Math.sin(1880*t)+.12*Math.sin(7480*t*rate)+.086*Math.sin(14920*t*rate)) *Math.exp(-t*92)+.3*(Math.random()-.5)*Math.exp(-t*285)
+   }
+   const hit=ac.createBufferSource(),amp=ac.createGain();amp.gain.value=j?.26:.52;hit.buffer=buf;hit.connect(amp).connect(pan||ac.destination);hit.start(at)
+  });
+  if(pan)setTimeout(()=>pan.disconnect(),550)
  }
  function observe(r,prev){
   const playing=r?.round>0;
-  if(r?.rev!==prev?.rev||r?.serial!==prev?.serial)club.showGame?.(r);
+  if(r?.rev!==prev?.rev||r?.serial!==prev?.serial)club.showGame?.(r,artwork);
   if(!playing&&prev?.round){live=true;seatPlayers(null)}
   if(playing&&(!prev?.round||prev.round!==r.round||prev.serial!==r.serial||r.members.some((m,i)=>m.id!==prev.members[i]?.id)))seatPlayers(r);
   const g=r?.game,e=g?.events?.at(-1);
@@ -56273,16 +56508,89 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,seatPlaye
  }
  const positions=['自己','下家','对家','上家'];
  const suitOf=i=>Math.floor(i/9);
- function face(i){
-  const n=i%9+1,s=suitOf(i);
-  if(!s)return '<b>'+tile(i)[0]+'</b><em>萬</em>';
-  const points=[[],[4],[1,7],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8],[0,2,3,4,5,6,8],[0,1,2,3,5,6,7,8],[0,1,2,3,4,5,6,7,8]][n];
-  return '<svg viewBox="0 0 36 46" aria-hidden="true">'+points.map((p,k)=>{
-   const x=7+11*(p%3),y=9+14*Math.floor(p/3),c=p===4||n===3&&k===0?'#be3630':s===2||k%3===1?'#007557':'#174f8e';
-   return s===1?'<g fill="'+c+'"><circle cx="'+x+'" cy="'+y+'" r="'+(n===1?13:5)+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(n===1?9:3)+'" fill="none" stroke="#fff7da" stroke-width="1.3"/></g>':'<path transform="translate('+x+' '+y+') scale('+(n===1?2.65:1)+')" fill="'+c+'" d="M-3 -6H3V-4H2V-1H3V1H2V4H3V6H-3V4H-2V1H-3V-1H-2V-4H-3Z"/>'
-  }).join('')+'</svg><u>'+n+'万筒条'[s]+'</u>'
+ // One high-resolution engraving for all surfaces, including the WebGL felt.
+ const faces=[];
+ function artwork(i){
+  if(faces[i])return faces[i];
+  if(!globalThis.document?.createElement)return null;
+  const canvas=document.createElement('canvas');canvas.width=216;canvas.height=300;
+  const c=canvas.getContext('2d'),n=i%9+1;
+  c.scale(3,3);c.lineCap='round';c.lineJoin='round';
+  const black='#121f31',red='#ba1e26',green='#006047',blue='#123b78',paper='#fffced';
+  function line(color,w,...a){
+   c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(a[0],a[1]);
+   for(let k=2;k<a.length;k+=2)c.lineTo(a[k],a[k+1]);c.stroke()
+  }
+  function dot(x,y,r,f){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=f;c.fill()}
+  function ink(d,f){c.fillStyle=f;c.fill(new Path2D(d))}
+  function coin(x,y,r,color){
+   dot(x,y,r,color);dot(x,y,r*.75,paper);dot(x,y,r*.62,color);dot(x,y,r*.24,paper);
+   if(r>12)for(let j=0;j<8;j++)dot(x+Math.sin(j*Math.PI/4)*r*.44,y+Math.cos(j*Math.PI/4)*r*.44,r*.075,paper)
+  }
+  function cane(x,y,h,deg=0,f=green){
+   c.save();c.translate(x,y);c.rotate(deg*Math.PI/180);c.scale(Math.min(1.14,h/24),h/26);
+   line(f,9,0,-10,0,10);line('#fff9dc',3,0,-9,0,9);
+   for(const z of [-11,0,11]){line(f,5.5,-3.7,z,3.7,z);line('#96c295',.85,-3,z-1,3,z-1)}
+   c.restore()
+  }
+  if(i<9){
+   // Brush-style numerals and the same vermilion traditional 萬 on every device.
+   const glyphs=['','M10 25 Q24 25 55 20 L64 25 Q61 29 56 28 Q35 27 15 32 Z',
+    'M18 14 Q32 13 48 9 L55 14 L51 17 L23 21 Z M6 34 Q22 35 56 29 L65 34 L62 38 Q36 36 13 42 Z',
+    'M15 10 L49 6 L56 10 L53 13 L20 16 Z M19 23 L46 19 L53 23 L50 26 L24 29 Z M7 37 L55 32 L65 37 L61 41 L12 44 Z',
+    'M9 10 L17 12 L18 43 L12 41 Z M13 11 L56 7 L63 11 L58 41 L51 43 L55 14 L14 17 Z M25 15 L32 14 Q31 29 18 34 Q25 26 25 15 M37 13 L44 12 L43 25 L54 24 L52 30 Q37 33 37 27 Z M16 36 L55 33 L54 39 L16 42 Z',
+    'M14 10 L52 6 L59 11 L56 13 L18 16 Z M30 14 L39 13 L30 39 L22 40 Z M16 24 L47 19 L54 23 L49 38 L42 39 L45 26 L20 30 Z M6 38 L57 33 L65 39 L61 42 L12 44 Z',
+    'M28 5 Q40 5 42 15 L34 18 Z M6 21 L56 15 L65 20 L61 24 L12 28 Z M24 27 L33 30 Q24 42 9 45 Q21 36 24 27 M41 28 Q59 30 61 42 L53 44 Z',
+    'M6 24 L56 12 L65 16 L62 20 L12 31 Z M25 6 L36 8 Q31 31 35 34 Q39 39 53 34 L56 25 L61 40 Q35 49 28 39 Q24 35 25 6',
+    'M23 13 L33 17 Q27 35 6 43 Q20 29 23 13 M37 9 L44 9 Q49 28 67 36 L55 42 Q42 31 37 9',
+    'M11 21 L45 14 L53 18 Q43 35 48 37 L58 35 L61 26 L65 40 Q38 50 37 36 L43 21 L15 28 Z M25 5 L35 7 Q34 33 8 45 Q26 29 25 5'];
+   ink(glyphs[n],black);
+   line(red,4.7,12,56,58,52);line(red,5.4,25,50,27,60);line(red,5.4,47,48,44,58);
+   line(red,4.6,18,63,20,77,53,75,55,61,18,63);line(red,3.3,20,70,53,68);
+   line(red,5.3,12,81,13,94);line(red,4.2,12,81,61,79,59,94,53,91);
+   line(red,5.2,36,63,36,88);line(red,4.4,22,90,47,87);line(red,4,45,84,50,90)
+  }else if(i<18){
+   if(n===1){
+    coin(36,50,30,blue);dot(36,50,19,green);
+    for(let k=0;k<12;k++)dot(36+Math.sin(k*Math.PI/6)*15,50+Math.cos(k*Math.PI/6)*15,3,paper);
+    coin(36,50,11,red)
+   }
+   if(n===2){coin(36,28,18,green);coin(36,72,18,blue)}
+   if(n===3){coin(19,20,13,blue);coin(36,50,13,red);coin(53,80,13,green)}
+   if(n===4||n===5){for(const x of [19,53])for(const y of [24,76])coin(x,y,13,n===4?blue:green);if(n===5)coin(36,50,13,red)}
+   if(n===6||n===8)for(const x of [20,52])for(let j=0;j<n/2;j++)coin(x,16+j*68/(n/2-1),n===6?12:10,n===8?blue:j?red:green);
+   if(n===7){for(let j=0;j<3;j++)coin(15+j*21,15+j*12,9,green);for(const x of [21,51])for(const y of [60,84])coin(x,y,11,red)}
+   if(n===9)for(let j=0;j<9;j++)coin(14+j%3*22,20+Math.floor(j/3)*30,10,[green,red,blue][Math.floor(j/3)])
+  }else if(n===1){
+   ink('M9 22 L26 17 Q39 4 46 26 C65 47 41 58 33 51 Q16 44 28 27Z',green);
+   ink('M22 19 L6 23 L22 26Z M30 12 Q22 0 39 9 L47 6 L42 16Z',red);
+   dot(32,20,4,paper);dot(32,20,2.3,black);
+   ink('M42 31 Q62 38 59 72 Q52 62 34 49 Q28 36 42 31',blue);
+   line(paper,2.4,39,36,52,53);line(paper,2,37,42,45,53);
+   for(let k=0;k<3;k++){const x=12+17*k;line(green,7,34+k*5,52,x,85);dot(x,84,7,green);dot(x,84,4,paper);dot(x,84,2.5,blue)}
+   line(red,3.5,24,47,16,56,9,56)
+  }else if(n===8){
+   for(const k of [-1,1]){
+    for(const x of [12,60])cane(x,50+22*k,35);
+    cane(26,50+22*k,28,43*k);cane(46,50+22*k,28,-43*k)
+   }
+  }else if(n===7){
+   cane(36,17,22,0,red);for(const x of [15,36,57])for(const y of [46,78])cane(x,y,25)
+  }else if(n===9){
+   for(const x of [15,36,57])for(const y of [19,50,81])cane(x,y,24,0,x===36?red:green)
+  }else{
+   if(n===3)cane(36,25,34);
+   if(n===5)cane(36,50,33,0,red);
+   for(const x of n===2?[36]:[19,53])for(const y of n===3?[72]:n===6?[19,50,81]:[26,74])cane(x,y,n===6?24:35)
+  }
+  canvas.url=canvas.toDataURL();return faces[i]=canvas
  }
- const mini=(v,lit=false)=>'<i class="mjMini s'+suitOf(v)+(lit?' mjNew':'')+'" title="'+tile(v)+'">'+(v%9+1)+'<span>'+'万筒条'[suitOf(v)]+'</span></i>';
+ function face(i){
+  const art=artwork(i);
+  if(!art)return tile(i);
+  return '<img alt="'+tile(i)+'" draggable="false" src="'+art.url+'">'
+ }
+ const mini=(v,lit=false)=>'<i class="mjMini s'+suitOf(v)+(lit?' mjNew':'')+'" title="'+tile(v)+'">'+face(v)+'</i>';
  function mahjong(r){
   const g=r.game,me=r.mine,mine=g.turn===me,events=g.events||[],last=events.at(-1);
   const rel=j=>(j-me+4)%4,who=j=>j===me?'我':safe(r.members[j].name.split(' · ')[0]);
@@ -56310,10 +56618,10 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,seatPlaye
   const buttons=mine?g.options.map((o,i)=>btn('offer:'+i,o.op==='lack'?'缺'+'万筒条'[o.suit]:({pong:'碰',hu:'胡',kong:'杠'})[o.op]+(o.tile!=null?' '+tile(o.tile):''),'call '+o.op)).join('')+
    (exchange?btn('exchange','确认换牌','call',selected.length!==3):lack?'':response?btn('pass','过','pass'):btn('discard','出牌','call',!selected.length)):'';
   const tip=g.winners.includes(me)?'已胡 · 观战中':!mine?'等待 '+who(g.turn)+(exchange?' 换牌':lack?' 定缺':response?' 响应':' 出牌'):exchange?['','传给下家','传给对家','传给上家'][g.direction]+' · 选同门三张 '+selected.length+'/3':lack?'请选择定缺花色':response?play(last):forced?'先打完缺门 · '+'万筒条'[g.lack[me]]:'点选手牌，再点一次打出';
-  const overlay=drawer?'<aside class="mjDrawer">'+btn('drawer:hide','收起')+(drawer==='help'?'<p>'+help.mahjong+'</p>':events.slice().reverse().map(e=>'<div>'+play(e)+'</div>').join('')||'尚未出牌')+'</aside>':'';
-  return '<div class="mjRoom'+(live?' live':'')+'"><div class="mjHead"><strong>血战到底 <small>'+r.round+'/'+r.rounds+' 局</small></strong>'+btn('live',live?'牌桌':'实景')+btn('sound',sound?'音效开':'音效关')+(globalThis.speechSynthesis?btn('voice',voice?'报牌开':'报牌关'):'')+btn('drawer:history','牌谱')+btn('drawer:help','规则')+btn('exit','离桌')+'</div>'+
+  const overlay=drawer?'<aside class="mjDrawer">'+btn('drawer:hide','收起')+(drawer==='help'?'<p>'+help.mahjong+'</p><p>收起后点「返回牌桌」继续游戏。离桌会让陪练接手本轮。</p>'+btn('exit','离桌…','quit'):events.slice().reverse().map(e=>'<div>'+mini(e.tile)+play(e)+'</div>').join('')||'尚未出牌')+'</aside>':'';
+  return '<div class="mjRoom'+(live?' live':'')+'"><div class="mjHead"><strong>血战到底 <small>'+r.round+'/'+r.rounds+' 局</small></strong>'+btn('live',live?'牌桌':'实景')+btn('sound',sound?'音效开':'音效关')+(gameCalls()?btn('voice',voice?'报牌开':'报牌关'):'')+btn('drawer:history','牌谱')+btn('drawer:help','菜单')+btn('shrink','收起')+'</div>'+
    '<div class="mjFelt">'+r.members.map(station).join('')+'<div class="mjCompass dir'+rel(g.turn)+'"><strong>'+g.wall+'</strong>张'+time(r)+'</div>'+
-   (last?'<div role="status" class="mjLatest '+(now()-lastCue<650?'fresh':'')+'">'+play(last)+'</div>':'')+'</div>'+
+   (last?'<div role="status" class="mjLatest '+(now()-lastCue<650?'fresh':'')+'">'+mini(last.tile,true)+play(last)+'</div>':'')+'</div>'+
    '<div class="mjControls"><span>'+(feedback?safe(feedback):tip)+'</span>'+buttons+'</div><div class="mjRack">'+tiles+'</div>'+overlay+'</div>'
  }
  function card(i,pos=-1,disabled=true){
@@ -56369,13 +56677,13 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,seatPlaye
    const host=r.members[r.mine].id===r.host,g=r.game,mine=g?.turn===r.mine;
    if(r.status==='waiting')content=waiting(r,host);
    else if(r.status!=='playing')content=results(r,host)+(g.events?.length?'<details id="clubRules"><summary>本局牌谱</summary>'+g.events.map(e=>'<div>'+safe(r.members[e.seat].name)+' '+e.action+' '+tile(e.tile)+'</div>').join('')+'</details>':'');
-   else if(g.kind==='mahjong'&&!ask)return mahjong(r);
+   else if(g.kind==='mahjong'){if(!ask)return mahjong(r)}
    else content=guests(r)+'<div class="turnLabel">'+(mine?'轮到你':safe(r.members[g.turn].name)+' 思考中')+'　'+g.notice+time(r)+'</div>'+
     (g.board?board(g,mine,r.mine===1):hand(g,mine))+
     '<details id="clubRules"><summary>规则与计时</summary><p>'+help[r.kind]+' 超时由陪练代走一步。'+(g.kind==='landlord'?'只比较点数，花色仅作装饰。':'')+'</p></details>';
    content+=bar(btn('exit','离桌','link'),g?.board&&mine&&r.status==='playing'?btn('give','认输','link'):'') 
   }
-  if(ask&&r)content='<p>'+(ask==='exit'?(r.status==='playing'||r.status==='break'?'离开后由陪练接手，无法回到本轮。':'确定离开本桌？'):'确认认输，结束本局？')+'</p>'+bar(btn('cancel','取消'),btn('confirm','确认','gold'));
+  if(ask&&r)content='<p>'+(ask==='exit'?(r.status==='playing'||r.status==='break'?'离开后由陪练接手，无法回到本轮。':'确定离开本桌？'):'确认认输，结束本局？')+'</p>'+bar(btn('cancel','继续游戏','gold'),btn('confirm',ask==='exit'?'确认离桌':'确认认输'));
   return '<div class="clubPaper"><small>THE TIDE CLUB　/　'+(offline?'本机陪练':'海湾同桌')+'</small><h2>'+(r?name(r.room)+'　'+labels[r.kind]+'　'+(r.round?r.round+' / ':'')+r.rounds+' 局':'听潮棋牌室')+'</h2>'+
    (feedback?'<div class="clubNote" role="status">'+safe(feedback)+'</div>':'')+content+'</div>'
  }
@@ -56383,9 +56691,10 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,seatPlaye
   if(pending)return;
   const [k,arg]=cmd.split(':'),i=+arg,r=data?.table,g=r?.game;
   feedback='';
+  if(k==='shrink'){ui.open('');ui.note('座位已保留，点「返回牌桌」继续');return}
   if(k==='live'){live=!live;return refresh()}
-  if(k==='sound'){sound=!sound;if(!sound)voice=false;unlock();return refresh()}
-  if(k==='voice'){voice=!voice;if(voice)sound=true;unlock();return refresh()}
+  if(k==='sound'){sound=!sound;if(!sound&&playing)playing.src.stop();unlock();return refresh()}
+  if(k==='voice'){voice=!voice;if(voice)sound=true;else if(playing)playing.src.stop();unlock();return refresh()}
   if(k==='drawer'){drawer=arg==='hide'||drawer===arg?'':arg;return refresh()}
   if(r?.kind==='mahjong'||kind==='mahjong')unlock();
   if(k==='sync')return sync();
@@ -56395,6 +56704,7 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,seatPlaye
   if(k==='back')room=0;
   if(k==='kind')kind=arg;
   if(k==='rounds')rounds=i;
+  if(k==='exit')drawer='';
   if(k==='exit'||k==='give'&&g?.board&&r.status==='playing'&&r.mine===g.turn)ask=k;
   if(k==='cancel')ask='';
   if(k==='confirm'&&ask){
@@ -56432,7 +56742,7 @@ function teaLounge({ui,others,clock,solo,club,options,rules,tableHouse,seatPlaye
   }
   refresh()
  }
- return {open,receive,handle,tick,html}
+ return {open,receive,handle,tick,html,atTable:()=>!!data?.table}
 }
 
 return teaLounge;})();
@@ -57663,7 +57973,7 @@ function headland(T,scene,ocean,register){
   }
   strand(prev,a,.256,.32,1);
   for(const [i,z] of [6.57,10.13,13.64,17.21,19.74,22.43,25.05,27.38].entries()){
-   const x=i<4?side*7.055+shift:i===4?side*4.95:side*3.81;
+   const x=i<4?side*7.055+shift:i===4?side*4.39:side*3.81;
    const b=mast(x,z,.58,.051);
    lanterns.add(rod,0xffd681,x,b.y+.12,b.z,.078,.182,.078);
    picnic.add(rod,teal,x,b.y+.23,b.z,.119,.037,.119);
@@ -57673,6 +57983,23 @@ function headland(T,scene,ocean,register){
  }
  strand(toLocal(-4.16,28.18,3.6),toLocal(4.16,28.18,3.6),.318,.297,2);
  strand(toLocal(-4.16,21.28,3.3),toLocal(4.16,21.28,3.3),.46,.401,1);
+ // Cross the apron with suspended strings, leaving the central approach open.
+ // Side posts belong to the obstacle map for both walkers and cameras.
+ function festive(points){
+  let previous=null;
+  for(const [x,z,h] of points){
+   const tip=mast(x,z,h,.039);
+   furniture.push([x-.08,x+.08,z-.08,z+.08]);
+   if(previous)strand(previous,tip,.31,.322,1);
+   jewel(tip,.068,0xffcf87,.13);
+   previous=tip;
+  }
+ }
+ const apronPosts=[10.4,13.75,17.51,20.24,27.83,31.25,35.1,38.57,41.12];
+ const line=apronPosts.map(x=>[x,ocean.gardenPaths.walks[3][2](x)[1]+1.05,2.37+.12*sin(x)]);
+ festive(line.slice(0,4));festive(line.slice(4));
+ festive([[-10.76,12.77,2.5],[-10.6,16.46,2.65],[-10.08,18.08,2.6]]);
+ festive([[8.45,11.51,2.7],[8.48,14.81,2.78],[8.22,17.61,2.59]]);
  const glowGeo=new T.BufferGeometry();
  glowGeo.setAttribute('position',new T.Float32BufferAttribute(bulbs,3));
  const halo=new T.Points(glowGeo,new T.ShaderMaterial({
@@ -57773,10 +58100,12 @@ function headland(T,scene,ocean,register){
  const vines=ivy.mesh(world,'垂吊花篮与蔷薇',new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),false);
  seed=oldSeed;
  // Flower beds follow a walking path up the meadow, their colours in loose, curved drifts.
- const wind={value:0},seconds={value:0},plants=[];
+ const wind={value:0},seconds={value:0},lampLevel={value:0},plants=[];
  function plantMaterial(){
   const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   mat.onBeforeCompile=shader=>{
+   shader.uniforms.headGlow=lampLevel;
+   shader.fragmentShader='uniform float headGlow;\n'+shader.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=headGlow*diffuseColor.rgb*vec3(.18,.135,.09);\n#include <opaque_fragment>');
    shader.uniforms.headWind=wind;shader.uniforms.headTime=seconds;
    shader.vertexShader='uniform float headWind,headTime;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
     #include <begin_vertex>
@@ -57817,20 +58146,34 @@ function headland(T,scene,ocean,register){
   const b=polar(a,x*s,y),c=polar(a+PI/2,w,0);return [b.clone().sub(c),b.clone().add(c)];
  }
  const bud=ribbons(),leaf=ribbons();
+ // Three strips per tepal curve around the cup. Alternate inner and outer
+ // whorls so tiny gaps let sunlight into the bowl without revealing the stem.
  for(let j=0;j<6;j++){
-  const a=j*tau/6,s=j%2?.89:1,delta=.006*cos(4.34*j);
-  bud.add(...petal(a,s,.009,.46,.011),rgb(0xae6355),true);
-  bud.add(...petal(a,s,.054,.494,.038),rgb(0xffc6af));
-  bud.add(...petal(a,s,.059,.554,.041),rgb(0xfff0d8));
-  bud.add(...petal(a,s,.048,.607+delta,.026),rgb(0xfff2ec,1.28));
-  bud.add(...petal(a,s,.044,.624+delta,.003),rgb(0xfffafa,1.42));
+  const a=j*tau/6,s=j%2?.83:1,delta=.009*cos(4.34*j)+(j%2?.009:0);
+  const profile=[
+   [.008,.455,.64,0x984638,.83],[.046,.482,.753,0xffad83,.92],
+   [.063,.526,.726,0xffded1,1.13],[.061,.579,.688,0xffefe7,1.20],
+   [.061,.607+delta,.508,0xfff2ed,1.31],[.067,.624+delta,.174,0xfffafa,1.45]
+  ];
+  for(let part=0;part<3;part++)for(let k=0;k<profile.length;k++){
+   const [rad,h,w,col,light]=profile[k],t=k/(profile.length-1);
+   const point=u=>polar(a+w*u+.095*sin(2*t+j),rad*s*(1-.054*u*u),h-.009*t*u*u);
+   bud.add(point(2*part/3-1),point(2*(part+1)/3-1),rgb(col,light*(part===1?1:.93)),!k);
+  }
  }
- for(let j=0;j<3;j++){
-  const a=j*tau/3,s=j===0?.72:1,h=j*.057;
-  leaf.add(...petal(a,s,.01,-.028,.013),rgb(0x1d4728),true);
-  leaf.add(...petal(a,s,.059,.163+h,.049),rgb(0x427439));
-  leaf.add(...petal(a,s,.119,.275+h,.029),rgb(0x86af51));
-  leaf.add(...petal(a,s,.179,.297+h,.001),rgb(0xb9ce6b));
+ for(let j=0;j<4;j++){
+  const a=j*tau/4,s=j===0?.72:1,h=j*.032;
+  for(const side of [-1,1]){
+   const curve=(x,y,w,c,first=false)=>{
+    const vein=polar(a,x*s,y),rim=polar(a,x*s*.86,y+.052*w).add(polar(a+PI/2,w*side,0));
+    leaf.add(...(side<0?[rim,vein]:[vein,rim]),rgb(c,side<0?.88:1),first);
+   };
+   curve(.01,-.028,.013,0x1d4728,true);
+   curve(.058,.163+h,.044,0x427439);
+   curve(.089,.26+h,.036,0x639746);
+   curve(.132,.304+h,.021,0x93b85c);
+   curve(.178,.31+h,.001,0xb9ce6b);
+  }
  }
  for(const a of [0,PI/2]){
   leaf.add(...petal(a,1,0,0,.008),rgb(0x284120),true);
@@ -57849,7 +58192,7 @@ function headland(T,scene,ocean,register){
    const high=10.73+.58*cos(.72*x)-3.95*ease((-x-20)/10);
    const reach=ease((-x-22.3)/7.3);
    const drift=.46*cos(.91*x+.33*z)+.19*sin(2.14*z-.52*x);
-   if(abs(z-path)<.98+.45*reach||z<low+rand()*.27||z>high-rand()*.3||
+   if(!ocean.gardenPaths.offPath(x,z)||abs(z-path)<.98+.45*reach||z<low+rand()*.27||z>high-rand()*.3||
       i<3+2.2*sin(.71*z)+rand()||i>73+3.2*sin(.85*z)+rand()||
       rand()<.058+reach*reach*.13||reach>.2&&drift+.62<.85*reach)continue;
    const f=x+.176*(rand()-.5),y=ocean.ground(f,z)-.028,h=.75+rand()*.4+.16*drift;
@@ -57884,6 +58227,42 @@ function headland(T,scene,ocean,register){
   instance('Tulips · folded leaves',nearLeaf,greens.filter(within),simpleLeaf);
   instance('Tulips · six cupped petals',nearBloom,blooms.filter(within),simpleBloom);
  }
+ // Follow the same distance field used for the limestone ribbons.
+ // Irregular sweeps of single cultivars bend into the grade at the two houses.
+ const gardenSeed=seed;seed=831055;
+ const beds=new Map(),cultivars=[0xf72f4e,0xff8c79,0xffd165,0xfff5d8,0xffb9cc,0xe84979,0xc2366d,0xff6536];
+ for(let j=0;j<102;j++)for(let i=0;i<179;i++){
+  const x=-14.17+.315*(i+.5*(j%2))+.15*(rand()-.5);
+  const z=1.33+.308*j+.15*(rand()-.5);
+  if(!ocean.gardenPaths.offPath(x,z))continue;
+  if(x< -8&&z<10.74+.65*cos(.72*x)||x< -13.54+.76*sin(.63*z))continue;
+  if(x> -5.25&&x<5.75&&z>6.28&&z<17.95||x> -2.55&&x<1.31&&z<6.7)continue;
+  if(z<1.92+.47*cos(1.22*x)||x>6.84&&z<6.57+.14*cos(x*.7))continue;
+  if(z>=11.72&&z<28.82&&x>11.45||z>6.32&&z<=11.72&&abs(x-24)<2.05)continue;
+  if(abs(x)<4.4&&z>=20.23&&z<=28.53||abs(x)<3.26&&z>17.52&&z<21)continue;
+  if(abs(abs(x)-6.31)<.83&&z<19.1||z<4.11&&abs(x)<5.77)continue;
+  const drift=.45*sin(x*.74+z*.42)+.36*cos(z*1.14-x*.18);
+  const band=.42*z+.27*x+.61*sin(.62*x+.36*z)+.34*cos(.76*z-.32*x);
+  const f=(Math.floor(band+.153*rand())+(rand()<.048?1:0)+32)%cultivars.length;
+  const edge=z>28.9?.78:1;
+  const h=edge*(.88+.31*rand()+.18*drift),a=rand()*tau;
+  if(rand()<.041+max(0,drift)*.052)continue;
+  const y=ocean.ground(x,z)-.04,wide=h*1.31,pose=[x,y,z,wide,h,wide,a];
+  const id=Math.floor(x/9)+':'+Math.floor(z/9);
+  if(!beds.has(id))beds.set(id,{leaves:[],petals:[]});
+  const bed=beds.get(id);
+  bed.leaves.push([...pose,rgb(0xe0ffee,.76+.51*rand())]);
+  bed.petals.push([...pose,rgb(cultivars[f],.98+.47*rand())]);
+ }
+ for(const {leaves,petals} of beds.values()){
+  for(let i=leaves.length-1;i>0;i--){
+   const j=Math.floor(rand()*(i+1));
+   for(const rows of [leaves,petals])[rows[i],rows[j]]=[rows[j],rows[i]];
+  }
+  instance('花径 · 青叶',nearLeaf,leaves,simpleLeaf);
+  instance('花径 · 郁金香',nearBloom,petals,simpleBloom);
+ }
+ seed=gardenSeed;
  const blade=ribbons();
  for(let i=0;i<6;i++){
   const a=i*2.4,h=rand()*.26+.13;
@@ -57968,6 +58347,7 @@ function headland(T,scene,ocean,register){
   seconds.value=t;wind.value=env.wind||.5;
   const dark=max(0,min(1,(env.night-.055)/.75));
   glass.emissiveIntensity=dark*2.12;
+  lampLevel.value=dark;
   lanternMat.color.setRGB(.91+dark*1.96,.92+dark*.27,.90-dark*.44);
   halo.visible=dark>.02&&!env.low;halo.material.uniforms.dim.value=dark;
   picnicMat.emissiveIntensity=dark*.211;
@@ -57979,7 +58359,8 @@ function headland(T,scene,ocean,register){
    if(far){
     const p=mesh.boundingSphere.center;
     const d=hypot(player.x-p.x,player.z-p.z);
-    mesh.geometry=d>(env.low?8:13)+(mesh.geometry===geom?1:0)?far:geom;
+    mesh.visible=d<(env.low?36:51);
+    mesh.geometry=d>(env.low?7:11)+(mesh.geometry===geom?1:0)?far:geom;
    }
    mesh.count=env.low?Math.ceil(size*.63):size;
   }
@@ -59033,6 +59414,7 @@ function resort(T,scene,ocean,register){
  }
  function parasol(x,z,ink,edge,style){
   const y=ground(x,z),cap=y+2.76+.058*sin(style*3),canopy=new Batch();
+  const struts=new Batch();
   const radius=1.64,panels=12;
   const point=(i,u,r,h=0)=>{
    const a=(i+u)*2*PI/panels+.17*style,fold=sin(PI*u);
@@ -59052,16 +59434,17 @@ function resort(T,scene,ocean,register){
     canopy.patch(flap(u,.89),flap(v,.89),flap(v,1),flap(u,1),cream,.86);
    }
    const rib=r=>point(i,0,r,-.018).add(V(x,cap,z));
-   wood.bar(V(x,cap-.66,z),rib(.56),.011,bronze);
-   for(let j=0;j<4;j++)wood.bar(rib(.04+j*.24),rib(.28+j*.24),.013,teak);
+   struts.bar(V(x,cap-.66,z),rib(.56),.011,bronze);
+   for(let j=0;j<4;j++)struts.bar(rib(.04+j*.24),rib(.28+j*.24),.013,teak);
    const tip=rib(1);
-   wood.shape(post,brass,tip.x,tip.y-.044,tip.z,.015,.115,.015);
+   struts.shape(post,brass,tip.x,tip.y-.044,tip.z,.015,.115,.015);
   }
   const top=canopy.mesh('Scalloped canvas',cotton);top.position.set(x,cap,z);
   canopies.push(top);
-  wood.shape(post,teak,x,(y+cap)/2-.04,z,.039,cap-y+.23,.039);
-  for(const h of [.3,1.45,cap-y-.69,cap-y])wood.shape(post,bronze,x,y+h,z,.052,.076,.052);
-  wood.shape(sphere,brass,x,cap+.083,z,.062,.09,.062);
+  struts.shape(post,teak,x,(y+cap)/2-.04,z,.039,cap-y+.23,.039);
+  for(const h of [.3,1.45,cap-y-.69,cap-y])struts.shape(post,bronze,x,y+h,z,.052,.076,.052);
+  struts.shape(sphere,brass,x,cap+.083,z,.062,.09,.062);
+  top.userData.frame=struts.mesh('Removable parasol frame',timber);
   // A table on the central pole keeps the landing side of each chair clear.
   wood.shape(disc,oak,x,y+.47,z,.307,.061,.307);
   wood.shape(disc,teak,x,y+.503,z,.305,.018,.305);
@@ -59188,9 +59571,9 @@ function resort(T,scene,ocean,register){
   }
   return match;
  }
- function update(t){
+ function update(t,screening=false){
   for(let i=0;i<canopies.length;i++){
-   const o=canopies[i];o.rotation.z=.006*sin(.93*t+i)+.002*cos(t*1.63);
+   const o=canopies[i];o.visible=o.userData.frame.visible=!(screening&&i%3===2);o.rotation.z=.006*sin(.93*t+i)+.002*cos(t*1.63);
   }
  }
  return {seats,colliders,nearest,update};
@@ -59508,6 +59891,8 @@ function basin(x,z){
   const u=x-5.54, v=z+4.28;
   return Math.hypot((u+.21*v)*.93,v*1.44)+.094*sin(9*u+4*v)+.077*sin(7*v-6*u)+.038*sin(17*v-15*u);
 }
+const frontWalk=x=>8.68+.28*sin((x-12)*.56)*fade(2.5,5,abs(x-24));
+const sideWalk=z=>9.44+.48*sin(.46*z);
 function ground(x,z) {
   const edge = coast(x), d = z-edge;
   const detail = .027*sin(x*1.54 + .56*sin(z*1.3))*sin(z*2.2+x*.31) + .045*sin(x*.38+z)*sin(x*.95);
@@ -59523,7 +59908,7 @@ function ground(x,z) {
   else if(z<6.6) y=1.15+(z-4.2)*(.09/2.4);
   else y=1.24 + Math.pow(max(0,z-12),1.45)*.036;
   // The east beach grades gently into two rows of chairs and a dune ridge.
-  const beach=fade(7.7,10,x)*(1-fade(31.3,36,x))*(1-fade(6.4,11,z));
+  const beach=fade(7.7,10,x)*(1-fade(42,55,x))*(1-fade(6.4,11,z));
   if(beach && d>1 && z<.8){
     const f=fade(1,.8-edge,d);
     y+=beach*(.15+.75*(d-1)/(-.2-edge)+detail*.25*(1-f)-y)*fade(1,1.8,d);
@@ -59534,6 +59919,22 @@ function ground(x,z) {
     const bed=-.128+.035*q+.63*detail+.189*fade(.59,1.04,q);
     y+=(bed-y)*(1-fade(1.03,1.39,q));
   }
+  // A low, continuous terrace keeps both façades in view from the sand.
+  // Grade to the picnic deck and club floor without cutting the lighthouse bluff.
+  const garden=fade(-22,-12,x)*(1-fade(43,58,x))*fade(1.5,5.6,z)*(1-fade(33,63,z));
+  const lawn=1.24+1.12*fade(17.49,22.05,z);
+  let level=z,cross=x;
+  if(z>6.2&&z<11.9&&x>7){
+    const center=frontWalk(x);
+    level+=(center-z)*.79*(1-fade(.38,1.97,abs(z-center)))*fade(1.76,5.5,abs(x-24));
+  }
+  if(x>7&&x<11.76&&z>6){
+    const center=sideWalk(z);
+    cross+=(center-x)*.56*(1-fade(16,19,z))*(1-fade(.44,1.73,abs(x-center)));
+  }
+  const apron=1.24+2.91*fade(6.4,11.9,level);
+  const terrace=lawn+(apron-lawn)*fade(7,11.76,cross);
+  if(garden===1)return terrace;
   if(x< -8){
     // A gentle meadow leads to the windward bluff. Keep the lighthouse footprint level.
     const radius=Math.hypot(x+41,z+3),rise=fade(9,40,-x);
@@ -59542,20 +59943,12 @@ function ground(x,z) {
     const height=y+swell+inland+2.37*(1-fade(4.8,12.5,radius));
     // A terrace above the flower field preserves the bluff's outline.
     const bench=(1-fade(3.49,7.31,abs(x+32)))*(1-fade(5.85,9.7,abs(z-15.6)));
-    return height+(8.35-height)*(1-fade(4.65,8.7,radius))+(6.01-height)*bench;
+    const bluff=height+(8.35-height)*(1-fade(4.65,8.7,radius))+(6.01-height)*bench;
+    return bluff+garden*(terrace-bluff);
   }
   const inlandY=y + hill*(4.2 + .89*sin(x*.21+z*.14)+.65*sin(z*.6-x*.2) +.23*sin(x*1.25+z*.38))
     + fade(17,29,z)*(.6*sin(.34*x+.2*z)+.22*sin(.75*x-.23*z));
-  // Grade a broad dune below the games house. The apron reaches the
-  // shoreline without stairs. The west and north banks remain continuous.
-  if(x>5.85&&x<50&&z>6.4&&z<40){
-    const terrace=fade(5.85,11.7,x)*(1-fade(42,50,x))*(1-fade(30.3,40,z));
-    const apron=z<11.9?1.24+2.91*fade(6.4,11.9,z):4.15;
-    return inlandY+terrace*(apron-inlandY);
-  }
-  // Small level terrace beneath the table. Blend into the forest floor.
-  if(z<19.7||z>29.7||abs(x)>5.6)return inlandY;
-  return 2.36+(inlandY-2.36)*fade(1,2,max(abs(x)/2.8,abs(z-24.7)/2.49));
+  return inlandY+garden*(terrace-inlandY);
 }
 
 const swash = (x,t) => .6*sin(.926*t+ .15*x+.55*sin(.42*x)) + .22*sin(1.363*t-.31*x) + .13*sin(.534*t+.77*x);
@@ -59800,14 +60193,42 @@ function duneAtlas(T){
   return tex;
 }
 
-function sandMaterial(T,uniforms) {
+// A single metre-space distance mask grades both the paths and their flower margins.
+// The small CPU copy also keeps the lamp positions and foot clearance deterministic.
+function promenade(T){
+  const scale=20,w=1200,h=720,mask=new Uint8Array(w*h);
+  const walks=[
+    [-8,9.8,x=>[x,3.10+.30*sin((x+8)*.42)]],
+    [3.1,30.2,z=>[sideWalk(z),z]],
+    [2,30.2,z=>[-11.69+.71*sin(.41*z),z]],
+    [8.96,42,x=>[x,frontWalk(x)]],
+    [-11.9,42,x=>[x,30.16+.25*sin(.55*x)]],
+    [-11.25,-5.18,x=>[x,19.43+.17*sin(x)]],
+    [5.18,9.96,x=>[x,19.17+.32*sin(x)]]
+  ];
+  const index=(x,z)=>Math.floor((z+1)*scale)*w+Math.floor((x+15)*scale);
+  const offPath=(x,z)=>x< -14.99||x>=44.99||z<-.99||z>=34.99||mask[index(x,z)]<113;
+  for(const [a,b,point] of walks)for(let s=a;s<=b;s+=.07){
+    const [x,z]=point(s),u=(x+15)*scale-.5,v=(z+1)*scale-.5;
+    for(let j=Math.ceil(v-31);j<=v+31;j++)for(let i=Math.ceil(u-31);i<=u+31;i++){
+      const level=255-8*Math.sqrt((i-u)**2+(j-v)**2),k=i+j*w;
+      if(level>mask[k])mask[k]=level;
+    }
+  }
+  const texture=new T.DataTexture(mask,w,h,T.RedFormat);
+  texture.minFilter=T.LinearMipmapLinearFilter;texture.magFilter=T.LinearFilter;
+  texture.generateMipmaps=true;texture.needsUpdate=true;
+  return {texture,offPath,walks};
+}
+
+function sandMaterial(T,uniforms,paths) {
   const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.91});
   const sediment=duneAtlas(T);
   mat.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,uniforms,{uSediment:{value:sediment}});
+    Object.assign(shader.uniforms,uniforms,{uWalk:{value:paths.texture},uSediment:{value:sediment}});
     shader.vertexShader='varying vec3 vSand;\n'+shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\n vSand = position;');
-    shader.fragmentShader=common+'\nvarying vec3 vSand; uniform sampler2D uSediment;\n'+shader.fragmentShader
+    shader.fragmentShader=common+'\nvarying vec3 vSand; uniform sampler2D uWalk,uSediment;\n'+shader.fragmentShader
       .replace('#include <map_fragment>', `
         vec2 p=vSand.xz;
         float d=p.y-bankZ(p.x);
@@ -59850,7 +60271,7 @@ function sandMaterial(T,uniforms) {
         meadow=max(meadow,smoothstep(5.55,9.8,p.y+tufts));
         float moss=smoothstep(.25,.8,macro.b*.34+.16*sandB.b+.23*chips.b+.16*grit.b+stone.a*.11);
         vec3 earth=mix(vec3(.038,.036,.021),vec3(.18,.151,.065),moss);
-        meadow*=1.-smoothstep(7.7,10.,p.x)*(1.-smoothstep(31.3,36.,p.x))*(1.-smoothstep(6.4,9.,p.y+.5*tufts));
+        meadow*=1.-smoothstep(7.7,10.,p.x)*(1.-smoothstep(42.,55.,p.x))*(1.-smoothstep(6.4,9.,p.y+.5*tufts));
         // A worn path between tulips, narrowing as it rounds the bluff.
         float west=smoothstep(6.5,10.,-p.x);
         float trail=mix(3.1+1.25*sin((p.x+8.)*.32),-3.0,smoothstep(23.,37.,-p.x));
@@ -59901,7 +60322,19 @@ function sandMaterial(T,uniforms) {
           track=max(track,ascent*smoothstep(5.8,7.2,p.y)*(1.-smoothstep(12.5,13.,p.y)));
         }
         earth=mix(earth,vec3(.43,.315,.167)+.16*grit.b,track*.86);
+        float pathDist=1.594*(1.-texture2D(uWalk,(p+vec2(15.,1.))/vec2(60.,36.)).r);
+        float inGarden=smoothstep(-14.,-11.,p.x)*(1.-smoothstep(42.,46.,p.x))*smoothstep(2.,4.,p.y);
+        float verge=smoothstep(6.16,6.93,p.y+.23*tufts);
+        float planted=max(verge,1.-smoothstep(6.4,8.6,abs(p.x)))*inGarden;
+        float gritEdge=pathDist+.06*(fine.b-.5)+.09*(grit.b-.5);
+        float borderLine=1.-smoothstep(.021,.052,abs(pathDist-.66));
+        float paving=1.-smoothstep(.62,.79,gritEdge);
         vec3 albedo=mix(pale,earth,meadow)*tint;
+        vec3 field=mix(vec3(.031,.074,.021),vec3(.175,.293,.085),moss)*tint;
+        albedo=mix(albedo,field,planted*(1.-track)*.92);
+        vec3 limestone=vec3(.56,.417,.284)*(.64+.51*grit.b+.22*chips.b);
+        albedo=mix(albedo,limestone*tint,paving);
+        albedo=mix(albedo,vec3(.55,.38,.20),borderLine);
         albedo*=mix(vec3(1.),vec3(.394,.377,.346),.74*wet+.26*damp);
         // Soft indirect shadow below the planks, plus contact at every pile.
         vec2 pier=vec2(abs(p.x+2.),p.y-.45);
@@ -59929,6 +60362,7 @@ function sandMaterial(T,uniforms) {
         normal=normalize(normal+mat3(viewMatrix)*vec3(slopeS.x,0.,slopeS.y));
       `)
       .replace('#include <opaque_fragment>',`
+        outgoingLight+=uNight*(vec3(1.,.49,.128)*borderLine*1.82+vec3(.54,.29,.118)*albedo*exp(-4.*abs(pathDist-.66)));
         if(uNight>.01&&abs(p.x)<6.&&p.y>18.&&p.y<31.){
           vec2 center=vec2(abs(p.x),abs(p.y-24.7));
           vec2 light=max(vec2(0.),center-vec2(2.9,2.1));
@@ -60304,9 +60738,10 @@ function createOcean(THREE,scene) {
     const s=2*u-1;
     return s*core+(edge-core)*s**7;
   };
+  const gardenPaths=promenade(T);
   const beach = new T.Mesh(
     grid(T,332,160,u=>signed(u,35,80),u=>signed(u,17,u<.5?31:80),true),
-    sandMaterial(T,uniforms)
+    sandMaterial(T,uniforms,gardenPaths)
   );
   beach.name='Tidal sand';
   beach.receiveShadow=true;
@@ -60409,7 +60844,7 @@ function createOcean(THREE,scene) {
     while(n&&t-rings[n-1].z>3.75)n--;
     uniforms.uRingCount.value=n;
   }
-  return {update,ground,waterHeight,ripple,shore,sea,beach,inPool,waterAt,setTide,coast,
+  return {update,gardenPaths,ground,waterHeight,ripple,shore,sea,beach,inPool,waterAt,setTide,coast,
     get tide(){return tide},
     get phase(){return tide<-.86?'低潮':tide>.72?'高潮':direction<0?'退潮':direction>0?'涨潮':'变潮'}};
 }
@@ -61831,7 +62266,7 @@ function createNature(T, scene, ocean, register) {
     for(let i=0;i<2310;i++){
       const x=r(-62,76),z=r(33.5,75.5);
       const patch=.61+.21*sin(.26*x+.09*z)+.16*cos(.36*z-.13*x)+r(-.12,.12);
-      if(patch<.43)continue;
+      if(patch<.43||x> -18&&x<48&&z<48)continue;
       const y=ground(x,z),size=r(1.85,4.1)*patch+r(.3,1),head=Math.atan2(-x,-z);
       const conifer=smooth(.06,1.1,sin(x*.18-z*.28)+.46*cos(x*.94+z*.41));
       const height=size*(.87+.49*conifer),width=size*(1.48-.59*conifer);
@@ -62093,7 +62528,7 @@ function createNature(T, scene, ocean, register) {
     }
     // Bare sand on both sides of the jetty. Retain small ledges at the
     // tidal pool and a single weathered outcrop under the distant bluff.
-    for(const pars of [[8.12,-6.62,.74,5,1.08],[-31,-13.5,1.45,7,1.92],[9.2,14,1.06,6,1.42],[-15,20,1.14,5,1.35],[45.6,17.9,1.34,7,2.2]])cluster(...pars);
+    for(const pars of [[8.12,-6.62,.74,5,1.08],[-31,-13.5,1.45,7,1.92],[-15,20,1.14,5,1.35],[45.6,17.9,1.34,7,2.2]])cluster(...pars);
     // Low broken sills share the grain, strata and contact shadows of the headland.
     const previousSeed=seed;
     for(const [cx,cz,n,scale] of [[4.64,-4.56,11,.21],[5.12,-4.92,8,.12],[5.93,-4.88,10,.21],[6.55,-4.43,16,.27],[6.47,-3.88,6,.11],[5.92,-3.69,6,.067],[4.98,-3.79,9,.073]]){
@@ -62320,14 +62755,9 @@ function createNature(T, scene, ocean, register) {
       }
     }
     function tree(x,z,h,bend,near=true) {
-      // Preserve a clear ring for the picnic seats and both camera arms.
-      if(!near&&z>20&&z<30&&Math.abs(x)<6.2){
-        x=Math.sign(x||1)*(6.5+.56*sin(z));z+=3.3;
-      }
-      // Preserve the procedural grove's other trees and random sequence.
-      // Move only those in the new club or orchard to their outer shelter belts.
-      if(x>9.8&&x<43&&z>9.2&&z<31.6)z=32.4+.28*(z-9);
-      if(x>20&&x<28&&z>5.6&&z<9.3)x=18.4+.45*sin(z);
+      // Keep the cottage, games house and their view corridors free of pine crowns.
+      if(x> -17.5&&x<46&&z> -2.5&&z<44)return;
+      // Keep the orchard clearing open too.
       if(x> -36.6&&x< -27.7&&z>8.75&&z<22.48)z=23.4+.29*(z-8);
       const foot=v(x,ground(x,z)-.16,z),phase=r(0,6.28),bark=pick([0x675d50,0x584a3f,0x705b49,0x584d43]);
       const tint=pick([0x445634,0x405a46,0x4c603e,0x3e553e,0x344d38]);
@@ -62392,27 +62822,18 @@ function createNature(T, scene, ocean, register) {
       }
       crown(path(1),h*.215,tint,phase,near);
     }
-    // The two closest trees lean over the frame, not over the central view.
-    for(const a of [[7.79,2.62,5.25,-.28],[-20.85,13.12,4.96,.02],[16,7.96,5.49,-.12],[-13.42,12.54,6.3,.12],[10.5,7,7.7,-.2],[-8.5,13,5.3,-.17],[8.6,16.8,5.4,.07],[-4.8,22.7,8.42,.03],[4.92,21.83,7.84,-.06],[1.8,29.75,7.15,.06]])tree(...a);
+    tree(-20.85,13.12,4.96,.02);
     for(let i=0;i<48;i++){
       const side=i%2?1:-1,x=i<32?r(12.6,33)*side:r(-24,24),z=i<32?r(2,25):r(25.5,38);
       if(x>=-6.1||z>15.8)tree(x,beachStrip(x,z)?z+6.4:z,r(3.44,8.3),r(-.15,.16),false);
     }
-    // The dunes turn inland east of the last parasol. Keep the downwind
-    // silhouettes low at the foreshore and graduate to the inland pines.
     const priorGrove=seed;
     seed=86943;
-    tree(35.5,-1.5,3.1,-.17,false);
-    tree(34.93,3.31,4.82,-.16,false);
-    tree(36.32,6.42,4.28,.14,false);
-    tree(32.46,8.6,3.96,-.11,false);
     // Taper the windward pines into broken stands. Keep the path and
     // panorama clear on the seaward side of the lantern gallery.
     for(const a of [[-30.5,7.15,4.6,.08],[-33.38,5.7,6.8,.13],[-35.9,8.54,5.8,.08],[-27.3,10.86,3.73,.12],
       [-45.4,5.8,4.12,.16],[-48.96,3.9,4.5,.17],[-46.45,13.38,4.92,.12],[-48.5,15.1,6.82,.09],
-      [-35.7,16.9,6.5,.1],[-38.7,16.44,5.1,.12],[-23.4,14.7,5.1,.06],[-27.4,18.28,4.53,.11],
-      [-2.98,29.7,7.4,.05],[-5.65,27.47,6.27,.03],[5.95,28.1,7.4,-.17],[4.78,30.3,6.81,-.01],
-      [7.83,29.78,7.3,.04],[-8.8,26.64,6.5,.1],[-7.54,30.08,7.6,.1],[-.4,32.6,8.54,.11]])tree(...a,false);
+      [-35.7,16.9,6.5,.1],[-38.7,16.44,5.1,.12],[-23.4,14.7,5.1,.06],[-27.4,18.28,4.53,.11]])tree(...a,false);
     seed=priorGrove;
     // Scattered glossy understory shrubs under the tree canopies.
     for(let i=0;i<170;i++){
@@ -62514,7 +62935,7 @@ function createNature(T, scene, ocean, register) {
     }
     seed=beforeScrub;
     const shrub=foliageMotion(new T.MeshLambertMaterial({map:leafMap,alphaTest:.42,side:T.DoubleSide}),false);
-    batchInstances('Olive thickets',new T.PlaneGeometry(1,1),shrub,thickets,false);
+    batchInstances('Olive thickets',new T.PlaneGeometry(1,1),shrub,thickets.filter(([x,y,z])=>x< -15||x>45||z<.5),false);
     const frond=foliageMotion(new T.MeshLambertMaterial({map:pineSpray(),alphaTest:.26,side:T.DoubleSide}),false);
     batchInstances('Black pine needles',new T.PlaneGeometry(1,1),frond,sprays,true);
     seed=3094279301;
@@ -62545,6 +62966,7 @@ function createNature(T, scene, ocean, register) {
     }
     blooms.part(pebble,0xffb833,.053,.643,.027,.015,.013,.016);
     function tuft(x,z,h,flowersProb){
+      if(x> -14&&x<43&&z>1.5&&(!ocean.gardenPaths.offPath(x,z)||Math.abs(x)<9&&z<6.64||z>6.6))return;
       if(x>11.05&&z>11.46||Math.abs(x-24)<2.12&&z>6||Math.abs(x+32)<3.46&&z>8.45&&z<21.55)return;
       if(beachStrip(x,z)||x>7.6&&z>-.95&&z<.72||x< -7.16&&z<11.3) return;
       if(Math.abs(x)<4.55&&z>19.8&&z<28.4||Math.abs(x)<6.76&&z>17.7&&z<20.9||Math.abs(Math.abs(x)-6.31)<.56&&z>4&&z<19.3)return;
@@ -64002,7 +64424,7 @@ function hud(options,action,solo=false){
  const panel=$('panel'),tip=$('tip'),toast=$('toast');
  const names={tea:'茶壶',cup:'茶杯',bench:'坐长凳',chime:'轻摇风铃',book:'翻开随笔',card:'查看明信片',door:'推拉木门',radio:'海浪声',lamp:'开关灯',window:'开关窗户',bed:'躺下',lounger:'躺下来',seat:'坐在露台',fish:'垂钓',chair:'坐在栈桥',cat:'摸摸猫',bird:'看看海鸟',crab:'观察螃蟹',shell:'拾起贝壳',castle:'堆沙堡',stone:'投一颗石子',incense:'点香',rock:'拾取石子'};
  let toastTimer,first=true,page='',off=false;
- names.club='听潮棋牌室';names.tower='登塔或下塔';names.peer='打招呼';names.board='走近看海湾公告';names.fishseat='走到钓位坐下';
+ names.cinema='海边观影';names.club='听潮棋牌室';names.tower='登塔或下塔';names.peer='打招呼';names.board='走近看海湾公告';names.fishseat='走到钓位坐下';
  names.sunbed='使用躺椅或沙垫';
  Object.assign(names,{jar:'书桌赞助罐',bottle:'捡起漂流瓶',tulips:'查看花牌',trees:'查看树牌'});
  names.windowseat='坐在窗边';
@@ -64033,6 +64455,7 @@ function hud(options,action,solo=false){
   const headline=(current?'正在进行 · '+current.title+'　'+current.place:'下一场 · '+next.title);
   const rows=upcoming.map(e=>'<div><time>'+((now+28800000)/86400000%1+(e.start-now)/86400000>=1?'明日 ':'')+time(e.start)+'</time><b>'+e.title+'</b><small>'+e.place+'</small></div>').join('');
   return '<h2>海湾公告</h2><div class="showtime"><b>'+headline+'</b><div><small>距'+(current?'下一场「'+next.title+'」':'开场')+'</small><time id="eta">'+remaining(next.start-now)+'</time></div></div>'+
+   '<button class="choice" data-action="cinema">海边影院　免费入场 ›</button><p>18:58 搭台，19:00 至次日 06:00 每刻钟轮映《鲁布和曼迪游康尼岛》《火车大劫案》《小火车大劫案》。幕间加映《归帆》。</p>'+
    '<h3>场次 · 北京时间</h3><div class="lineup">'+rows+'</div>'+
    grid([['watchshow','直达现场'],['board','走到公告牌']],'',true);
  }
@@ -64081,7 +64504,7 @@ function hud(options,action,solo=false){
   }
   if(p==='activity')html=activity();
   if(p==='places')html='<h2>去哪里</h2><h3>步行</h3>'+grid([['tower',action('atTop')?'走下灯塔':'登上灯塔'],['garden','郁金香田'],['grove','林间野餐地'],['forest','山顶纪念林'],['villa','棋牌别墅'],['board','公告牌'],['toDeck','露台茶桌'],['toPier','海上钓台']],'',true)+
-   '<h3>直达</h3>'+grid([['windowseat','窗前书桌'],['home','露台'],['room','木屋'],['hall','棋牌大厅'],['pier','海上钓台'],['beachclub','伞滩'],['surf','浅湾'],['pool','潮池'],['meadow','野菊坡'],...action('scenes')]);
+   '<h3>直达</h3>'+grid([['windowseat','窗前书桌'],['home','露台'],['room','木屋'],['hall','棋牌大厅'],['pier','海上钓台'],['beachclub','伞滩'],['cinema','海边影院'],['surf','浅湾'],['pool','潮池'],['meadow','野菊坡'],...action('scenes')]);
   if(p==='views'){
    const saved=action('hasview');
    html='<h2>取景</h2>'+grid([['snap','下载明信片'],['bookmark',saved?'更新机位':'收藏机位'],['quiet','静驻欣赏'],['journal','海边小记']],'',true)+
@@ -64161,7 +64584,29 @@ const visitors=(()=>{
 function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clock,onGreet,onSupport,onClub,solo=false}){
  const peers=new Map(),clamp=T.MathUtils.clamp;
  let channel,id='',token='',previous=0,sent='',last=-99,pending=false,first=true;
- let tableUser=null;
+ let tableUser=null,restoring=false;
+ const seatKey='tide.seat.resume';
+ let previousSeat;
+ try{previousSeat=JSON.parse(sessionStorage.getItem(seatKey))}catch{}
+ function rememberSeat(s){
+  if(!id||restoring)return;
+  previousSeat=s?.table?{previous:id,proof:token}:null;
+  try{if(previousSeat)sessionStorage.setItem(seatKey,JSON.stringify(previousSeat));else sessionStorage.removeItem(seatKey)}catch{}
+ }
+ async function resume(owner){
+  if(!previousSeat||previousSeat.previous===id){onClub?.(null);return}
+  restoring=true;
+  for(const delay of [0,500,1600,2800,...Array(17).fill(4900)]){
+   if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+   if(owner!==id)return;
+   try{
+    const snap=await update.club({op:'restore',...previousSeat});
+    if(owner!==id)return;
+    restoring=false;rememberSeat(snap);onClub?.({...snap,resumed:true});return
+   }catch(e){if(e.message==='原座位已失效')break}
+  }
+  if(owner===id){restoring=false;onClub?.(null)}
+ }
  const label=(name,id)=>name+' · '+(id?id.slice(-4).toUpperCase():'我');
  const local=()=>{avatar.setIdentity(options.kind,label(options.nickname,id));onPresence(id?peers.size+1:0,id)};
  function remove(key){
@@ -64190,7 +64635,7 @@ function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clo
     if(m.type==='clock')return;
     clock.refresh();
    }
-   if(m.type==='club'){onClub?.(m);return}
+   if(m.type==='club'){if(!restoring){rememberSeat(m);onClub?.(m)}return}
    if(m.type==='support'){onSupport?.(m);return}
    if(m.type==='table'){tableUser=m;return}
    if(m.type==='greet'){
@@ -64208,7 +64653,7 @@ function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clo
     const self=m.players?.find(p=>p.id===id);
     if(!first)onSupport?.();
     if(first&&self)onPresence(peers.size+1,id,self);
-    first=false;local();onClub?.(null);
+    first=false;local();restoring=false;resume(id);
    }else if(m.type==='leave'){remove(m.id);onPresence(peers.size+1,id)}
    else receive(m.player||m);
   };
@@ -64279,13 +64724,14 @@ function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clo
  update.identity=local;
  update.online=()=>!!id;
  update.club=async m=>{
+  if(restoring&&m.op!=='restore')throw Error('正在恢复原座位，请稍候');
   const me=id;if(!me)throw Error('等待连接海湾');
   const r=await fetch('/api/v1/club',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...m,id,token}),signal:globalThis.AbortSignal?.timeout?.(8000)});
   const reply=await r.json();
   if(me!==id)throw Error('已重新连接');
   if(reply.state)onClub?.(reply.state);
   if(!r.ok)throw Error(reply.error||'牌桌暂不可用');
-  return reply
+  rememberSeat(reply);return reply
  };
  update.busy=()=>!!(tableUser?.id&&tableUser.id!==id&&tableUser.until>clock.now());
  update.reserve=async(ticket,release=false)=>{
@@ -65160,7 +65606,10 @@ function traveler(T,scene,path,house,nature){
     let swing=lerp(-.53*s*gait-.081+.078*sin(phase*1.32+s),folded?.52:lie?.33:.54,rest);
     let elbow=lerp(.25+.24*weight+.4*lift,folded?.97:lie?.19:.66,rest);
     let spread=s*(.157+.062*weight+.03*sin(phase*1.7+s)),toward=0;
-    if(stone){
+    if(detail.rigging){
+     const lift=.5+.5*sin(t*3.8+s*1.65);
+     swing=1.12+.85*lift;elbow=.63-.39*lift;toward=.15*s;spread=.06*s;
+    }else if(stone){
      swing+=left?.81*curl-.48*toss:-.64*curl+1.67*toss;
      elbow+=left?.09*curl:.6*curl-.23*toss;
      spread+=s*(left?.12*curl+.48*toss:1.22*curl+.54*toss);
@@ -65470,6 +65919,8 @@ return traveler;})();
 
 
 
+
+
 const solo=globalThis.document?.documentElement?.hasAttribute?.('data-solo')===true;
 const program=createProgram(solo),clock=program.clock();
 const T=THREE, canvas=document.getElementById('world');
@@ -65531,6 +65982,7 @@ function start(){
  const path=shorelinePaths(ocean,house,nature,state,beachClub,pier,cape);
  const fx=activities(T,scene,ocean,pier,path);
  const avatar=traveler(T,scene,path,house,nature);
+ const cinema=beachCinema(T,scene,ocean,avatar,register);
  const festivalArea=festival(T,scene,ocean,avatar,register,coastShows);
  const relics=keepsakes({T,scene,hotspot:register,path,ocean,cape,player});
  const extensions=createExtensions({
@@ -65663,7 +66115,7 @@ function start(){
   if(seat!==p){stop();held.clear();setPose([p.x,p.z,1.32,p.yaw,p.pitch,'chair']);seat=p}
   ui.perspective('first')
  }
- lounge=teaLounge({seatPlayers,ui,others,clock,solo,club,options,rules:bayGames(),tableHouse,near:nearClub,ready:atRest,
+ lounge=teaLounge({gameCalls,seatPlayers,ui,others,clock,solo,club,options,rules:bayGames(),tableHouse,near:nearClub,ready:atRest,
   enter(n,slot){
    const target=n?club.rooms[n-1]:club.lobby;
    const p=target.spots?.[slot]||target;
@@ -65687,6 +66139,9 @@ function start(){
     else data.items[1]=item;
     data.menu.unshift(item);break;
    }
+  }
+  if(player.x>20&&player.x<32&&player.z<6&&player.z> -5&&cinema.clock(clock.now()).open){
+   const film=['cinema','海边观影'];data.menu.unshift(film);if(data.items.length<2)data.items.push(film)
   }
   return data;
  }
@@ -65760,6 +66215,7 @@ function start(){
    if(!item||!visible)continue;
    const tag=item.userData.hotspot;
    if(Object.hasOwn(relicNames,tag)&&(!atRest()||!relics.near(tag)))continue;
+   if(tag==='cinema'&&cinema.active())return {tag,item};
    if(tag==='club'&&(!atRest()||nearClub()<0))continue;
    if(!local.can(tag,item,t))continue;
    if(tag!=='tower'&&tag!=='board'&&player.distanceTo(hit.point)>3.8)continue;
@@ -66069,6 +66525,14 @@ function start(){
   if(travelTo({x:-2,z:16.27},start))arrival.title='走到床边';
  }
  function tap(a,item){
+  if(a==='cinema'){
+   const {open,setup}=cinema.clock(clock.now());
+   const here=seat?.kind==='chair'&&player.x>20&&player.z<6;
+   if(!here)teleport([25.88,camera.aspect<.85?3.23:2.91,1.59,0,.15,'stand']);
+   else {yawGoal=Math.atan2(cinema.center[0]-player.x,player.z-cinema.center[1]);pitchGoal=.19}
+   if(open||setup){if(options.perspective!=='first'){options.perspective='first';ui.perspective('first')}}
+   ui.note('海边放映 · '+cinema.title(clock.now()));return
+  }
   if(a==='chestHtml')return chest.html();
   if(a==='chestCmd')return chest.handle(item);
   if(a==='clubHtml')return lounge.html();
@@ -66255,7 +66719,7 @@ function start(){
  canvas.addEventListener('pointerdown',e=>{
   if(quiet){leaveQuiet();return}
   if(e.button!==0&&!(mode==='draw'&&e.button===2))return;
-  ui.dismiss();lastSeen=performance.now();if(ui.page){ui.open('');return}
+  ui.dismiss();lastSeen=performance.now();if(ui.page){if(ui.page!=='club'||!lounge.atTable())ui.open('');return}
   canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,drag:false,look:e.button===2});
   if(touches.size>=2){
    pinch=distance();pinchZoom=zoom;for(const p of touches.values()){p.drag=true;p.multi=true}
@@ -66604,7 +67068,7 @@ function start(){
   state.ritual=mode==='ritual'?motion:null;
   state.deskOccupied=!!deskSpot()||others.occupied(37);
   state.teaStart=tasks.tea?.start||0;state.incense=!!tasks.incense&&tasks.incense.end>now;
-  ocean.update(t,env);house.update(t,env,state);pier.update(t,env,state);beachClub.update(t);
+  cinema.update(roomNow,t,dt,player);ocean.update(t,env);house.update(t,env,state);pier.update(t,env,state);beachClub.update(t,cinema.active());
   const desk=deskSpot();
   for(let i=1;i<desks.length;i++){
    const d=desks[i];d.chair.visible=d===desk||others.occupied(d.id);
