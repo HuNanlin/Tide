@@ -1,5 +1,5 @@
 // The store, account and multiplayer server share these IDs. Prices are integer tide coins.
-const names={otter:'海獭',bunny:'垂耳兔',panda:'小熊猫',cat:'橘猫',fox:'赤狐',shiba:'柴犬',koala:'考拉',polar:'北极熊',deer:'梅花鹿',penguin:'企鹅',calico:'三花猫',seal:'海豹',mouse:'小灰鼠',lion:'小狮子'};
+const names={otter:'海獭',bunny:'垂耳兔',panda:'小熊猫',cat:'橘猫',fox:'赤狐',shiba:'柴犬',koala:'考拉',polar:'北极熊',deer:'梅花鹿',penguin:'企鹅',calico:'三花猫',seal:'海豹',mouse:'小灰鼠',lion:'小狮子',courier:'海邮阿澄',diver:'潜水阿屿',newt:'桃花螈',bud:'橡果芽芽',beacon:'灯塔零号'};
 const kinds=Object.keys(names);
 const goods={
  straw:['雏菊草帽',25,'hat'],beret:['樱桃贝雷帽',35,'hat'],beanie:['雪绒针织帽',20,'hat'],

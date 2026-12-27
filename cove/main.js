@@ -116,7 +116,7 @@ function start(){
  nature.colliders.push(...blossom.colliders,...festival.colliders,...cape.colliders);
  const path=shorelinePaths(ocean,house,nature,state,beachClub,pier,cape);
  const fx=activities(T,scene,ocean,pier,path);
- const avatar=traveler(T,scene,path,house,nature);
+ const avatar=traveler(T,scene,path,house,nature,env);
  const market=beachMarket(T,scene,ocean,avatar,register,hotspots);
  const cinema=beachCinema(T,scene,ocean,avatar,register,renderer);
  const neighbors=residents({T,scene,avatar,ocean,path,pier,cape,club,register,beachClub,program});

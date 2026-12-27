@@ -1,11 +1,13 @@
-// Fourteen original beach companions. One geometry per joint, shared by everyone
+import {bayCrew} from './crew.js';
+// Original beach companions. One geometry per joint, shared by everyone
 // wearing the same outfit. Local -Z is forward and +X is the right paw.
-export function traveler(T,scene,path,house,nature){
+export function traveler(T,scene,path,house,nature,env){
  const V=T.Vector3,{sin,cos,PI}=Math,clamp=T.MathUtils.clamp;
  const rot=(a,b)=>Math.atan2(sin(b-a),cos(b-a));
  const lerp=(a,b,t)=>a+(b-a)*t;
  const smooth=(a,b,v)=>{const q=clamp((v-a)/(b-a),0,1);return q*q*(3-2*q)};
  const palettes={
+  ...bayCrew.colors,
   otter: [0x995d42,0xfce1ae,0x5a382f,0x236b89,0xff795b,0x294960],
   bunny: [0xfde9dc,0xfff6e6,0xdb967d,0xb48cd4,0xeb7790,0x9465a2],
   panda: [0xc9512c,0xffeac9,0x422e2e,0x468571,0xfab24c,0x34444c],
@@ -22,7 +24,18 @@ export function traveler(T,scene,path,house,nature){
   lion:  [0xfcb353,0xffdf9c,0xab4b26,0xcf6844,0xffd374,0x713d2b]
  };
  const iv=0xfff5d9,gold=0xffbb44,ink=0x311d20,rose=0xeb8a82,leather=0x8a472e;
+ const led=new T.MeshStandardMaterial({vertexColors:true,emissive:0x11c9cd,emissiveIntensity:.68});
  const accessories={},shapes=new Map(),spheres=new Map(),mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.85});
+ // A soft camera-facing fill keeps expressions legible away from lamps.
+ // Reuse the scene clock, with no extra light, shadow map or draw pass.
+ if(env)mat.onBeforeCompile=shader=>{
+  shader.uniforms.bayNight={get value(){return env.night||0}};
+  shader.fragmentShader='uniform float bayNight;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+   #include <emissivemap_fragment>
+   float wrapLight = 0.058 + 0.097 * max(0., dot(normal, vec3(-0.32,0.44,0.84)));
+   totalEmissiveRadiance += diffuseColor.rgb * vec3(0.82,0.90,1.) * bayNight * wrapLight;
+  `);
+ };
  function group(parent,x=0,y=0,z=0){
   const p=new T.Group();parent.add(p);p.position.set(x,y,z);return p;
  }
@@ -99,6 +112,9 @@ export function traveler(T,scene,path,house,nature){
     }
    }
   }
+  if(Object.hasOwn(bayCrew.colors,kind)){
+   bayCrew.model(kind,{T,append,bake,oval,tube,form,flower,spot,faceZ});
+  }else{
   bake('head',()=>{
    oval(fur,0,0,0,.331,.282,.279,0,0,0,40);
    if(lion){
@@ -350,6 +366,7 @@ export function traveler(T,scene,path,house,nature){
     oval(iv,-.072,-.11,0,.006,.022,.022);
    }
   });
+  }
   // Accessories are built once for all characters. Each slot replaces one rigid mesh.
   if(!accessories.straw){
    function make(id,draw){bake(id,draw);accessories[id]=result[id];delete result[id]}
@@ -486,6 +503,9 @@ export function traveler(T,scene,path,house,nature){
    const next={hat:pick('hat',['straw','beret','beanie']),scarf:pick('scarf',['coral','mint','lemon']),bag:pick('bag',['satchel','hiker','shellbag'])};
    const model=outfit(kind);
    hat.userData.shape.geometry=accessories[next.hat]||model.headwear;
+   const fit=next.hat&&kind==='diver'?1.13:next.hat&&kind==='courier'?(next.hat==='straw'?1.16:1.09):1;
+   hat.scale.set(fit,1,fit);
+   hat.position.y=next.hat?({diver:.048,courier:next.hat==='straw'?.062:.039,newt:-.038,lion:.09}[kind]||0):0;
    pack.userData.shape.geometry=accessories[next.bag]||model.pack;
    if(next.scarf&&!scarf.userData.shape){
     const m=new T.Mesh(accessories[next.scarf],mat);m.castShadow=m.receiveShadow=true;scarf.add(m);scarf.userData.shape=m
@@ -508,7 +528,11 @@ export function traveler(T,scene,path,house,nature){
       part.name=key;pivot.add(part);pivot.userData.shape=part;
      }
     }
+    eyes.userData.shape.material=k==='beacon'?led:mat;
     for(const {s,ear} of limbs){
+     if(bayCrew.anchor[k]){
+      const [x,y,z]=bayCrew.anchor[k];ear.position.set(s*x,y,z);continue;
+     }
      const rabbit=k==='bunny',ot=k==='otter';
      const side=k==='deer'||k==='koala',small=k==='penguin'||k==='seal';
      ear.position.set(s*(small?.11:k==='mouse'?.249:rabbit?.264:ot||side?.286:.216),small?.054:k==='mouse'?.182:side?.102:rabbit?.134:ot?.117:.164,rabbit?.026:-.022);
@@ -624,14 +648,21 @@ export function traveler(T,scene,path,house,nature){
    }
    const blink=clamp((Math.abs(((phase+2.4)%3.95)-1.95)-.016)/.078,.074,1);
    eyes.scale.y=lie?.075:blink*(1-.94*(ritual?.drink||0));
-   pack.visible=tail.visible=!lie&&!chair;
+   pack.visible=!lie&&!chair;
+   tail.visible=pack.visible&&kind!=='courier'&&kind!=='diver'&&kind!=='beacon';
    tail.rotation.set(.088*sin(phase*3.1)-.17*side-(sit?.61:0),.31*sin(phase*2.3)+.26*gait,.081*sin(phase));
    for(const {s,thigh,shin,shoe,arm,fore,ear} of limbs){
-    const left=s<0,flop=kind==='bunny';
-    const underCap=gear.hat&&!flop&&kind!=='otter'&&kind!=='polar'&&kind!=='deer'&&kind!=='koala';
-    ear.scale.y=underCap?(kind==='mouse'?.42:.24):1;
-    hat.position.y=gear.hat&&kind==='lion'?.09:0;
-    ear.rotation.set((flop?.19:.045)*gait+.045*sin(phase*2.7+s),s*.29,s*((flop?.061:kind==='otter'?.26:-.255)+breath+(flop?.093:.037)*side));
+    const left=s<0;
+    if(bayCrew.anchor[kind]){
+     const sway=kind==='newt'?.115:kind==='bud'?.077:.034;
+     ear.scale.y=1;
+     ear.rotation.set(sway*gait,0,s*sway*(.56*sin(phase*2.7+s)+side));
+     }else{
+     const flop=kind==='bunny';
+     const underCap=gear.hat&&!flop&&kind!=='otter'&&kind!=='polar'&&kind!=='deer'&&kind!=='koala';
+     ear.scale.y=underCap?(kind==='mouse'?.42:.24):1;
+     ear.rotation.set((flop?.19:.045)*gait+.045*sin(phase*2.7+s),s*.29,s*((flop?.061:kind==='otter'?.26:-.255)+breath+(flop?.093:.037)*side));
+    }
     // The support foot advances backward at walking speed in model space.
     // The returning foot clears the ground with a bent-knee swing.
     const k=(stride+(left?.5:0))%1;
@@ -713,7 +744,7 @@ export function traveler(T,scene,path,house,nature){
     shade.scale.setScalar(sit?1.23:.91);
    }
    head.getWorldPosition(d);root.worldToLocal(d);
-   tag.label.position.set(d.x,d.y+(lie?.428:gear.hat==='beanie'||kind==='deer'?.558:.461),d.z);
+   tag.label.position.set(d.x,d.y+(lie?.428:bayCrew.anchor[kind] ? .59:gear.hat==='beanie'||kind==='deer'?.558:.461),d.z);
    tag.label.visible=!detail.draw&&!detail.hideName;
    first=false;
   }

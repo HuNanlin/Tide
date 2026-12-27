@@ -203,10 +203,11 @@ function handleGreet(req,res){
     finish(204);
   });
 }
-const outfits=['otter','bunny','panda','cat'];
+const outfitCatalog=import('./cove/fashion.js').then(({fashion})=>fashion.kinds);
 const gestures=['draw','stone','lantern','castle','cast','fish','reel','observe','brew','drink','light'];
 const bounded=(n,lo,hi)=>Math.max(lo,Math.min(hi,Number.isFinite(n)?n:0));
 async function handleEvents(req, res,cove){
+  const outfits=await outfitCatalog;
   let account;
   if(cove&&accounts.enabled){
     try{account=await accounts.authenticate(req)}catch{return res.writeHead(503).end()}
@@ -286,7 +287,8 @@ function handleMove(req, res){
   let body = '';
   req.setEncoding('utf8');
   req.on('data', c => { body += c; if (body.length > 4096) body = body.slice(0, 4096); });
-  req.on('end', () => {
+  req.on('end', async () => {
+    const outfits=await outfitCatalog;
     let ok = false;
     try {
       const m = JSON.parse(body);

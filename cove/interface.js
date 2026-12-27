@@ -1,3 +1,4 @@
+import {fashion} from './fashion.js';
 const icons={
  box:'M3 8L5 4H19L21 8V19H3ZM3 9H21M9 10V13H15V10',
  calendar:'M3 6Q3 4 5 4H19Q21 4 21 6V19Q21 21 19 21H5Q3 21 3 19ZM3 9H21M8 2V6M16 2V6M8 14H10M14 14H16M8 17H10',
@@ -117,8 +118,8 @@ export function hud(options,action,solo=false){
 
   if(p==='groveBook')html=action('groveHtml');
   if(p==='profile'){
-   html='<h2>海边的我</h2><div class="profiles">'+[['otter','海獭'],['bunny','垂耳兔'],['panda','小熊猫'],['cat','橘猫'],['fox','赤狐'],['shiba','柴犬'],['koala','考拉'],['polar','北极熊'],['deer','梅花鹿'],['penguin','企鹅'],['calico','三花猫'],['seal','海豹'],['mouse','小灰鼠'],['lion','小狮子']].map(([key,name])=>
-    '<button class="identity" data-action="kind-'+key+'" aria-pressed="'+(options.kind===key)+'"><i class="portrait '+key+'"></i>'+name+'</button>').join('')+'</div>'+
+   html='<h2>海边的我</h2><div class="profiles">'+[...fashion.kinds.slice(-5),...fashion.kinds.slice(0,-5)].map(key=>
+    '<button class="identity" data-action="kind-'+key+'" aria-pressed="'+(options.kind===key)+'"><i class="portrait '+key+'"></i>'+fashion.names[key]+'</button>').join('')+'</div>'+
     (options.accountID?'<button class="accountLink" data-action="passport">我的账号 · '+options.accountID+'<small>改昵称、绑定邮箱、树苗和战绩　›</small></button>':'<h3><label for="nickname">头顶昵称</label></h3><div class="editName"><input id="nickname" autocomplete="off" maxlength="10" placeholder="取一个名字"><button class="choice" data-action="rename">保存</button></div>'+
     '<p>昵称公开，请勿填写个人信息。</p>')+
     (action('closetHtml')||'')+grid([['first','第一人称'],['third','第三人称']],'perspective',true)+'<button data-gift="book" class="choice bookLink">海湾纪念册　›</button>';
