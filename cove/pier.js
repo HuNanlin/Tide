@@ -208,6 +208,35 @@ export function buildPier(T,scene,ocean,register){
  labelGeo.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));labelGeo.computeVertexNormals();
  add(scene,labelGeo,mat(0xffffff,{map:labelMap}),0,0,0);
  planks.push([-2,.742,-16.72,.17,.14,5.27,0x7c614d]);
+ // Warm hanging lanterns run along both rails, above the first-person eye.
+ // A single shadowless source lights the timber and all ten residents.
+ const fairLight=new T.PointLight(0xffd59b,0,10.8,1.22);
+ fairLight.position.set(-2,4.42,-8.74);scene.add(fairLight);
+ const festoons=[];
+ for(const side of [-1,1]){
+  const x=-2+side*1.08;
+  for(let i=0;i<4;i++){
+   const z=.4-i*4.8;
+   frame.push([x,2.22,z,.036,2.53,.036,0x95775c],[x,3.48,z,.06,.062,.06,gold]);
+   if(i===3)break;
+   let a=V(x,3.43,z);
+   for(let j=1;j<=12;j++){
+    const u=j/12,b=V(x,3.43-1.64*u*(1-u),z-4.8*u);
+    tie(cords,a,b,.009,0x775247);a=b;
+    if(j%2||j===12)continue;
+    const large=j===6,r=large?.139:.055;
+    frame.push([x,a.y-.032,a.z,.022,.081,.022,0x8f5f3e]);
+    festoons.push([x,a.y-.07-r,a.z,r,r*1.13,r,large?0xff7738:j===2||j===10?0xffd688:0xffaaa1]);
+    if(large){
+     for(const h of [-.074,-.364])frame.push([x,a.y+h,a.z,.075,.021,.075,gold]);
+     frame.push([x,a.y-.437,a.z,.016,.126,.016,0xd13b31]);
+    }
+   }
+  }
+ }
+ const festivalBulbs=new T.MeshBasicMaterial({color:0xffffff});
+ const hanging=batch(new T.SphereGeometry(1,10,8),festivalBulbs,festoons);
+ hanging.castShadow=hanging.receiveShadow=false;
  batch(box,wood,planks);batch(round,brass,nails);batch(round,scrub,stumps);batch(new T.CylinderGeometry(1,1,1,7),rope,cords);
  batch(new T.CylinderGeometry(1,1,1,9),mat(0xffffff,{metalness:.26,roughness:.52}),frame);
  batch(box,mat(0xffffff),canvas);batch(round,mat(0xffffff),rings);
@@ -293,27 +322,83 @@ export function buildPier(T,scene,ocean,register){
   return {fort,update};
  }
  const built=sandFort(),castle=built.fort;register(castle,'castle');
- const lanterns=[],lightMat=new T.MeshBasicMaterial({color:new T.Color(2.8,1.24,.43)}),bamboo=mat(0x974f29);
+ const lanterns=[];
  const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=96;
  const g=glowCanvas.getContext('2d'),grad=g.createRadialGradient(48,48,3,48,48,48);
  grad.addColorStop(0,'#ffca73');grad.addColorStop(.35,'#ff9b3a66');grad.addColorStop(1,'#ff822000');g.fillStyle=grad;g.fillRect(0,0,96,96);
  const haloMat=new T.SpriteMaterial({map:new T.CanvasTexture(glowCanvas),depthWrite:false,blending:T.AdditiveBlending,opacity:.55});
+ // Two offset whorls of cupped silk petals, a gilt rim and a teardrop wick.
+ // Vertex colours carry the glow even at midnight, without adding real lights.
+ function blossom(){
+  const positions=[],colors=[],triangles=[];
+  function sheet(rows,cols,sample){
+   for(let r=0;r<=rows;r++)for(let j=0;j<=cols;j++){
+    const [x,y,z,c]=sample(r/rows,j/cols),i=positions.length/3;
+    positions.push(x,y,z);colors.push(c.r,c.g,c.b);
+    if(r&&j)triangles.push(i-cols-2,i-1,i,i-cols-2,i,i-cols-1);
+   }
+  }
+  for(let layer=0;layer<2;layer++)for(let k=0;k<8;k++){
+   sheet(4,4,(u,v)=>{
+    const a=(k+layer*.5)*TAU/8+(v-.5)*1.14*(1-u**3);
+    const radius=.042+(.255-layer*.105)*u+.033*Math.sin(u*Math.PI);
+    const y=.044+(.10+layer*.087)*u**2+.05*u*(2*v-1)**2;
+    const color=new T.Color(0xffdf84).multiplyScalar(2.5).lerp(new T.Color(layer?0xff805c:0xda3154),Math.sqrt(u));
+    if(u===1||!v||v===1)color.lerp(new T.Color(0xffb37a),.48);
+    return [radius*Math.cos(a),y,radius*Math.sin(a),color];
+   });
+  }
+  const profile=[[0,.01,0x226665],[.137,.013,0x347c67],[.16,.045,0xf6a834],[.08,.069,0xff9624],[.055,.135,0xffd163],[.04,.14,0xfc9133],[.02,.161,0xffed88],[.034,.204,0xfffaaf],[0,.293,0xffbe4f]];
+  sheet(profile.length-1,16,(u,v)=>{
+   const [r,y,c]=profile[Math.round(u*(profile.length-1))];
+   return [r*Math.cos(v*TAU)+.018*u**9,y,r*Math.sin(v*TAU),new T.Color(c).multiplyScalar(u>.45?3:1)];
+  });
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(triangles);
+  return geo;
+ }
+ const silk=blossom(),lit=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+ const gleam=new T.MeshBasicMaterial({map:haloMat.map,side:T.DoubleSide,transparent:true,opacity:.69,depthWrite:false,blending:T.AdditiveBlending});
+ const streak=new T.PlaneGeometry(.91,1.75).rotateX(-Math.PI/2);
  function lantern(x,z,t,held=false){
   let l;
-  if(lanterns.length>=12)l=lanterns.shift();
-  else{
-   const o=group();l={o};add(o,box,bamboo,0,.044,0,.47,.068,.47);
-   add(o,box,lightMat,0,.232,0,.32,.31,.32);
-   for(const i of [-1,1])for(const j of [-1,1])add(o,box,bamboo,i*.16,.23,j*.16,.018,.33,.018);
-   add(o,box,bamboo,0,.39,0,.361,.018,.361);
-   for(const y of [.112,.238,.35])for(const z of [-.164,.164])add(o,box,bamboo,0,y,z,.326,.006,.006);
-   const candle=add(o,sph,lightMat,0,.413,0,.04,.068,.04);
-   const reflection=new T.Mesh(new T.PlaneGeometry(.88,1.67),new T.MeshBasicMaterial({map:haloMat.map,transparent:true,opacity:.76,depthWrite:false,blending:T.AdditiveBlending}));
-   reflection.rotation.x=-Math.PI/2;reflection.position.set(0,.014,.24);o.add(reflection);
-   l.flame=candle;l.reflection=reflection;
-   const halo=new T.Sprite(haloMat);halo.position.y=.2;halo.scale.setScalar(1.67);halo.renderOrder=4;o.add(halo);
+  if(lanterns.length>=12){
+   const i=lanterns.findIndex(a=>!a.held);
+   if(i>=0)l=lanterns.splice(i,1)[0];
+  }
+  if(!l){
+   const o=group(),reflection=new T.Mesh(streak,gleam),halo=new T.Sprite(haloMat);
+   o.name='海棠莲灯';o.add(new T.Mesh(silk,lit),reflection,halo);
+   reflection.position.set(0,.014,.24);halo.position.y=.18;halo.renderOrder=4;
+   l={o,reflection,halo};
   }
   Object.assign(l,{x,z,t,held});l.o.visible=true;lanterns.push(l);if(!held)ocean.ripple(x,z,t);return l;
+ }
+ // The procession does not use up the player lamp pool. Submit all the
+ // flowers, reflected light and crossed glows in three instanced batches.
+ let parade;
+ function floatLotuses(poses){
+  if(!parade&&!poses.length)return;
+  if(!parade){
+   const petals=new T.InstancedMesh(silk,lit,64),wake=new T.InstancedMesh(streak,gleam,64);
+   const glow=new T.InstancedMesh(new T.PlaneGeometry(1.07,1.07),gleam,128);
+   parade=[petals,wake,glow];scene.add(...parade);
+   for(const m of parade){m.frustumCulled=false;m.name='灯会 · 莲灯';m.instanceMatrix.setUsage(T.DynamicDrawUsage)}
+  }
+  const [petals,wake,glow]=parade;
+  for(const m of parade)m.count=0;
+  const q=petals.userData.pose??=new T.Object3D();
+  for(const {x,y,z,yaw,tilt,size,held} of poses){
+   q.position.set(x,y,z);q.rotation.set(tilt,yaw,tilt*.5);q.scale.setScalar(size);q.updateMatrix();
+   petals.setMatrixAt(petals.count++,q.matrix);
+   if(!held){
+    q.position.set(x,y+.012,z+.12);q.rotation.set(0,0,0);q.updateMatrix();wake.setMatrixAt(wake.count++,q.matrix);
+   }
+   q.position.set(x,y+.16*size,z);q.scale.setScalar(size*(.87+tilt));q.rotation.set(0,0,0);
+   for(const a of [0,Math.PI/2]){q.rotation.y=a;q.updateMatrix();glow.setMatrixAt(glow.count++,q.matrix)}
+  }
+  for(const m of parade){m.visible=m.count>0;if(m.visible)m.instanceMatrix.needsUpdate=true}
  }
  // Each touched block shares the exact vertices and diagonals of the sand.
  // A stroke crossing a boundary is rasterised on both sides with padded UVs.
@@ -347,9 +432,9 @@ export function buildPier(T,scene,ocean,register){
   const part={ctx,map,x0,z0,sx,sz,rim:new Float32Array(65),first:px};
   marks.set(key,part);return part;
  }
- function draw(v){
+ function draw(v,from=undefined){
   if(!v){lastStroke=null;return}
-  const a=lastStroke||v;lastStroke=v;
+  const a=from||lastStroke||v;if(!from)lastStroke=v;
   const left=Math.min(a.x,v.x)-.048,right=Math.max(a.x,v.x)+.048;
   const back=Math.min(a.z,v.z)-.048,front=Math.max(a.z,v.z)+.048;
   for(let j=0;j<zs.length-1;j++)if(back<zs[j+1]&&front>zs[j]){
@@ -391,10 +476,12 @@ export function buildPier(T,scene,ocean,register){
   rod.visible=!state.holdingRod;
   for(const f of prints){const age=t-f.userData.at;if(age>60||ocean.shore(f.position.x,t)>f.position.z)f.visible=false;f.material.opacity=.29*Math.max(0,1-age/60)}
   wash(t);
+  fairLight.intensity=env.dusk*4.6+env.night*16.5;
+  festivalBulbs.color.setScalar(.64+env.dusk*.53+env.night*1.24);
   for(const m of pierLights)m.emissiveIntensity=.005+env.dusk*.64+env.night*2.7;
   for(const l of lanterns){
    l.reflection.visible=!l.held;
-   l.flame.scale.y=.064+.009*Math.sin(t*16+l.x);
+   l.halo.scale.setScalar(1.12+.083*Math.sin(t*12+l.x));
    if(l.held)continue;
    const age=t-l.t;l.o.visible=age<230;if(!l.o.visible)continue;
    // On the landward side, a lateral current carries lamps around the two wings.
@@ -412,5 +499,5 @@ export function buildPier(T,scene,ocean,register){
    built.update(x,z,Math.min(1,age/3170),wash*Math.min(1,(task.end-Date.now())/2700000),t);
   }
  }
- return {update,draw,lantern,foot,shells,sandFort,spots,colliders,contains,launch};
+ return {update,draw,lantern,floatLotuses,foot,shells,sandFort,spots,colliders,contains,launch};
 }

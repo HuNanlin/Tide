@@ -300,8 +300,8 @@ export function resort(T,scene,ocean,register){
  const rear=[10.41,15.74,21.11,26.96,31.24,35.57].map(x=>pole(x,6.23));
  for(let j=1;j<rear.length;j++)cord(rear[j-1],rear[j]);
  const left=pole(10.41,-.87),mid=pole(15.74,-.87),right=pole(35.57,-.87);
- cord(left,rear[0]);cord(left,mid);cord(mid,pole(21.11,-.87));
- cord(right,rear.at(-1));cord(right,pole(30.46,-.87));
+ cord(left,rear[0]);cord(left,mid);cord(mid,pole(18.58,-.87));
+ cord(right,rear.at(-1));
  // A small night light sits beside each pair, visible from a reclined seat.
  for(let i=0;i<canopies.length;i++){
   const {x,z}=canopies[i].position,y=ground(x,z);
@@ -309,8 +309,8 @@ export function resort(T,scene,ocean,register){
   wood.shape(post,enamel,x,y+.544,z+.173,.076,.062,.076);
   lantern(x,y+.65,z+.173,c,.076);
   wash(x,z,c,2.44);
-  // The two removable parasols face the screen and have no pendants.
-  if(i%3===2)continue;
+  // The removable parasols face the screen and have no pendants.
+  if([2,5,6,7].includes(i))continue;
   for(let j=0;j<6;j++){
    const a=j*PI/3+.17*i,u=x+1.605*cos(a),w=z+1.605*sin(a),h=canopies[i].position.y-.62;
    wood.shape(pin,bronze,u,h-.096,w,.012,.201,.012);
@@ -363,7 +363,7 @@ export function resort(T,scene,ocean,register){
   cotton.emissive.setRGB(night*.033,night*.019,night*.011);
   timber.emissive.setRGB(night*.017,night*.007,night*.002);
   for(let i=0;i<canopies.length;i++){
-   const o=canopies[i];o.visible=o.userData.frame.visible=!(screening&&i%3===2);o.rotation.z=.006*sin(.93*t+i)+.002*cos(t*1.63);
+   const o=canopies[i];o.visible=o.userData.frame.visible=!(screening&&[2,5,6,7].includes(i));o.rotation.z=.006*sin(.93*t+i)+.002*cos(t*1.63);
   }
  }
  return {seats,colliders,nearest,update};

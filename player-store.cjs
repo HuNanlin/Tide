@@ -166,9 +166,8 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
    if(cmd==='buy'?!['food','seed','fire'].includes(arg):!Number.isInteger(arg))fail(400,'无效交易');
    chest.handle(cmd+':'+arg);chest.handle('commit')
   }else if(cmd==='redeem'&&typeof arg==='string'&&b.codes.includes(arg)){
-   chest.handle('redeem:'+arg);
-   const tree=result?.trees.at(-1);
-   if(tree){tree.number=result.trees.length;tree.name='小树 '+String(tree.number).padStart(2,'0')}
+   if(m.species!==undefined&&(!Number.isInteger(m.species)||m.species<0||m.species>5))fail(400,'请重新选择树种');
+   chest.handle('redeem:'+arg,{species:m.species??0,name:m.name?clean(m.name):''});
   }else if(cmd==='use'&&['food','fire'].includes(arg)){
    if(state.busyUntil>now)fail(409,'请等待上次活动结束');
    chest.handle('use:'+arg);state.busyUntil=now+(arg==='food'?11600:6300)
@@ -177,7 +176,9 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
   }
   if(!result)fail(409,notice||'没有可用物品或潮币不足');
   state.bag=result;state.released=journal.released;
-  await save(row);if(cmd==='fish')casts.delete(row.player_id);
+  await save(row);
+  if(cmd==='use'&&arg==='fire')notify(row.player_id,'fire',{at:time()});
+  if(cmd==='fish')casts.delete(row.player_id);
   return {player:project(row),notice}
  }
  // The preview pins the recipient to a permanent identity. Never re-resolve a nickname on confirmation.

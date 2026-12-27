@@ -423,7 +423,8 @@ export function traveler(T,scene,path,house,nature){
    const castOut=cast?e(.33,.56):0;
    const haul=reel?e(0,.37)*(1-e(.72,1)):0;
    const lean=observe?e(0,.23)*(1-e(.78,1)):0;
-   const dip=castle||release?e(0,.28)*(1-e(.72,1)):0;
+   const writing=detail.draw&&stand&&weight<.1;
+   const dip=writing?.88:castle||release?e(0,.28)*(1-e(.72,1)):0;
    const build=castle?sin(6*PI*p)*dip:0;
    const reach=release?e(.18,.59)*(1-e(.65,.88)):0;
    const crouch=stand?dip+.74*lean+.19*curl:0;
@@ -500,7 +501,10 @@ export function traveler(T,scene,path,house,nature){
     let swing=lerp(-.53*s*gait-.081+.078*sin(phase*1.32+s),folded?.52:lie?.33:.54,rest);
     let elbow=lerp(.25+.24*weight+.4*lift,folded?.97:lie?.19:.66,rest);
     let spread=s*(.157+.062*weight+.03*sin(phase*1.7+s)),toward=0;
-    if(detail.rigging){
+    if(writing){
+     swing=left?.47:.75+.16*sin(t*4);elbow=left?.94:.27;
+     spread=left?-.23:.17*sin(t*3.2);
+    }else if(detail.rigging){
      const lift=.5+.5*sin(t*3.8+s*1.65);
      swing=1.12+.85*lift;elbow=.63-.39*lift;toward=.15*s;spread=.06*s;
     }else if(stone){

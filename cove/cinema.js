@@ -12,8 +12,8 @@ export function beachCinema(T,scene,ocean,avatar,register,renderer){
  };
  const root=new T.Group(),rig=new T.Group(),drape=new T.Group(),lights=new T.Group();
  scene.add(root);root.add(rig,lights);rig.add(drape);
- const X=25.88,Z=-2.95,Y=Math.max(.08,ocean.ground(X,Z)+.04);
- root.position.set(X,Y,Z);root.visible=false;
+ const X=25.88,Z=-9.5,Y=.88;
+ root.position.set(X,Y,Z);root.scale.setScalar(1.32);root.visible=false;
  const box=new T.BoxGeometry(),bulb=new T.SphereGeometry(.052,10,7);
  const wood=new T.MeshStandardMaterial({color:0x974e2c,roughness:.59}),gold=new T.MeshStandardMaterial({color:0xe5ac5d,metalness:.45,roughness:.38}),ink=new T.MeshStandardMaterial({color:0x132831}),lit=new T.MeshBasicMaterial({color:0xffdf94,toneMapped:false});
  function item(parent,geom,mat,x,y,z){
@@ -21,6 +21,13 @@ export function beachCinema(T,scene,ocean,avatar,register,renderer){
  }
  function beam(parent,x,y,z,w,h,d,mat=wood){
   const m=item(parent,box,mat,x,y,z);m.scale.set(w,h,d);return m
+ }
+ // Fixed viewing stage on pilings. The crew uses the same deck as the screen.
+ beam(root,0,-.12,.32,10.4,.24,3.2);
+ beam(root,0,-.11,1.93,10.46,.065,.065,gold);
+ for(let i=-4;i<=4;i++){
+  for(const side of [-1,1])beam(root,1.22*i,-1.65,.32+side*1.37,.185,3.08,.185,ink);
+  item(root,bulb,lit,i*1.22,-.105,1.98)
  }
  for(const s of [-1,1]){
   beam(root,3.19*s,.08,0,.65,.16,.85);
@@ -60,9 +67,9 @@ export function beachCinema(T,scene,ocean,avatar,register,renderer){
   if(!crew.length)for(const [a,b] of [['otter','阿澜'],['bunny','月白'],['panda','阿竹']])crew.push(avatar.createGuest(a,b));
   for(const [j,v] of crew.entries()){
    const side=j?1:-1,walk=smooth((p-.04*j)/.28),leave=smooth((p-.78-.03*j)/.18);
-   const x=j===2?X-6*(1-walk)+5*leave+1.77+sin(p*PI*4)*.33:X+side*(3.48+(1-walk+leave)*4.5),z=Z+(j===2?1.35:.89)+1.1*(1-walk+leave);
+   const x=j===2?X-7*(1-walk)+4.3*leave+1.77+sin(p*PI*4)*.33:X+side*(4.65+(1-walk+leave)*1.76),z=Z+(j===2?1.35:.89)+.72*(1-walk+leave);
    const moving=walk<1||leave>0;
-   v.root.visible=leave<1;v.update(x,ocean.ground(x,z),z,moving?(j===2?1.57:side*(leave>0?1.7:-1.42)):0,'stand',moving?dt*.5:0,t,dt,
+   v.root.visible=leave<1;v.update(x,Y,z,moving?(j===2?1.57:side*(leave>0?1.7:-1.42)):0,'stand',moving?dt*.5:0,t,dt,
     moving?{}:{rigging:true,yaw:0});
   }
   bridge.position.z=-.79*(1-smooth((p-.73)/.055));bridge.visible=p>.24;bridge.scale.y=.12+.88*smooth((p-.27)/.48);
@@ -197,7 +204,7 @@ export function beachCinema(T,scene,ocean,avatar,register,renderer){
    if(crew.length)for(const actor of crew.splice(0))actor.dispose();
    bridge.position.z=0;bridge.scale.y=1;bridge.visible=lights.visible=open
   }
-  const near=Math.hypot(player.x-X,player.z-Z)<17;
+  const near=Math.hypot(player.x-X,player.z-Z)<22;
   if(!open){
    if(id!==-1)release();
    if(!setup&&near&&renderer&&sec%48>=12){views(sec,low);return}

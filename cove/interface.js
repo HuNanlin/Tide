@@ -36,7 +36,7 @@ export function hud(options,action,solo=false){
  const panel=$('panel'),tip=$('tip'),toast=$('toast');
  const names={tea:'茶壶',cup:'茶杯',bench:'坐长凳',chime:'轻摇风铃',book:'翻开随笔',card:'查看明信片',door:'推拉木门',radio:'海浪声',lamp:'开关灯',window:'开关窗户',bed:'躺下',lounger:'躺下来',seat:'坐在露台',fish:'垂钓',chair:'坐在栈桥',cat:'摸摸猫',bird:'看看海鸟',crab:'观察螃蟹',shell:'拾起贝壳',castle:'堆沙堡',stone:'投一颗石子',incense:'点香',rock:'拾取石子'};
  let toastTimer,first=true,page='',off=false;
- names.shop='潮汐小铺';names.feed='喂海鸥';names.cinema='海边观影';names.club='听潮棋牌室';names.tower='登塔或下塔';names.peer='打招呼';names.board='走近看海湾公告';names.fishseat='走到钓位坐下';
+ names.resident='和岛民聊聊';names.shop='潮汐小铺';names.feed='喂海鸥';names.cinema='海边观影';names.club='听潮棋牌室';names.tower='登塔或下塔';names.peer='打招呼';names.board='走近看海湾公告';names.fishseat='走到钓位坐下';
  names.sunbed='使用躺椅或沙垫';
  Object.assign(names,{jar:'书桌赞助罐',bottle:'捡起漂流瓶',tulips:'查看花牌',trees:'查看树牌'});
  names.windowseat='坐在窗边';
@@ -67,6 +67,7 @@ export function hud(options,action,solo=false){
   const headline=(current?'正在进行 · '+current.title+'　'+current.place:'下一场 · '+next.title);
   const rows=upcoming.map(e=>'<div><time>'+((now+28800000)/86400000%1+(e.start-now)/86400000>=1?'明日 ':'')+time(e.start)+'</time><b>'+e.title+'</b><small>'+e.place+'</small></div>').join('');
   return '<h2>海湾公告</h2><div class="showtime"><b>'+headline+'</b><div><small>距'+(current?'下一场「'+next.title+'」':'开场')+'</small><time id="eta">'+remaining(next.start-now)+'</time></div></div>'+
+   '<button class="choice" data-action="nightWalk">海湾莲灯会　20:00–21:00 ›</button><p>每天晚上，岛民们在海边聚集。和他们聊聊，或点水面放一盏莲灯。</p>'+
    '<button class="choice" data-action="cinema">海边影院　免费入场 ›</button><p>白天轮播海湾短片和经典机位。18:58 三人搭设夜场灯架，19:00 至次日 06:00 每刻钟轮映《鲁布和曼迪游康尼岛》《火车大劫案》《小火车大劫案》。幕间加映《归帆》。</p>'+
    '<h3>场次 · 北京时间</h3><div class="lineup">'+rows+'</div>'+
    grid([['watchshow','直达现场'],['board','走到公告牌']],'',true);
@@ -131,6 +132,10 @@ export function hud(options,action,solo=false){
   if(p==='card')html='<h2>海湾明信片</h2>'+grid([['snap','保存当前风景']]);
   if(p==='journal')html='<h2>海边小记</h2>'+action('notes')+grid([['kept','海湾纪念册']],'',true);
   if(p==='club')html=action('clubHtml');
+  if(p==='resident'){
+   const d=action('residentData');
+   html='<small>海湾居民</small><h2>'+safe(d.name)+'</h2><p>'+safe(d.text)+'</p>'+(d.action?'<button class="choice" data-action="acceptVisit">'+safe(d.label)+'　›</button>':'')
+  }
   if(p==='shop')html=action('shopHtml');
   if(p==='chest')html=action('chestHtml');
   if(p==='patron')html=action('patronHtml');

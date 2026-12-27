@@ -274,7 +274,7 @@ export function headland(T,scene,ocean,register){
  // Behind the cottage, two benches and four reservable places face a common
  // table. Low furniture blocks walking, without pinning cameras to chair backs.
  const clearing=new T.Group();clearing.name='林间野餐地';world.add(clearing);
- clearing.position.set(0,2.36,24.7);
+ clearing.position.set(0,1.24,24.7);
  const picnicMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,emissive:0xffaf52});
  // Analytic local light avoids adding global shader variants for each bulb.
  picnicMat.onBeforeCompile=shader=>{
@@ -390,7 +390,7 @@ export function headland(T,scene,ocean,register){
  // Follow the two paths around the house, bending back to the picnic
  // clearing. All luminaires share one opaque batch and one glow pass.
  const pearl=new T.SphereGeometry(1,7,5);
- const toLocal=(x,z,height)=>v(x,ocean.ground(x,z)+height-2.36,z-24.7);
+ const toLocal=(x,z,height)=>v(x,ocean.ground(x,z)+height-1.24,z-24.7);
  function mast(x,z,height,r=.046){
   const foot=toLocal(x,z,-.12),tip=toLocal(x,z,height);
   const base=foot.y;
@@ -821,7 +821,7 @@ export function headland(T,scene,ocean,register){
   for(let j=0;j<13;j++){
    const a=j*2.4+rand()*.35,r=clump*rand(),x=cx+cos(a)*r,z=cz+sin(a)*r;
    const h=.61+rand()*.88,y=ocean.ground(x,z);
-   if(abs(x+32)<3.21&&z>8.57&&z<21.5)continue;
+   if(abs(x+32)<3.21&&z>8.57&&z<21.5||abs(x+32)<7.32&&z>22&&z<27)continue;
    if(j<3&&rand()<.67){
     const item=[x,y-.022,z,h,h,h,a];
     stems.push([...item,rgb(0xa6ca68,.78+rand()*.43)]);

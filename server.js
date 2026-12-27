@@ -50,6 +50,24 @@ function broadcast(obj, exceptId){
 const tickets=new Map(),heldSeats=new Map();
 // Never put private account fields on player objects, which are broadcast to peers.
 const sessions=new Map();
+const sandLimit=new Map(),sky=[],writing=[];
+function recentScene(now){
+ while(writing.length&&writing[0].at<now-90000)writing.shift();
+ while(sky.length&&sky[0].at<now-6300)sky.shift();
+ return {writing,sky}
+}
+function shareInk(p,lines,seq){
+ const at=Date.now(),last=sandLimit.get(p.id);
+ if(Number.isSafeInteger(seq)&&seq===last?.seq)return;
+ if(!Array.isArray(lines)||!lines.length||lines.length>48||at-(last?.at||0)<45)return false;
+ const valid=lines.filter(v=>Array.isArray(v)&&v.length===4&&v.every(Number.isFinite)&&
+  [0,2].every(i=>v[i]>=-51&&v[i]<=44&&v[i+1]>=-12&&v[i+1]<=6.61&&Math.hypot(v[i]-p.x,v[i+1]-p.z)<=4.65));
+ if(!valid.length)return;
+ sandLimit.set(p.id,{at,seq});
+ const event={type:'sand',scene:p.scene,lines:valid,at};
+ writing.push(event);if(writing.length>90)writing.shift();
+ broadcast(event,p.id)
+}
 const playerEnv={...process.env};
 if(!playerEnv.RENDER&&!playerEnv.SUPABASE_URL&&!playerEnv.SUPABASE_SECRET_KEY&&!playerEnv.TIDE_LOCAL_DB){
  const dir=path.join(os.homedir(),'.tide');
@@ -61,6 +79,12 @@ const accounts=require('./player-store.cjs').accounts({
  env:playerEnv,
  position(uid){for(const [id,s] of sessions)if(s.uid===uid&&players.has(id))return players.get(id)},
  notify(uid,type,data){
+  if(type==='fire'){
+   const event={type:'fire',scene:'cove5',at:data.at};
+   sky.push(event);if(sky.length>6)sky.shift();
+   for(const c of clients)if(players.get(c.id)?.scene==='cove5'&&sessions.get(c.id)?.uid!==uid)send(c.res,event);
+   return
+  }
   for(const [id,s] of sessions){
    if(s.uid!==uid)continue;
    if(type==='replace'){
@@ -169,7 +193,7 @@ function handleGreet(req,res){
   });
 }
 const outfits=['otter','bunny','panda','cat'];
-const gestures=['stone','lantern','castle','cast','fish','reel','observe','brew','drink','light'];
+const gestures=['draw','stone','lantern','castle','cast','fish','reel','observe','brew','drink','light'];
 const bounded=(n,lo,hi)=>Math.max(lo,Math.min(hi,Number.isFinite(n)?n:0));
 async function handleEvents(req, res,cove){
   let account;
@@ -219,7 +243,7 @@ async function handleEvents(req, res,cove){
     if(account){player.badge=account.player_id.slice(-4);player.nickname=account.nickname;player.kind=account.state.prefs.kind}
     tickets.set(id,randomUUID());
   }
-  send(res,{type:'init',serverNow:Date.now(),id,token:tickets.get(id),players:[...players.values()].filter(p=>p.scene===player.scene)});
+  send(res,{type:'init',...(cove?recentScene(Date.now()):{}),serverNow:Date.now(),id,token:tickets.get(id),players:[...players.values()].filter(p=>p.scene===player.scene)});
   if(cove&&table)send(res,{type:'table',id:table.id,until:table.until});
   broadcast({ type: 'join', player }, id);
 
@@ -239,7 +263,7 @@ async function handleEvents(req, res,cove){
     clearInterval(beat);sessions.delete(id);tickets.delete(id);recent.delete(id);
     players.delete(id);
     for (const c of clients) if (c.id === id) clients.delete(c);
-    broadcast({type:'leave',id,scene:player.scene});
+    sandLimit.delete(id);broadcast({type:'leave',id,scene:player.scene});
   };
   if(account)sessions.set(id,{uid:account.player_id,res,end:bye});
   res.on('close', bye);
@@ -268,6 +292,7 @@ function handleMove(req, res){
           bite:m.bite===true,caught:m.caught===true,action:gestures.includes(m.action)?m.action:'',progress:bounded(m.progress,0,1),
           aimX:bounded(m.aimX,-51,42),aimZ:bounded(m.aimZ,-46,31),nonce:bounded(m.nonce,0,1e9),seat,seen:Date.now()
         });
+        if(m.lines&&shareInk(p,m.lines,m.inkSeq)===false)return res.writeHead(429).end();
         broadcast({type:'move',...p},p.id);
         return res.writeHead(204).end();
       }

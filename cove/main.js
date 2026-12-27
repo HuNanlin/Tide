@@ -1,3 +1,4 @@
+import {residents} from './residents.js';
 import {playerAccess} from './account.js';
 import {beachMarket} from './market.js';
 import {beachCinema} from './cinema.js';
@@ -112,6 +113,8 @@ function start(){
  const avatar=traveler(T,scene,path,house,nature);
  const market=beachMarket(T,scene,ocean,avatar,register,hotspots);
  const cinema=beachCinema(T,scene,ocean,avatar,register,renderer);
+ const neighbors=residents({T,scene,avatar,ocean,path,pier,cape,club,register,beachClub,program});
+ let conversation;
  const festivalArea=festival(T,scene,ocean,avatar,register,coastShows);
  const relics=keepsakes({T,scene,hotspot:register,path,ocean,cape,player});
  const extensions=createExtensions({
@@ -220,7 +223,7 @@ function start(){
    else ui.note('点击小满或柜台，买卖海边好物');return true
   }
   if(cmd==='planted'||cmd==='trees'){
-   frameVisit(market.garden(index));ui.note((cmd==='planted'?'树苗已种下':'我的小树')+' · '+(index+1)+' 号');return true
+   frameVisit(market.garden(index),.46);ui.note('山顶纪念林 · '+(chest.trees()[index]?.name||'小树 0'+(index+1))+(cmd==='planted'?' 已种下':''));return true
   }
   if(!market.start(cmd,t)){ui.note('等这次活动结束再使用吧');return false}
   frameVisit(market.shore(cmd==='fire'));ui.note(cmd==='fire'?'海岸烟花 · 抬头看海面':'口粮撒好了，海鸥正在飞来');return true
@@ -245,7 +248,7 @@ function start(){
   }
   if(seat?.id!==id)return;
   stop();stand();ui.note('座位已被占用');
- },{solo,account,clock,onClub:m=>lounge?.receive(m),onSupport:gifts.receive,onGreet(name,m,directed){
+ },{solo,account,clock,onSand:pier.draw,onFire:market.watchFire,onClub:m=>lounge?.receive(m),onSupport:gifts.receive,onGreet(name,m,directed){
   ui.incoming(name+(directed?' 向你':' 向大家')+signs[m.gesture],m.id);
  }});
  const nearClub=()=>club.near(player.x,player.z);
@@ -298,6 +301,11 @@ function start(){
   }
   if(player.x>20&&player.x<32&&player.z<6&&player.z> -5){
    const film=['cinema','海边观影'];data.menu.unshift(film);if(data.items.length<2)data.items.push(film)
+  }
+  const neighbor=atRest()&&neighbors.near(player);
+  if(neighbor){
+   const hello=['resident','和'+neighbors.interact(neighbor).name+'聊聊'];
+   data.menu.unshift(hello);if(data.items.length<2)data.items.push(hello)
   }
   return data;
  }
@@ -372,6 +380,10 @@ function start(){
    if(!item||!visible)continue;
    const tag=item.userData.hotspot;
    if(Object.hasOwn(relicNames,tag)&&(!atRest()||!relics.near(tag)))continue;
+   if(tag==='resident'){
+    if(atRest()&&player.distanceTo(hit.point)<4)return {tag,item};
+    continue
+   }
    if(tag==='shop'||tag==='cinema'&&cinema.active())return {tag,item};
    if(tag==='club'&&(!atRest()||nearClub()<0))continue;
    if(!local.can(tag,item,t))continue;
@@ -383,7 +395,8 @@ function start(){
  }
  function stand(){
   if(seat){
-   if(seat.kind==="club")ui.perspective(options.perspective);
+   if(posture==='sun'){viewing=null;walkLook=null}
+   if(seat.kind==="club"||posture==='sun')ui.perspective(options.perspective);
    if(!shift?.leaving){
     shift={start:t,from:player.clone(),to:seat.approach,leaving:true};
     seat=null;pitchGoal=-.105;
@@ -519,7 +532,12 @@ function start(){
   const lieDown=()=>{
    if(others.occupied(s.id)){ui.note('座位已被占用');return}
    seat=s;posture=angler?'angler':bench?'chair':'sun';shift={start:t,from:player.clone(),to:s,leaving:false};
-   turnTo(s.yaw||0,angler?-.17:bench?-.12:.03,.32);lastMove=t;
+   const screen=s.kind==='chair'&&s.x>=20;
+   if(posture==='sun'){
+    viewing=null;ui.perspective('first');zoom=0;
+    ui.note('拖动画面环顾四周 · 点起身离开')
+   }
+   turnTo(screen?Math.atan2(cinema.center[0]-s.x,s.z+.58-cinema.center[1]):s.yaw||0,angler?-.17:bench?-.12:screen?.19:.03,.32);lastMove=t;
    if(angler){ui.note('钓位 '+s.name+' · 点钓鱼抛竿');return}
 
   };
@@ -682,6 +700,18 @@ function start(){
   if(travelTo({x:-2,z:16.27},start))arrival.title='走到床边';
  }
  function tap(a,item){
+  if(a==='residentData')return conversation;
+  if(a==='resident'){
+   conversation=neighbors.interact(item||neighbors.near(player));
+   if(conversation)ui.open('resident');else ui.note('走近一点，和岛民聊聊');
+   return
+  }
+  if(a==='nightWalk'||a==='acceptVisit'){
+   if(!canVisit())return;
+   a=a==='nightWalk'?'lantern':conversation?.action;if(!a)return;
+   if(a==='lantern')teleport([-2,-4.18,1.59,0,-.23,'stand']);
+   if(a==='draw')teleport([2.5,1.3,1.59,0,-.38,'stand'])
+  }
   if(a==='shopHtml')return chest.shop();
   if(a==='shop'){
    if(!canVisit())return;
@@ -691,9 +721,9 @@ function start(){
   if(a==='cinema'){
    if(!canVisit())return;
    const here=seat?.kind==='chair'&&player.x>20&&player.z<6;
-   if(!here)teleport([25.88,camera.aspect<.85?3.23:2.91,1.59,0,.15,'stand']);
+   if(!here)teleport([25.88,-1.46,1.59,0,.29,'stand']);
    else {yawGoal=Math.atan2(cinema.center[0]-player.x,player.z-cinema.center[1]);pitchGoal=.19}
-   frameVisit(null,here?0:.605);
+   frameVisit(null,here?0:.627);
    ui.note('海边放映 · '+cinema.title(clock.now()));return
   }
   if(a==='chestHtml')return chest.html();
@@ -743,6 +773,7 @@ function start(){
    options.kind=a.slice(5);options.perspective='third';ui.perspective('third');
    write('cove.prefs',options);others.identity();avatar.reset();return
   }
+  if(posture==='sun'&&(a==='perspective'||a.startsWith('perspective-'))){ui.note('躺下时可以左右拖动，起身后恢复原视角');return}
   if(seat?.kind==='club'&&(a==='perspective'||a.startsWith('perspective-'))){ui.note('离桌后恢复原视角');return}
   if(viewing&&(a==='perspective'||a.startsWith('perspective-'))){viewing=null;if(a==='perspective')options.perspective='first'}
   if(a==='perspective')options.perspective=options.perspective==='first'?'third':'first';
@@ -877,7 +908,7 @@ function start(){
     if(!path.sand(lastInk.x+(p.x-lastInk.x)*i/n,lastInk.z+(p.z-lastInk.z)*i/n,t)){liftPen();break}
    }
   }
-  pier.draw(p);lastInk=p;
+  others.stroke(p,lastInk);pier.draw(p);lastInk=p;
  }
  const touches=new Map();
  let pinch=0,pinchZoom=0,midX=0,midY=0;
@@ -942,6 +973,7 @@ function start(){
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom-e.deltaY*.026,-6,30);lastSeen=performance.now()},{passive:false});
  const moves=['w','a','s','d','arrowup','arrowleft','arrowdown','arrowright'];
  addEventListener('keydown',e=>{
+  if(e.target?.id==='seedName'||e.target?.name==='seedSpecies'){if(e.key==='Escape')ui.open('');return}
   if(e.target?.id==='patCode'||e.target?.id==='patName'){
    if(e.key==='Enter'&&!e.isComposing&&!e.repeat){e.preventDefault();gifts.handle(e.target.id==='patCode'?'redeem':'plant')}
    if(e.key==='Escape')ui.open('');
@@ -1057,7 +1089,7 @@ function start(){
   nature.update(t,env,state);
   animateAction();
   const balcony=cape.zone(player.x,player.z)==='top';
-  const h={angler:1.17,sun:(seat?.seatY||.03)+.38,stand:balcony?1.87:1.59,sit:1.11,seat:1.12,chair:seat?.kind==='bench'?1.22:player.z>11.5?1.32:1.17,lounger:.94,bed:.96}[posture];
+  const h={angler:1.17,sun:(seat?.seatY||.03)+(seat?.kind==='mat'?.28:.68),stand:balcony?1.87:1.59,sit:1.11,seat:1.12,chair:seat?.kind==='bench'?1.22:player.z>11.5?1.32:1.17,lounger:.94,bed:.96}[posture];
   const bob=options.motion==='normal'&&t-lastMove<.1&&speed>0?.013*Math.sin((stepDist+Number(foot>0)*.49)*Math.PI*2/.98):0;
   player.y+=(path.surface(player.x,player.z)+h+bob-player.y)*(1-Math.exp(-dt*8));
   const a=options.motion==='still'?1:1-Math.exp(-dt*13.5);
@@ -1078,8 +1110,8 @@ function start(){
   detail.hideName=quiet||!!snapshot;
   // Orbit toward the throwing hand during release. Cast, drift and retrieval
   // share a single angle so the camera never snaps at a phase boundary.
-  if(viewing&&(viewing.distanceTo(player)>.48||seat?.kind==='club')){viewing=null;ui.perspective(seat?.kind==='club'?'first':options.perspective)}
-  const act=motion?.action,third=!viewing&&seat?.kind!=='club'&&options.perspective==='third';
+  if(viewing&&(viewing.distanceTo(player)>.48||seat?.kind==='club')){viewing=null;ui.perspective(posture==='sun'||seat?.kind==='club'?'first':options.perspective)}
+  const act=motion?.action,third=posture!=='sun'&&posture!=='lounger'&&!viewing&&seat?.kind!=='club'&&options.perspective==='third';
   const active=third&&options.motion!=='still'&&!motion?.freeLook;
   const side=active?({castle:1.08,stone:.75,lantern:1.03,cast:.92,fish:.87,reel:.95})[act]||0:0;
   const follow=1-Math.exp(-dt*(side?5.2:3.8));
@@ -1091,6 +1123,10 @@ function start(){
    climb.turn=0;
   }
   avatar.follow(camera,player,yaw-pan,pitch+panHeight,posture,moved,lastDirection,t,dt,mode,third,state.door,detail);
+  if(posture==='sun'){
+   const angle=seat?.yaw||0;
+   camera.position.x-=.58*Math.sin(angle);camera.position.z+=.58*Math.cos(angle)
+  }
   stairCamera(third,dt);
   // The gallery widens towards the sea. Frame the bay past the visitor's
   // left shoulder at the landing. A manual turn hands control back smoothly.
@@ -1162,7 +1198,8 @@ function start(){
   }
   fx.guide(route,player,t);
   fx.gesture('self',avatar,motion,player,t,true);
-  const lens=viewing&&framing?Math.max(fov,Math.min(124,Math.atan(framing/camera.aspect)*360/Math.PI)):fov;
+  const filmWidth=posture==='sun'&&seat?.kind==='chair'&&player.x>=20?.46:0;
+  const lens=filmWidth?Math.max(fov,Math.min(110,Math.atan(filmWidth/camera.aspect)*360/Math.PI)):viewing&&framing?Math.max(fov,Math.min(124,Math.atan(framing/camera.aspect)*360/Math.PI)):fov;
   if(Math.abs(lens-zoom-camera.fov)>.012){camera.fov+=(lens-zoom-camera.fov)*(viewing?1:a);camera.updateProjectionMatrix()}
   camera.updateMatrixWorld();
  }
@@ -1238,12 +1275,12 @@ function start(){
   state.ritual=mode==='ritual'?motion:null;
   state.deskOccupied=!!deskSpot()||others.occupied(37);
   state.teaStart=tasks.tea?.start||0;state.incense=!!tasks.incense&&tasks.incense.end>now;
-  chest.tick();market.update(t,dt,env,player,chest.trees(),roomNow);cinema.update(roomNow,t,dt,player,env.low);ocean.update(t,env);house.update(t,env,state);pier.update(t,env,state);beachClub.update(t,cinema.active(),env);
+  neighbors.update(roomNow,t,dt,env,player,camera.position);chest.tick();market.update(t,dt,env,player,chest.trees(),roomNow);cinema.update(roomNow,t,dt,player,env.low);ocean.update(t,env);house.update(t,env,state);pier.update(t,env,state);beachClub.update(t,cinema.active(),env);
   const desk=deskSpot();
   for(let i=1;i<desks.length;i++){
    const d=desks[i];d.chair.visible=d===desk||others.occupied(d.id);
   }fx.tick(t);
-  others(t,player,avatar.heading,posture==='stand'&&t-lastMove<.12?'walk':posture,path.surface,motion,desk||seat);
+  others(t,player,avatar.heading,posture==='stand'&&t-lastMove<.12?'walk':posture,path.surface,mode==="draw"?{action:"draw"}:motion,desk||seat);
   if(t-shadowAt>(quiet?1:motion?.action&&motion.action!=='fish'?.052:env.low?.5:.14)){shadowAt=t;renderer.shadowMap.needsUpdate=true}
   if(t-lastUi>.21){
    lastUi=t;ui.view(sky.clock,place(),sky.label+' · '+ocean.phase,sky.symbol,mode,quiet?'':message(now),posture==='stand'?'坐下':'起身',atDesk());

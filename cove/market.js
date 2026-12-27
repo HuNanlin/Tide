@@ -1,4 +1,4 @@
-// A walk-up counter on the east terrace. Goods and effects stay local to the collector.
+// A walk-up counter on the east terrace. The server confirms each public fireworks display.
 export function beachMarket(T,scene,ocean,avatar,register,hotspots){
  const {sin,cos,PI}=Math,clamp=v=>Math.min(1,Math.max(0,v)),ease=v=>clamp(v)**2*(3-2*clamp(v));
  const X=38.7,Y=1.15,Z=3.83,shop=new T.Group();
@@ -70,23 +70,74 @@ export function beachMarket(T,scene,ocean,avatar,register,hotspots){
  sign(shop,'渔获回收  ·  口粮  ·  树苗  ·  烟花',2.8,.38,0,.55,-1.64);
  const lamp=new T.PointLight(0xffd698,6,5);lamp.position.set(0,1.83,-1.88);shop.add(lamp);
  const keeper=avatar.createGuest('otter','店主 · 小满');register(keeper.root,'shop');
- sign(shop,'小 满 的 海 边 苗 圃',2.32,.32,0,1.89,1.69,false);
- const trees=[];
- function plant(i){
-  const tree=new T.Group();tree.position.set(35.98+i*1.06,0,6.04);scene.add(tree);
-  const trunk=new T.Mesh(can,materials.get(oak));trunk.scale.set(.13,1,.13);trunk.position.y=.47;tree.add(trunk);
-  for(let k=-1;k<=1;k++){
-   const a=new T.Mesh(orb,materials.get(k?0x3e8659:0x74ac4b));a.position.set(k*.2,1.31-Math.abs(k)*.24,0);
-   a.scale.set(.28,.4,.31);tree.add(a)
+ // Each slot lives on the upper terrace, beyond the brass dedication boards.
+ const trees=[],site=i=>[-32+(i-2.5)*2.46,23.75+.125*(i-2.5)**2];
+ const leafGeo=new T.IcosahedronGeometry(1,0),twigGeo=new T.CylinderGeometry(.58,1,1,8);
+ const foliage=new T.MeshStandardMaterial({roughness:.88,side:T.DoubleSide});
+ function plant(i,kind){
+  const [x,z]=site(i),tree=new T.Group(),top=new T.Group();
+  tree.position.set(x,ocean.ground(x,z),z);tree.add(top);scene.add(tree);
+  const palettes=[[0xbd5271,0xf899b2,0xffc9d5,0xffefe7],[0x938221,0xf4b732,0xffda44,0xffed79],
+   [0x762637,0xc43624,0xef5331,0xff963c],[0x135447,0x338049,0x73a543,0xb9cd52],
+   [0x504491,0x7966cc,0xa694ef,0xe5cdfc],[0x134440,0x216652,0x418771,0x76a880]];
+  const colors=palettes[kind],parts=new Map(),up=new T.Vector3(0,1,0),V=(...a)=>new T.Vector3(...a);
+  let seed=7521+173*i;
+  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  function add(geo,col,p,w,h,d,rot){
+   if(!parts.has(geo))parts.set(geo,[]);
+   temp.position.copy(p);temp.scale.set(w,h,d);
+   if(rot)temp.quaternion.copy(rot);else temp.rotation.set(rand()*2,rand()*6,rand()*3);
+   temp.updateMatrix();parts.get(geo).push([temp.matrix.clone(),new T.Color(col).multiplyScalar(.84+.32*rand())])
   }
-  const fruit=new T.InstancedMesh(orb,materials.get(i%2?gold:red),7);
-  for(let j=0;j<7;j++){
-   const a=2.4*j+i;
-   temp.position.set(.33*sin(a),1.04+.34*(j/7)+.1*cos(a),.23+.028*cos(a));
-   temp.scale.setScalar(.036+.01*sin(j));temp.updateMatrix();fruit.setMatrixAt(j,temp.matrix)
+  function stem(a,b,r,color=0x79422e){
+   const delta=b.clone().sub(a);
+   add(twigGeo,color,a.clone().lerp(b,.5),r,delta.length()+.022,r,new T.Quaternion().setFromUnitVectors(up,delta.normalize()))
   }
-  tree.add(fruit);
-  trees.push(tree)
+  const tall=[2.13,2.68,2.17,1.82,2.48,2.94][kind],fir=kind===5;
+  let prev=V(0,0,0);
+  for(let k=1;k<=7;k++){
+   const end=V((fir?.018:.086)*sin(k*.91),tall*k/7,.036*cos(k));
+   stem(prev,end,.116-.013*k);prev=end
+  }
+  const n=fir?52:kind===3?22:30;
+  for(let j=0;j<n;j++){
+   const u=j/n,a=j*2.4+i+.4*rand(),r=(.78+.19*rand())*(fir?(.92-u*.82)*(1-.22*((u*5)%1)):kind===1?.42+.36*sin(PI*u):kind===3?.7-.37*u:.97-.58*u*u);
+   const y=tall*((fir?.31:kind===3?.39:.49)+u*(fir?.68:kind===3?.64:.53));
+   const end=V(r*sin(a),y+.13*rand(),r*cos(a)),base=V(0,y-(fir?-.075:.41),0),fork=base.clone().lerp(end,.57);
+   fork.y-=.07;stem(base,fork,.041*(1-.65*u));stem(fork,end,.024*(1-.54*u));
+   for(let k=0;k<3;k++){
+    const b=a+(k-1)*.39,p=end.clone().lerp(base,k*.23);p.x+=.145*sin(b-a)*cos(a);p.z-=.145*sin(b-a)*sin(a);p.y+=.08*(k%2);
+    const size=(fir?.19:kind===1?.21:.265)*(.86+.37*rand())*(1-.28*u);
+    add(leafGeo,colors[u>.6?2:1],p,size,size*(fir?.41:.72),size);
+    for(let m=0;m<18;m++){
+     const angle=m*2.4,dy=m/9-1,rad=size*Math.sqrt(1-dy*dy)*(.86+.27*rand());
+     const tip=p.clone().add(V(rad*sin(angle),dy*size*(fir?.46:.78),rad*cos(angle)));
+     const c=colors[Math.max(0,Math.min(3,Math.floor(1+dy+rand()*1.5+u*.56)))];
+     add(leafGeo,c,tip,kind===1?.079:.058,.022,fir?.141:.092);
+     if(kind===3&&m===7&&k===0){
+      const fruit=tip.clone().add(V(.075*sin(a),-.085,.075*cos(a)));
+      stem(p,fruit,.014,0x50622a);
+      add(orb,0xff901b,fruit,.084,.088,.084)
+     }
+     if((kind===0||kind===4)&&m%8===2){
+      for(let l=0;l<5;l++)add(leafGeo,colors[3],tip.clone().add(V(.032*sin(1.257*l),.032*cos(1.257*l),.012)),.025,.018,.025);
+      add(leafGeo,0xffbb4a,tip,.019,.019,.026)
+     }
+    }
+   }
+  }
+  for(let j=0;j<20;j++){
+   const a=j*PI/10;
+   add(leafGeo,j%2?0xc7b297:0x99836a,V(.64*sin(a),.052,.64*cos(a)),.15,.135,.12);
+   for(let k=0;k<4;k++)add(leafGeo,colors[2],V(.5*sin(a)+rand()*.17,.045,.5*cos(a)+rand()*.15),.052,.013,.032)
+  }
+  stem(V(0,0,.89),V(0,.52,.89),.052,oak);
+  for(const [geo,items] of parts){
+   const m=new T.InstancedMesh(geo,foliage,items.length);
+   items.forEach(([mat,c],j)=>{m.setMatrixAt(j,mat);m.setColorAt(j,c)});
+   m.castShadow=m.receiveShadow=true;top.add(m)
+  }
+  trees.push({tree,top,kind})
  }
  const flock=hotspots.filter(o=>o.userData.hotspot==='bird'&&o.name==='Black-tailed gull').slice(0,3).map(src=>{
   const a=new T.Group();for(const c of src.children)a.add(c.clone());a.visible=false;scene.add(a);return a
@@ -139,20 +190,28 @@ export function beachMarket(T,scene,ocean,avatar,register,hotspots){
  for(const [r,a] of [[0,1],[.18,1],[.38,.38],[1,0]])shine.addColorStop(r,'rgba(255,255,255,'+a+')');
  paint.fillStyle=shine;paint.fillRect(0,0,64,64);
  const sparkMap=new T.CanvasTexture(flare);
- const sparks=[0xff6851,0x5cffe3,0xffcc54].map(color=>{
+ const makeSparks=()=>[0xff6851,0x5cffe3,0xffcc54].map(color=>{
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(150*3*5),3));
   const p=new T.Points(g,new T.PointsMaterial({color,map:sparkMap,size:.27,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));
   p.frustumCulled=false;p.visible=false;scene.add(p);return p
  });
- function fireworks(t){
-  sparks.forEach((p,i)=>{
+ const sparks=makeSparks(),audience=[];
+ function watchFire(at){
+  if(audience.some(a=>a.at===at))return;
+  const slot=audience.find(a=>!a.at);
+  if(slot)slot.at=at;
+  else if(audience.length<6)audience.push({at,points:makeSparks()});
+  else audience.reduce((a,b)=>a.at<b.at?a:b).at=at
+ }
+ function fireworks(t,sparksLocal=sparks,offset=0){
+  sparksLocal.forEach((p,i)=>{
    const u=t-i*1.21,b=u-1.3;p.visible=u>0&&b<2.5;if(!p.visible)return;
    const pos=p.geometry.attributes.position;
    for(let j=0;j<150;j++){
     const a=j*2.39996,v=j/75-1,h=Math.sqrt(1-v*v);
     for(let l=0;l<5;l++){
      const lag=b-l*.033,r=(1-Math.exp(-Math.max(0,lag)*1.55))*(3.3+.76*sin(j));
-     pos.setXYZ(j*5+l,center+(i-1)*4+r*h*cos(a),lag<0?.7+(7+i)*clamp((u-j*.001)/1.3):7.7+i+r*v-1.15*lag*lag,-12+r*h*sin(a))
+     pos.setXYZ(j*5+l,center+offset+(i-1)*4+r*h*cos(a),lag<0?.7+(7+i)*clamp((u-j*.001)/1.3):7.7+i+r*v-1.15*lag*lag,-12+r*h*sin(a))
     }
    }
    pos.needsUpdate=true;p.material.opacity=1-ease((b-1.1)/1.3)
@@ -168,24 +227,29 @@ export function beachMarket(T,scene,ocean,avatar,register,hotspots){
   keeper.root.visible=distance<33;
   if(keeper.root.visible)keeper.update(X,Y+.16,Z-.37,0,'stand',0,t,dt,{yaw:distance<6?Math.atan2(player.x-X,Math.max(1,Z-player.z)):0,gesture:'wave',greetPhase:(t%7)/1.75,hideName:true});
   lamp.intensity=2.7+7*(env.night||0);
-  while(trees.length<owned.length)plant(trees.length);
-  trees.forEach((a,i)=>{
+  while(trees.length<owned.length){const i=trees.length;plant(i,owned[i].species??i%6)}
+  trees.forEach(({tree:a,top,kind},i)=>{
    a.visible=i<owned.length;if(!a.visible)return;
-   const label=owned[i].name||'小树 0'+(i+1);
+   const label='0'+(i+1)+' · '+(owned[i].name||['春樱','银杏','红枫','金橘','蓝花楹','雪松'][kind]);
    if(a.name!==label){
     const old=a.userData.plaque;
     if(old){a.remove(old);old.material.map.dispose();old.material.dispose();old.geometry.dispose()}
-    a.name=label;a.userData.plaque=sign(a,label,label.length>5?.9:.57,.18,0,.65,.13,false)
+    a.name=label;a.userData.plaque=sign(a,label,label.length>10?1.54:1.1,.28,0,.47,.95,false)
    }
-   a.position.y=ocean.ground(a.position.x,a.position.z);
+   top.rotation.z=.012*sin(t*1.3+i);
    a.scale.setScalar(.15+.85*ease((now-owned[i].at)/1400))
   });
+  for(const a of audience)if(a.at){
+   const elapsed=(now-a.at)/1000;
+   fireworks(elapsed,a.points);
+   if(elapsed>=6.3)a.at=0
+  }
   if(active){
    const u=t-since,food=active==='food';if(food)feed(u);else fireworks(u);
    if(u>(food?11.6:6.3))active=''
   }
  }
- return {update,start,available:()=>!active,near:p=>p.z<=2.4&&Math.hypot(p.x-X,p.z-2.2)<3.75,
+ return {update,start,watchFire,available:()=>!active,near:p=>p.z<=2.4&&Math.hypot(p.x-X,p.z-2.2)<3.75,
   counter:[X,-1.28,1.59,PI,.05,'stand'],shore:fire=>[center,1.45,1.59,0,fire?.35:-.36,'stand'],
-  garden:i=>[35.98+i*1.06,8.56,1.59,0,-.32,'stand']}
+  garden:i=>[site(i)[0],site(i)[1]+3.44,1.59,0,-.06,'stand']}
 }

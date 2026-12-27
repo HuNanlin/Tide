@@ -520,3 +520,14 @@ nav{width:min(95vw,375px);justify-content:space-around;padding:4px 8px}nav butto
 #panel .accountLink{display:block;padding:12px;border-radius:12px;background:#f8dc9b;color:#163f38;font-size:13px;text-align:left;width:100%;margin:12px 0}
 .accountLink small{display:block;margin-top:4px}
 @media(max-height:530px){#passport{max-height:96dvh}.tideBanner{padding:12px 19px}#passport form{padding:14px}}
+
+.seedForm{margin:10px 0 6px}
+#seedName{width:100%;box-sizing:border-box;background:#fffaf0;color:#214844;border:1px solid #a4c5b2;border-radius:12px;padding:10px 8px;font:inherit;font-size:16px;user-select:text}
+.seedSet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:9px}
+.seedSet label{position:relative;cursor:pointer}
+.seedSet input{position:absolute;opacity:0;width:1px;height:1px}
+.seedSet span{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;border:1px solid #decfb3;background:#fffaf0;border-radius:10px;padding:5px 0;font-size:12px}
+.seedSet svg{width:36px;height:36px}
+.seedSet input:checked+span{background:#deefda;border-color:#21675a;color:#174930;font-weight:bold;box-shadow:inset 0 0 0 1px #21675a}
+.seedSet input:focus-visible+span{outline:2px solid #d88d28}
+.seedSet input:checked+span:after{content:'✓';position:absolute;top:4px;right:7px;color:#21675a}

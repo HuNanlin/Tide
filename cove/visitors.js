@@ -1,5 +1,10 @@
 // All peers use metres in the same scene. One open EventSource owns one seat.
-export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clock,onGreet,onSupport,onClub,account,solo=false}){
+export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clock,onSand,onFire,onGreet,onSupport,onClub,account,solo=false}){
+ const strokes=[];
+ let inkSeq=0,packet=null;
+ function paint({lines}){
+  for(const [x,z,u,v] of lines)onSand?.({x:u,z:v},{x,z})
+ }
  const bySeat=new Map(beachClub.seats.map(s=>[s.id,s]));
  const peers=new Map(),clamp=T.MathUtils.clamp;
  let channel,id='',token='',previous=0,sent='',last=-99,pending=false,first=true;
@@ -57,6 +62,8 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
     if(m.type==='clock')return;
     clock.refresh();
    }
+   if(m.type==='fire')return onFire?.(m.at);
+   if(m.type==='sand')return paint(m);
    if(m.type==='club'){if(!restoring){rememberSeat(m);onClub?.(m)}return}
    if(m.type==='support'){onSupport?.(m);return}
    if(m.type==='table'){tableUser=m;return}
@@ -71,6 +78,9 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
    if(m.type==='init'){
     for(const key of peers.keys())remove(key);
     id=m.id;token=m.token;tableUser=null;last=-99;sent='';
+    strokes.length=0;packet=null;
+    for(const e of m.writing||[])paint(e);
+    for(const e of m.sky||[])onFire?.(e.at);
     for(const p of m.players||[])receive(p);
     const self=m.players?.find(p=>p.id===id);
     if(!first)onSupport?.();
@@ -92,7 +102,7 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
    const moved=Math.hypot(g.x-x,g.z-z),h=surface(g.x,g.z);
    const a=p.action||'',duration=fx.durations[a]||999;
    const phase=clamp((p.progress||0)+Math.min(.18,(performance.now()-g.at)/1000)/duration,0,1);
-   const m={action:a,progress:phase,yaw:g.yaw,x:p.aimX,z:p.aimZ,nonce:p.nonce,bite:p.bite,caught:p.caught,seatY:spot?.seatY,recline:spot?.recline};
+   const m={draw:a==="draw",action:a,progress:phase,yaw:g.yaw,x:p.aimX,z:p.aimZ,nonce:p.nonce,bite:p.bite,caught:p.caught,seatY:spot?.seatY,recline:spot?.recline};
    if(g.salutation){
     const phase=(clock.now()-g.salutation.at)/2400;
     if(phase>=1)g.salutation=null;
@@ -111,14 +121,25 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
   const msg={id,token,x:+player.x.toFixed(3),z:+player.z.toFixed(3),angle:+Math.atan2(Math.sin(angle),Math.cos(angle)).toFixed(3),
    state:pose,seat:seat?.id??-1,nickname:options.nickname,kind:options.kind,action:detail?.action||'',nonce:detail?.nonce||0,
    bite:!!detail?.bite,caught:!!detail?.caught,aimX:detail?.x||0,aimZ:detail?.z||0,progress:Math.round((detail?.progress||0)*100)/100};
-  const body=JSON.stringify(msg);if(body===sent&&t-last<8)return;
+  if(!packet&&strokes.length)packet={lines:strokes.splice(0,48),seq:++inkSeq,attempts:0};
+  if(packet){msg.lines=packet.lines;msg.inkSeq=packet.seq;packet.attempts++}
+  const body=JSON.stringify(msg);if(!msg.lines&&body===sent&&t-last<8)return;
   sent=body;last=t;pending=true;
-  fetch('/move',{method:'POST',headers:{'Content-Type':'application/json'},body}).then(r=>{
+  fetch('/move',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:globalThis.AbortSignal?.timeout?.(4500)}).then(r=>{
    if(msg.id!==id)return;
+   if(r.ok&&packet?.seq===msg.inkSeq)packet=null;
    if(r.status===409)onConflict(msg.seat);
    if(!r.ok)sent='';
-  }).catch(()=>sent='').finally(()=>pending=false);
+  }).catch(()=>sent='').finally(()=>{
+   if(msg.id===id&&packet?.attempts>=3)packet=null;
+   pending=false
+  });
  }
+ update.stroke=(p,a=p)=>{
+  if(!id)return;
+  if(strokes.length>=240)strokes.shift();
+  strokes.push([...(a?[a.x,a.z]:[p.x,p.z]),p.x,p.z].map(x=>+x.toFixed(3)))
+ };
  update.list=()=>[...peers].map(([id,g])=>({id,name:g.name,nickname:g.p.nickname,kind:g.kind,x:g.x,z:g.z}));
  update.pick=(ray,limit,surface,player)=>{
   const v=new T.Vector3(),sphere=new T.Sphere();let chosen;

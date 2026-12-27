@@ -158,8 +158,17 @@ export function coastShows(T,ocean,{dust,random}){
  }
  function lanterns(root){
   const b=batch(),n=108,flame=dust(root,320);
-  const levels=[[-.31,.11,0xffad4d],[-.24,.18,0xffdc8e],[.0,.22,0xff8b3f],[.23,.2,0xec4722],[.3,.14,0xf74527],[.31,0,0xf7742f]];
-  b.skin(5,10,(i,j)=>[levels[i][1]*cos(tau*j/10),levels[i][0],levels[i][1]*sin(tau*j/10)],(i,j)=>j%3===0?0xffaf5f:levels[i][2]);
+  // Folded rice paper, warm translucent belly, brass hoops and a tassel.
+  // All fittings share the same per-instance transform as the lantern shell.
+  const rings=[[-.31,.106,0x992f1b],[-.286,.132,0xffc765],[-.254,.132,0xffec94],[-.204,.178,0xffbb55],[-.078,.232,0xff8936],[.098,.239,0xff512d],[.216,.205,0xe23724],[.271,.134,0xfeb853],[.294,.128,0x9e261c],[.309,.007,0xff8044]];
+  b.skin(rings.length-1,24,(i,j)=>{
+   const [y,r]=rings[i],a=tau*j/24,d=r*(j%2?.97:1);
+   return [d*cos(a),y,d*sin(a)];
+  },(i,j)=>i>1&&i<7&&j%4===0?0xffb85e:rings[i][2]);
+  b.pole([-.11,-.298,0],[.11,-.298,0],.009,0x9b5023);
+  b.pole([0,-.298,0],[0,-.185,0],.036,0xfff2a3);
+  b.pole([.103,-.298,0],[.11,-.428,0],.008,0xfeb24a);
+  b.pole([.11,-.426,0],[.118,-.531,0],.022,0xf64d30);
   const obj=new T.InstancedMesh(b.geometry(),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false,side:T.DoubleSide}),n);
   obj.frustumCulled=false;root.add(obj);
   let data;

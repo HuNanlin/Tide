@@ -38,12 +38,11 @@ function ground(x,z) {
     const bed=-.128+.035*q+.63*detail+.189*fade(.59,1.04,q);
     y+=(bed-y)*(1-fade(1.03,1.39,q));
   }
-  // The games house shares the cottage lawn. Only the western picnic deck
-  // gains height. Keep the shop slab and its approach level with each other.
+  // Cottage, picnic clearing and games hall share one level lawn.
   const shop=fade(34.8,36,x)*(1-fade(42.35,45,x))*fade(-1.8,-.15,z)*(1-fade(6.45,7.75,z));
   if(shop===1)return 1.15;
   const garden=fade(-22,-12,x)*(1-fade(46,64,x))*fade(1.5,5.6,z)*(1-fade(38,68,z));
-  const terrace=1.24+1.12*fade(17.49,22.05,z)*(1-fade(5,10.8,x));
+  const terrace=1.24;
   if(garden===1)return terrace+shop*(1.15-terrace);
   if(x< -8){
     // A gentle meadow leads to the windward bluff. Keep the lighthouse footprint level.
@@ -52,7 +51,7 @@ function ground(x,z) {
     const inland=fade(17,29,z)*(1-fade(8,21,-x))*(.6*sin(.34*x+.2*z)+.22*sin(.75*x-.23*z));
     const height=y+swell+inland+2.37*(1-fade(4.8,12.5,radius));
     // A terrace above the flower field preserves the bluff's outline.
-    const bench=(1-fade(3.49,7.31,abs(x+32)))*(1-fade(5.85,9.7,abs(z-15.6)));
+    const bench=Math.max((1-fade(6.97,10,abs(x+32)))*(1-fade(6.1,9.3,abs(z-25.2))),(1-fade(3.49,7.31,abs(x+32)))*(1-fade(5.85,9.7,abs(z-15.6))));
     const bluff=height+(8.35-height)*(1-fade(4.65,8.7,radius))+(6.01-height)*bench;
     return bluff+garden*(terrace-bluff);
   }
