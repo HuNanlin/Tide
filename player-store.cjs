@@ -89,7 +89,7 @@ function prefs(p,kinds){
 function bookmark(v){
  if(v===null)return null;
  const a=v?.pose;
- if(!Array.isArray(a)||a.length!==6||!a.slice(0,5).every(Number.isFinite)||a[0]<-51||a[0]>42||a[1]<-20||a[1]>31||a[2]<.4||a[2]>2.5||!['sit','stand','chair','bed','seat','lounger'].includes(a[5])||!['first','third'].includes(v.perspective)||!Number.isFinite(v.zoom))fail(400,'机位数据无效');
+ if(!Array.isArray(a)||a.length!==6||!a.slice(0,5).every(Number.isFinite)||a[0]<-74||a[0]>61||a[1]<-19.1||a[1]>47||a[2]<.4||a[2]>2.5||!['sit','stand','chair','bed','seat','lounger'].includes(a[5])||!['first','third'].includes(v.perspective)||!Number.isFinite(v.zoom))fail(400,'机位数据无效');
  return {pose:a,perspective:v.perspective,zoom:Math.min(30,Math.max(-6,v.zoom))}
 }
 const welcomeAmount=1000;
@@ -115,12 +115,12 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
   if(!db?.grove)return [];
   if(!groveCache){
    const version=groveGeneration;
-   groveCache=db.grove().then(rows=>rows.flatMap(({player_id,nickname,trees})=>
+   groveCache=db.grove().then(async rows=>(await import('./cove/grove.js')).memorialGrove.allocate(rows.flatMap(({player_id,nickname,trees})=>
     (trees||[]).slice(0,6).map((tree,i)=>({
      gardenKey:gardenKey(player_id),nickname,number:i+1,name:tree.name||'小树 0'+(i+1),at:tree.at,
-     species:tree.species??i,bonsai:tree.bonsai===true
+     slot:tree.slot,species:tree.species??i,bonsai:tree.bonsai===true
     }))
-   ).sort((a,b)=>a.at-b.at)).catch(e=>{if(version===groveGeneration)groveCache=null;throw e})
+    )).filter(Boolean)).catch(e=>{if(version===groveGeneration)groveCache=null;throw e})
   }
   const generation=groveGeneration,data=await groveCache;
   return generation===groveGeneration?data:grove()
@@ -199,10 +199,19 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
   }else if(cmd==='buy'||cmd==='sell'){
    if(!spot||Math.hypot(spot.x-38.7,spot.z-2.2)>4.35||spot.z>2.7)fail(409,'请在柜台前交易');
    if(cmd==='buy'?typeof arg!=='string'||!(['food','seed','bonsai','fire'].includes(arg)||Object.hasOwn((await import('./cove/fashion.js')).fashion.goods,arg)):!Number.isInteger(arg))fail(400,'无效交易');
+   if(cmd==='buy'&&['seed','bonsai'].includes(arg)){
+    if(b.trees.length||b.codes.length)fail(409,'每人共一席，请先查看仓库');
+    if((await grove()).filter(a=>a.bonsai===(arg==='bonsai')).length>=50)fail(409,'该区域已满')
+   }
    chest.handle(cmd+':'+arg);chest.handle('commit')
+  }else if(cmd==='refund'&&typeof arg==='string'&&b.codes.includes(arg)){
+   chest.handle('refund:'+arg)
   }else if(cmd==='redeem'&&typeof arg==='string'&&b.codes.includes(arg)){
    if(m.species!==undefined&&(!Number.isInteger(m.species)||m.species<0||m.species>5))fail(400,'请重新选择树种');
-   chest.handle('redeem:'+arg,{species:m.species??0,name:m.name?clean(m.name):''});
+   if(b.trees.length)fail(409,'你已有种植席位，多余的认领码可退回潮币');
+   if(!Number.isInteger(m.slot)||m.slot<0||m.slot>=100||(m.slot>=50)!==!!b.bonsaiCodes?.includes(arg))fail(400,'请先选好对应的种植席位');
+   if((await grove()).some(a=>a.slot===m.slot))fail(409,'这个位置已经有人了，请另选空席');
+   chest.handle('redeem:'+arg,{slot:m.slot,species:m.species??0,name:m.name?clean(m.name):''});
   }else if(cmd==='use'&&['food','fire'].includes(arg)){
    if(state.busyUntil>now)fail(409,'请等待上次活动结束');
    chest.handle('use:'+arg);state.busyUntil=now+(arg==='food'?11600:6300)
@@ -296,7 +305,7 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
    else if(op==='view')row.state.view=bookmark(m.view);
    else if(op==='cast'){
     const t=time();casts.set(id,{ready:t+8000,until:t+1800000,session:row.session_hash});return {}
-   }else if(op==='inventory')return inventory(row,m);
+   }else if(op==='inventory')return m.cmd==='redeem'||(m.cmd==='buy'&&['seed','bonsai'].includes(m.arg))?serial('shared-grove',()=>inventory(row,m)):inventory(row,m);
    else if(op==='send'||op==='verify'){
     if(!emailEnabled||row.email)fail(400,'未启用邮箱验证或已经绑定');
     const email=mail(m.email),key=hash(email);

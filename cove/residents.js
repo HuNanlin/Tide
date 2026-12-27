@@ -4,16 +4,21 @@ export function residents({T,scene,avatar,ocean,path,pier,register,program}){
  const PI=Math.PI,{cos,sin,hypot}=Math,V=T.Vector3;
  const sat=x=>Math.max(0,Math.min(1,x)),ease=x=>(x=sat(x),x*x*(3-2*x));
  const duties=[
-  ['阿苇','净滩员','panda',0x33bda7,[-8,2,-4.8,4],'刚扫出一片干净的沙子！要不要在沙滩上画一幅画？','draw','去画画'],
+  ['阿苇','净滩员','panda',0x33bda7,[-8,1,-4.8,4],'刚扫出一片干净的沙子！要不要在沙滩上画一幅画？','draw','去画画'],
   ['米粒','海鸥饲养员','bunny',0xf18b35,[5,-1,10.5,-.3],'看，小家伙们又在等开饭啦。拿出仓库里的口粮，跟我一起喂吧。','feed','喂海鸥'],
   ['团团','杂耍艺人','cat',0xcd465c,[7,3.8,10,6],'三只彩球都接住了！要不要去看看今天的海湾演出？','watchshow','看演出'],
-  ['阿棋','牌局招募员','otter',0x388770,[14,9.6,24,10.8],'凑一桌四川麻将吗？我带你去棋牌大厅找个好位子。','hall','去棋牌大厅'],
+  ['阿棋','牌局招募员','otter',0x388770,[27,19.6,37,20.8],'凑一桌四川麻将吗？我带你去棋牌大厅找个好位子。','hall','去棋牌大厅'],
   ['老舟','钓友','cat',0x4776bd,[-7,-15.4,2.5,-15.4],'听见水花了吗？栈桥外的鱼正咬钩呢，来一起钓吧。','pier','去钓台'],
-  ['栗子','护林员','panda',0x739343,[-34,14,-26,8],'走，去看看山顶的小树！种下树苗，还可以给它取个名字。','forest','去纪念林'],
+  ['栗子','护林员','panda',0x739343,[-50,23,-42,18],'走，去看看山顶的小树！种下树苗，还可以给它取个名字。','forest','去纪念林'],
   ['晚棠','花灯匠','bunny',0xb774c2,[-17,1.2,-32,2],'花田里的海风，吹得花瓣像浪花一样。晚上八点我带大家到栈桥放莲灯。','garden','逛花田'],
-  ['青柠','野餐向导','otter',0xc88631,[-7,20,3,24],'散步累了吧？露台茶桌正好空着，去喝杯茶歇歇脚吧。','toDeck','去露台'],
-  ['星野','电影迷','cat',0x815ac4,[35,6.7,24,6.8],'陪我去海边看电影吧！晚上银幕亮起来，浪声就是最好的伴奏。','cinema','去影院'],
-  ['可可','活动领队','panda',0xf17152,[1,3.6,6,1.6],'今天的活动都排好啦。每天晚上八点到九点，我们还会一起在栈桥放灯。','watchshow','看活动']
+  ['青柠','野餐向导','otter',0xc88631,[-7,32,3,36],'散步累了吧？露台茶桌正好空着，去喝杯茶歇歇脚吧。','toDeck','去露台'],
+  ['星野','电影迷','cat',0x815ac4,[45,6.7,34,6.8],'陪我去海边看电影吧！晚上银幕亮起来，浪声就是最好的伴奏。','cinema','去影院'],
+  ['可可','活动领队','panda',0xf17152,[1,3.6,6,1.6],'今天的活动都排好啦。每天晚上八点到九点，我们还会一起在栈桥放灯。','watchshow','看活动'],
+  ['绯羽','双扇舞者','fox',0xe64272,[-22,6.5,-16.5,7.5],'我学花瓣打了个旋，居然把两把扇子都打开了。','garden','赏花'],
+  ['冰豆','转碟艺人','penguin',0x36b4d6,[6,32,12,34],'野餐借来的盘子，得完好无损地还回去呀。','toDeck','去喝茶'],
+  ['狮尾','流星舞者','lion',0xeb6738,[32,-2.8,37,-2.2],'我的流星追着海浪转，等开场了，光就全给银幕。','cinema','去影院'],
+  ['卷卷','空竹艺人','shiba',0x478488,[42,18,46,20],'线一松一紧，空竹就会唱起来。轮到你去牌桌大显身手啦。','hall','去棋牌大厅'],
+  ['铃果','彩环艺人','mouse',0x9a63c8,[-60,21,-55,22],'树有一圈圈的年轮，我有一圈圈的彩虹。','forest','去纪念林']
  ];
  const ball=new T.SphereGeometry(1,10,7),stick=new T.CylinderGeometry(1,1,1,8),box=new T.BoxGeometry();
  const colors=new Map();
@@ -28,7 +33,7 @@ export function residents({T,scene,avatar,ocean,path,pier,register,program}){
   root.traverse(m=>{if(m.isMesh)m.castShadow=false});
   // Share the joint geometry and only swap the colour buffer on the coat.
   // Source colours include the small height-dependent tint in traveler.
-  const cloth=new T.Color([0x468571,0xb48cd4,0x3876ad,0x236b89,0x3876ad,0x468571,0xb48cd4,0x236b89,0x3876ad,0x468571][i]);
+  const cloth=new T.Color([0x468571,0xb48cd4,0x3876ad,0x236b89,0x3876ad,0x468571,0xb48cd4,0x236b89,0x3876ad,0x468571,0x407771,0x27828d,0xcf6844,0xc9433d,0xb392cb][i]);
   const dye=new T.Color(col);
   root.traverse(m=>{
    if(!m.isMesh||!['body','arm'].includes(m.name))return;
@@ -43,6 +48,7 @@ export function residents({T,scene,avatar,ocean,path,pier,register,program}){
    m.geometry=geo;
   });
   // Pins, straw brims, frames and headsets follow the articulated head.
+  if(i>=10)return;
   if(i===1||i===5){
    part(h,stick,0xe9b256,0,.209,0,.37,.027,.34);
    part(h,new T.CylinderGeometry(.145,.225,.147,20),0xf6cc75,0,.29,0,1,1,1);
@@ -68,7 +74,89 @@ export function residents({T,scene,avatar,ocean,path,pier,register,program}){
    part(h,ball,cream,.033,.356,0,.042,.041,.04);
   }
  }
+ // Their props stay attached to the animated palms. Keeping the five local
+ // acts on their own routes also leaves the pier clear during the lantern hour.
+ function stage(root,i,col){
+  const prop=new T.Group();root.add(prop);
+  prop.name=['双扇','转碟','流星','空竹','彩环'][i-10];
+  const gold=0xffcf54,ivory=0xffeed1,rose=0xf75b7e,mint=0x32efd3;
+  const sideGroups=[-1,1].map(s=>{
+   const fore=root.getObjectByName('fore'+s),arm=fore.parent;
+   const g=new T.Group();prop.add(g);
+   if(i===10){
+    const span=2.24;
+    for(let j=0;j<9;j++){
+     const angle=PI/2+span*(j/9-.5),a=angle-PI/2;
+     part(g,new T.RingGeometry(.11,.367,4,1,angle,span/9+.003),j%2?rose:ivory,0,0,-.003,1,1,1).material.side=T.DoubleSide;
+     part(g,stick,gold,-.183*sin(a),.183*cos(a),0,.005,.38,.005).rotation.z=a;
+    }
+    part(g,new T.TorusGeometry(.32,.01,5,28,span),gold,0,0,-.011,1,1,1,true).rotation.z=PI/2-span/2;
+   }else if(i===11){
+    part(g,stick,0x8a4328,0,.288,0,.016,.676,.016);
+    const plate=new T.Group();g.add(plate);plate.position.y=.629;
+    part(plate,new T.CylinderGeometry(.231,.117,.066,28),ivory,0,0,0,1,1,1);
+    part(plate,new T.TorusGeometry(.222,.017,5,28),col,0,.035,0,1,1,1).rotation.x=PI/2;
+    part(plate,ball,gold,.169,.049,0,.032,.026,.032,true);
+   }else if(i===12){
+    part(g,stick,gold,0,.194,0,.011,.39,.011,true);
+    part(g,ball,gold,0,.39,0,.088,.088,.088,true);
+    part(g,ball,rose,0,.39,-.067,.045,.045,.045,true);
+    for(let j=1;j<=6;j++){
+     const r=.057-.006*j,a=s*.142*j;
+     part(g,ball,j<4?0xff8438:rose,-.39*sin(a),.39*cos(a),0,r,r,r,true);
+    }
+   }else if(i===13){
+    part(g,stick,ivory,0,0,-.085,.011,.24,.011).rotation.x=-PI/2;
+    part(g,stick,gold,0,0,0,.01,1,.01,true);
+   }else{
+    for(let j=0;j<3;j++){
+     const ring=part(g,new T.TorusGeometry(.285,.015,6,36),[mint,rose,gold][j],0,.285,0,1,1,1,true);
+     ring.rotation.y=(j-1)*.78;
+    }
+   }
+   return {s,fore,arm,g};
+  });
+  const spool=new T.Group();prop.add(spool);
+  if(i===13){
+   part(spool,stick,gold,0,0,0,.024,.186,.024).rotation.x=PI/2;
+   for(const s of [-1,1]){
+    part(spool,new T.CylinderGeometry(.121,.021,.089,16),s>0?mint:rose,0,0,s*.052,1,1,1).rotation.x=s*PI/2;
+    part(spool,ball,gold,.063,0,s*.099,.021,.021,.01,true);
+   }
+  }
+  const ends=[new V(),new V()],target=new V(),axis=new V(0,1,0),delta=new V();
+  prop.userData.play=(f,t)=>{
+   const beat=sin(t*3);
+   for(const [j,{s,fore,arm,g}] of sideGroups.entries()){
+    const swing=sin(3*t+s*1.47);
+    arm.rotation.set(i===13?1.2+.32*swing:.67+.24*swing,-s*.17,s*(i===10?1.77+.75*swing:i===13?.35:1.22+.18*swing),'YXZ');
+    fore.rotation.set(.43,0,s*.29);
+    g.position.copy(hands(f,s>0));
+    if(i===10)g.rotation.set(.25*beat,.42*swing,-s*(.89+.72*swing));
+    if(i===11){
+     g.rotation.z=-s*(.17+.13*swing);
+     g.children[1].rotation.set(.21,t*s*9,.22,'YXZ');
+    }
+    if(i===12)g.rotation.set(.18,.54*s,-s*t*4.66,'YXZ');
+    if(i===13){ends[j].copy(g.position);ends[j].z-=.201}
+    if(i===14)g.rotation.set(.42*beat,.36*swing,-s*t*3.66,'YXZ');
+   }
+   if(i===13){
+    const u=(t%2.5)/2.5,k=sat((u-.36)/.52),rise=4*k*(1-k);
+    const slack=.34*(1-sat((u-.2)/.16)+sat((u-.88)/.12));
+    target.lerpVectors(ends[0],ends[1],.5+.27*beat*(1-rise));target.y-=slack;
+    spool.position.copy(target);spool.position.y+=1.23*rise;spool.rotation.z=11*t;
+    sideGroups.forEach(({g},j)=>{
+     const cord=g.children[1];cord.position.lerpVectors(ends[j],target,.5).sub(g.position);
+     delta.subVectors(target,ends[j]);cord.scale.y=delta.length();
+     cord.quaternion.setFromUnitVectors(axis,delta.normalize());
+    });
+   }
+  };
+  return prop;
+ }
  function props(root,i,col){
+  if(i>=10)return stage(root,i,col);
   const prop=new T.Group();root.add(prop);
   const cream=0xffedc1,wood=0x845630;
   if(i===0){
@@ -167,6 +255,7 @@ export function residents({T,scene,avatar,ocean,path,pier,register,program}){
  const folks=duties.map(([name,job,kind,col,[x,z,X,Z],text,action,label],i)=>{
   const actor=avatar.createGuest(kind,name+' · '+job),{root}=actor;
   root.name='岛民 · '+name;root.userData.name=name;
+  if(i>=10)actor.setWear([{scarf:'lemon'},{hat:'beret'},{scarf:'mint'},{hat:'beanie'},{scarf:'coral'}][i-10]);
   style(root,i,col);const prop=props(root,i,col);register(root,'resident');
   const base={x,z},end={x:X,z:Z},walk=route(base,end);
   const side=i%2?1:-1,rank=Math.floor((i===4?0:i===0?4:i)/2),dock={x:-2+side*.702,z:[-12.85,-10.42,-8.57,-7.39,-5.6][rank],yaw:side*PI/2};
@@ -179,7 +268,7 @@ export function residents({T,scene,avatar,ocean,path,pier,register,program}){
   const away=day-72000,period=36+4*(i%4),travel=walk.length/1.12;
   const queue=2*(4-rank)+i%2;
   const start=-96,finish=3600+queue*4;
-  if(away>=start&&away<finish+46){
+  if(i<10&&away>=start&&away<finish+62){
    if(away>=-1&&away<finish)return dock;
    const toDock=f.approach??=route(base,dock),seconds=toDock.length/1.26;
    const returning=away>=finish;
@@ -188,7 +277,7 @@ export function residents({T,scene,avatar,ocean,path,pier,register,program}){
    if(u>=1)return dock;
    return base;
   }
-  const phase=((away-(away<start?start:finish+46))%period+period)%period,back=phase>period/2;
+  const phase=((away-(i>=10?0:away<start?start:finish+62))%period+period)%period,back=phase>period/2;
   const d=back?period-phase:phase,elapsed=d-(period/2-travel)/2;
   if(elapsed<=0)return base;
   if(elapsed>=travel)return end;
@@ -197,7 +286,9 @@ export function residents({T,scene,avatar,ocean,path,pier,register,program}){
  const palm=new V(),other=new V(),poses=[];
  const hands=(f,right=true)=>f.root.worldToLocal(f.actor.hand(right?palm:other,right?1:-1));
  function perform(f,sec){
-  const {prop,i}=f,hand=hands(f);
+  const {prop,i}=f;
+  if(i>=10)return prop.userData.play(f,sec);
+  const hand=hands(f);
   const u=sec%3;
   prop.position.copy(hand);
   if(i===0){
@@ -282,14 +373,14 @@ export function residents({T,scene,avatar,ocean,path,pier,register,program}){
       if(i===0){detail.action='castle';detail.progress=.5+.16*sin(sec*2.5)}
       else if(i===1){detail.action='stone';detail.progress=sec%3/3}
       else if([2,4,5,6,7].includes(i))detail.action='fish';
-      else gesture('wave');
+      else if(i<10)gesture('wave');
      }
     }
     actor.update(x,path.surface(x,z),z,yaw,'stand',moved,t,dt,detail);
     if(prop.visible)perform(f,sec);
     if(detail.rigging)sparkle(f,sec);
    }
-   if(second>=0&&second<3805)procession(f,second,t,active);
+   if(i<10&&second>=0&&second<3805)procession(f,second,t,active);
   }
   pier.floatLotuses(poses);
  }
@@ -305,7 +396,7 @@ export function residents({T,scene,avatar,ocean,path,pier,register,program}){
   const f=folks.find(f=>f.root===item);
   if(!f)return null;
   const {name}=f.dialog;
-  if(ceremony)return {name,text:'今晚的莲灯会开到九点。跟我一起许个愿，再点一下水面，让灯漂向大海吧。',action:'lantern',label:'一起放灯'};
+  if(ceremony&&f.i<10)return {name,text:'今晚的莲灯会开到九点。跟我一起许个愿，再点一下水面，让灯漂向大海吧。',action:'lantern',label:'一起放灯'};
   const event=calendar?.current||calendar?.next;
   if(event&&(f.i===9||f.i===2&&calendar.current)){
    const when=calendar.current?'正在上演':program.time(event.start)+' 开始';

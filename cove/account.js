@@ -57,7 +57,7 @@ export async function playerAccess(ready){
  }
  function card(){
   const m=player.mahjong;
-  const trees=player.bag.trees.map((v,i)=>'<div class="sapling"><div><b>第 '+v.number+' 号 · '+(v.bonsai?'盆景':'乔木')+' · '+esc(v.name)+'</b><small>'+format(v.at)+' 认领</small></div>'+button('改树名','tree'+i)+'</div>').join('');
+  const trees=player.bag.trees.map((v,i)=>'<div class="sapling"><div><b>'+(Number.isInteger(v.slot)?'第 '+(v.slot+1)+' 号':i?'旧藏':'原有植株')+' · '+(v.bonsai?'盆景':'乔木')+' · '+esc(v.name)+'</b><small>'+format(v.at)+' 认领</small></div>'+button('改树名','tree'+i)+'</div>').join('');
   display('我的海湾通行证',
    '<div class="playerID"><b>'+esc(player.nickname)+'</b><code>'+player.id+'</code><small>'+format(player.registered)+' 加入</small></div>'+
    '<div class="accountPair">'+button('修改昵称','rename')+button('复制 ID','copy')+'</div>'+

@@ -1,16 +1,16 @@
 // Walkable surfaces and short, obstacle-aware point-and-click routes.
 export function shorelinePaths(ocean,house,nature,state,resort,marina,cape){
- const obstacles=house.colliders.concat(nature.colliders,resort?.colliders||[],marina?.colliders||[],cape?.furniture||[]);
+ const obstacles=house.colliders.concat([[29,42.8,-11.3,-6.9]],nature.colliders,resort?.colliders||[],marina?.colliders||[],cape?.furniture||[]);
  // Keep a sparse x index so the larger coastline stays cheap for every footfall.
- const bands=Array.from({length:48},()=>[]);
+ const bands=Array.from({length:70},()=>[]);
  for(const a of obstacles)for(let i=0;i<bands.length;i++){
-  if(a[0]-.14<(i-25)*2&&a[1]+.14>(i-26)*2)bands[i].push(a);
+  if(a[0]-.14<(i-37)*2&&a[1]+.14>(i-38)*2)bands[i].push(a);
  }
  const deck=(x,z)=>x>=-5&&x<=5.5&&z>=6.6&&z<=17.5;
  const stairs=(x,z)=>x>=-2.15&&x<=.85&&z>=4.2&&z<6.6;
  const pier=marina?.contains||((x,z,pad=0)=>z>=-19.36+pad&&z<=.8&&Math.abs(x+2)<(z< -16.48?1.87:1.02)-pad);
  function surface(x,z){
-  if(x>=11.8&&x<=41.2&&z>=12.3&&z<=28.7&&cape?.clubFloor)return cape.clubFloor;
+  if(x>=25.8&&x<=55.2&&z>=22.3&&z<=38.7&&cape?.clubFloor)return cape.clubFloor;
   if(deck(x,z))return 2.1;
   if(stairs(x,z))return 1.15+(z-4.2)*.95/2.4;
   if(pier(x,z))return .903;
@@ -18,12 +18,12 @@ export function shorelinePaths(ocean,house,nature,state,resort,marina,cape){
   return ocean.ground(x,z);
  }
  function allowed(x,z){
-  if(!Number.isFinite(x)||!Number.isFinite(z)||x< -51||x>42||z< -19.1||z>31)return false;
+  if(!Number.isFinite(x)||!Number.isFinite(z)||x< -74||x>61||z< -19.1||z>47)return false;
   // Keep a continuous return route even when a visitor is in shallow water at high tide.
   if(pier(x,z)?!pier(x,z,.23):z<ocean.coast(x)-1.65)return false;
   if(Math.abs(z-11.42)<.32&&Math.abs(x)<1.18&&Math.abs(x)>.89*state.door-.36)return false;
   if(cape&&x< -36.3&&x> -45.7&&z<1.6&&z> -7.6&&!cape.pass(x,z))return false;
-  for(const a of bands[26+Math.floor(x/2)])if(x>a[0]-.14&&x<a[1]+.14&&z>a[2]-.14&&z<a[3]+.14)return false;
+  for(const a of bands[38+Math.floor(x/2)])if(x>a[0]-.14&&x<a[1]+.14&&z>a[2]-.14&&z<a[3]+.14)return false;
   return true;
  }
  function connects(x,z,X,Z){
@@ -78,7 +78,7 @@ export function shorelinePaths(ocean,house,nature,state,resort,marina,cape){
  }
  // Octile A* with a reusable heap. The live door and windows are rechecked
  // on each new route. Diagonals cannot squeeze past a chair corner.
- const W=381,L=W*209,pt=i=>({x:(i%W-208)/4,z:(Math.floor(i/W)-80)/4});
+ const W=553,L=W*273,pt=i=>({x:(i%W-300)/4,z:(Math.floor(i/W)-80)/4});
  const parent=new Int32Array(L),g=new Float64Array(L),f=new Float64Array(L);
  const heap=new Int32Array(L),order=new Int32Array(L),neighbors=[1,-1,W,-W,1+W,1-W,-1+W,-1-W];
  // On long click routes, a single cell is revisited by up to eight neighbours.
@@ -99,7 +99,7 @@ export function shorelinePaths(ocean,house,nature,state,resort,marina,cape){
  function direct(from,to){
   if(!from||!to||![from.x,from.z,to.x,to.z].every(Number.isFinite))return [];
   if(clear(from,to))return [to];
-  const start=(Math.round(from.z*4)+80)*W+Math.round(from.x*4)+208;
+  const start=(Math.round(from.z*4)+80)*W+Math.round(from.x*4)+300;
   if(start<=W||start>=L-W)return [];
   const blocked=!allowed(to.x,to.z);
   order.fill(0);parent[start]=start;g[start]=0;f[start]=0;
@@ -188,7 +188,7 @@ export function shorelinePaths(ocean,house,nature,state,resort,marina,cape){
    return o.y+d*v.y-(ocean.waterAt(x,z,t)&&!pier(x,z)?ocean.waterHeight(x,z,t):surface(x,z));
   }
   let prior=0;
-  for(let d=.04;d<92;d+=Math.max(.06,.027*d)){
+  for(let d=.04;d<157;d+=Math.max(.06,.027*d)){
    if(sample(d)<=0){
     let l=prior,h=d;
     for(let i=0;i<10;i++){let m=(l+h)/2;if(sample(m)>0)l=m;else h=m}

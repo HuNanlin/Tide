@@ -4,7 +4,7 @@ export function villa(T,scene,ocean,register,cape){
  const {Batch,v,box,rod,sphere,rgb}=cape.atelier;
  const {PI,abs,max,min,sin,cos,hypot,atan2}=Math;
  const root=new T.Group(),shell=new Batch(),details=new Batch(),lights=new Batch(),windows=new Batch();
- root.name='听潮棋社 · 花田别墅';root.position.y=cape.clubFloor=ocean.ground(24,12.3)+.06;scene.add(root);
+ root.name='听潮棋社 · 花田别墅';root.position.set(14,0,10);root.position.y=cape.clubFloor=ocean.ground(38,22.3)+.06;scene.add(root);
  const bone=0xf6e4c0,chalk=0xe8dcc6,honey=0xcb8650,cedar=0x9f562e,walnut=0x5d3021,
        ink=0x162f33,patina=0x246059,brass=0xe4ae5b,gold=0xf7d28a,rose=0xb6492c;
  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.73,emissive:0xffdf9b});
@@ -53,7 +53,7 @@ export function villa(T,scene,ocean,register,cape){
  const pane=new T.MeshBasicMaterial({vertexColors:true,opacity:.16,transparent:true,depthWrite:false});
  const slab=(x,y,z,a,b,c,col,to=shell)=>to.add(box,col,x,y,z,a,b,c);
  function limit(x,z,w,d,list=cape.colliders){
-  list.push([x-w*.5,x+w*.5,z-d*.5,z+d*.5]);
+  x+=14;z+=10;list.push([x-w*.5,x+w*.5,z-d*.5,z+d*.5]);
  }
  function wall(x,z,w,d,c=bone){
   slab(x,1.695,z,w,3.39,d,c);limit(x,z,w+.024,d+.024);
@@ -61,7 +61,7 @@ export function villa(T,scene,ocean,register,cape){
   slab(x,2.98,z,w+.044,.106,d+.044,honey);
  }
  const titles=['北辰','银沙','月湾','星桥','珊瑚','初晴','南风','云帆','雾港','松涛'];
- const lobby={x:24,z:20.5,yaw:PI/2,pitch:-.065,title:'棋牌大厅'};
+ const lobby={x:38,z:30.5,yaw:PI/2,pitch:-.065,title:'棋牌大厅'};
  const rooms=[],Xs=[14.5,19.5,28.5,33.5,38.5];
  // All text, signage, ocean linocuts and room numbers share one atlas.
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;
@@ -259,7 +259,7 @@ export function villa(T,scene,ocean,register,cape){
  }
  // A softly lit approach directly from the last line of beach parasols.
  for(const side of [-1,1])for(let j=0;j<5;j++){
-  const x=24+side*(1.65-.16*j),z=11.49-j*1.125,y=ocean.ground(x,z)-cape.clubFloor;
+  const x=24+side*(1.65-.16*j),z=11.49-j*1.125,y=ocean.ground(x+14,z+10)-cape.clubFloor;
   shell.add(rod,ink,x,y+.22,z,.057,.785,.057);
   lights.add(rod,0xffdfac,x,y+.685,z,.091,.182,.091);
   shell.add(rod,patina,x,y+.79,z,.123,.052,.123);
@@ -270,7 +270,7 @@ export function villa(T,scene,ocean,register,cape){
  for(let i=0;i<10;i++){
   const x=Xs[i%5],s=i<5?-1:1,z=20.5+5.15*s,out=20.5+8*s,door=20.5+2.24*s;
   const tint=[0x23685a,0x27565e,0x2c6355,0x38576e,0x486c44,0x864732,0x26695e,0x306266,0x734e3a,0x36705c][i];
-  const spot=(a,b)=>({x:x+a,z:z+b,yaw:atan2(-a,b),pitch:-.425});
+  const spot=(a,b)=>({x:x+a+14,z:z+b+10,yaw:atan2(-a,b),pitch:-.425});
   const spots=[spot(-1.04,-s*1.07),spot(1.04,s*1.07),spot(1.04,-s*1.07),spot(-1.04,s*1.07)];
   rooms.push({...spot(0,-s*2.02),title:titles[i],spots,chairs:[[0,1.14],[1.14,0],[0,-1.14],[-1.14,0]].map(([a,b],j)=>({...spot(a,b),pitch:-.34,seatY:.54,kind:"club",approach:spots[[0,2,1,3][j]]}))});
   if(i%5!==0)wall(x-2.5,z,.147,5.72,chalk);
@@ -384,6 +384,7 @@ export function villa(T,scene,ocean,register,cape){
  windows.mesh(root,'面海格窗',pane,false);
  lights.mesh(root,'手作吊灯与花径灯',glow,false);
  function near(x,z){
+  x-=14;z-=10;
   if(!Number.isFinite(x+z))return -1;
   if(abs(x-24)<1.84&&z>10.34&&z<=12.5)return 0;
   if(x<12||x>41||z<12.5||z>28.5)return -1;
@@ -412,7 +413,7 @@ export function villa(T,scene,ocean,register,cape){
    backs=new T.InstancedMesh(new T.BoxGeometry(.051,.083,.038),new T.MeshStandardMaterial({color:0x47b8a0,roughness:.45,emissive:0x143531}),56);
    backs.frustumCulled=false;root.add(board,backs)
   }
-  const g=r.game,c=feltCanvas.getContext('2d'),x=target.chairs[0].x,z=target.chairs[1].z;
+  const g=r.game,c=feltCanvas.getContext('2d'),x=target.chairs[0].x-14,z=target.chairs[1].z-10;
   target.decor.visible=false;board.visible=backs.visible=true;board.position.set(x,.812,z);
   c.fillStyle='#106354';c.fillRect(0,0,1024,1024);c.textAlign='center';c.textBaseline='middle';
   c.strokeStyle='#cdb375';c.lineWidth=3;c.strokeRect(12,12,1000,1000);c.strokeRect(428,428,168,168);

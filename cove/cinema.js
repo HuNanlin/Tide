@@ -12,7 +12,7 @@ export function beachCinema(T,scene,ocean,avatar,register,renderer){
  };
  const root=new T.Group(),rig=new T.Group(),drape=new T.Group(),lights=new T.Group();
  scene.add(root);root.add(rig,lights);rig.add(drape);
- const X=25.88,Z=-9.5,Y=.88;
+ const X=35.88,Z=-9.5,Y=.88;
  root.position.set(X,Y,Z);root.scale.setScalar(1.32);root.visible=false;
  const box=new T.BoxGeometry(),bulb=new T.SphereGeometry(.052,10,7);
  const wood=new T.MeshStandardMaterial({color:0x974e2c,roughness:.59}),gold=new T.MeshStandardMaterial({color:0xe5ac5d,metalness:.45,roughness:.38}),ink=new T.MeshStandardMaterial({color:0x132831}),lit=new T.MeshBasicMaterial({color:0xffdf94,toneMapped:false});

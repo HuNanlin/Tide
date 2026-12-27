@@ -1,3 +1,4 @@
+import {sakura} from './sakura.js';
 import {fashion} from './fashion.js';
 import {expeditions} from './quests.js';
 import {memorialGrove} from './grove.js';
@@ -102,16 +103,17 @@ function start(){
  for(const key of ['fish','cups','lamps'])journal[key]=Number.isSafeInteger(oldJournal[key])&&oldJournal[key]>=0?oldJournal[key]:0;
  journal.released=Number.isSafeInteger(oldJournal.released)?oldJournal.released:journal.fish;
  function save(){write('tide-tasks',state.tasks);write('cove.fishing',state.fishing);write('cove.journal',journal)}
- soundscape.arm(enabled=>{state.radio=enabled;ui.sound(enabled)});
+ soundscape.arm((waves,music)=>{state.radio=music;ui.sound(waves,music)});
  const tasks=state.tasks,hotspots=[];
  function register(obj,tag){obj.userData.hotspot=tag;hotspots.push(obj)}
  const light=climate(T,scene,renderer,options),env=light.env;
  const ocean=createOcean(T,scene),house=createHouse(T,scene,register),pier=buildPier(T,scene,ocean,register),nature=createNature(T,scene,ocean,register);
  const beachClub=resort(T,scene,ocean,register);
  const cape=headland(T,scene,ocean,register);
- keepsakes.prepare(cape);
+ memorialGrove.prepare(cape);
  const club=villa(T,scene,ocean,register,cape);
- nature.colliders.push(...festival.colliders,...cape.colliders);
+ const blossom=sakura(T,scene,ocean);
+ nature.colliders.push(...blossom.colliders,...festival.colliders,...cape.colliders);
  const path=shorelinePaths(ocean,house,nature,state,beachClub,pier,cape);
  const fx=activities(T,scene,ocean,pier,path);
  const avatar=traveler(T,scene,path,house,nature);
@@ -140,7 +142,7 @@ function start(){
   surf:[1.3,-2.55,1.11,.47,-.12,'sit'],reef:[4.5,-2.4,1.59,1.06,-.28,'stand'],
   pine:[-5.74,2.86,1.59,-.113,-.18,'stand'],inlet:[4.95,-2.58,1.59,.22,-.175,'stand'],
   coast:[3.2,-1.55,1.58,-.72,-.16,'stand'],bed:[-3.47,16.27,.96,.2,.15,'bed'],
-  meadow:[-50.65,30.68,1.59,.49,-.15,'stand'],
+  meadow:[-59.6,17.6,1.59,.49,-.15,'stand'],
   field:[cape.garden.x,cape.garden.z,1.59,-1.39,.18,'stand'],
   shallows:[10.3,-1.38,1.59,.10,-.34,'stand'],
   windowseat:[3.76,13.35,1.32,-.066,-.167,'chair'],
@@ -170,7 +172,7 @@ function start(){
  // Bookmarked views take precedence over the first visit.
  function savedView(){
   const v=read('cove.view',null),p=v?.pose;
-  if(!Array.isArray(p)||p.length!==6||!p.slice(0,5).every(Number.isFinite)||p[0]<-51||p[0]>42||p[1]<-19.1||p[1]>31||p[2]<.4||p[2]>2.5||!['stand','sit','seat','chair','lounger','bed'].includes(p[5]))return null;
+  if(!Array.isArray(p)||p.length!==6||!p.slice(0,5).every(Number.isFinite)||p[0]<-74||p[0]>61||p[1]<-19.1||p[1]>47||p[2]<.4||p[2]>2.5||!['stand','sit','seat','chair','lounger','bed'].includes(p[5]))return null;
   return v;
  }
  let photo=read('cove.photo','');
@@ -227,14 +229,14 @@ function start(){
    else ui.note('点击小满或柜台，买卖海边好物');return true
   }
   if(cmd==='planted'||cmd==='trees'){
-   memorial.mine(index);ui.note('山顶纪念林 · '+(chest.trees()[index]?.name||'小树 0'+(index+1))+(cmd==='planted'?' 已种下':''));return true
+   if(!memorial.mine(index))return false;ui.note('山顶纪念林 · '+(chest.trees()[index]?.name||'小树 0'+(index+1))+(cmd==='planted'?' 已种下':''));return true
   }
   if(!market.start(cmd,t)){ui.note('等这次活动结束再使用吧');return false}
   frameVisit(market.shore(cmd==='fire'));ui.note(cmd==='fire'?'海岸烟花 · 抬头看海面':'口粮撒好了，海鸥正在飞来');return true
  }
- const chest=seaChest({ui,read,write,journal,save,shells:pier.shells,clock,offlineGift:!account,remote:account,canUse:()=>canVisit()&&market.available(),canVisit,effect:marketAction,nearShop:()=>market.near(player)});
+ const chest=seaChest({ui,read,write,journal,save,shells:pier.shells,clock,offlineGift:!account,remote:account,canUse:()=>canVisit()&&market.available(),canVisit,getPlots:()=>memorial.available(),effect:marketAction,nearShop:()=>market.near(player)});
  const memorial=memorialGrove({chest,options,ui,market,frameVisit,online:!!account,gardenKey:account?.player.gardenKey});
- const quests=expeditions.create({T,scene,path,player,register,chest,ui,walkTo,soundscape});
+ const quests=expeditions.create({T,scene,path,player,register,chest,ui,soundscape});
  let lastWear;
  let lounge;
  const gifts=patronCabinet({chest,solo,ui,relics,options,read,write,atRest,
@@ -255,7 +257,7 @@ function start(){
   }
   if(seat?.id!==id)return;
   stop();stand();ui.note('座位已被占用');
- },{solo,account,clock,gardenPage:memorial.page,onGrove:memorial.receive,onSand:pier.draw,onFire:market.watchFire,onClub:m=>lounge?.receive(m),onSupport:gifts.receive,onGreet(name,m,directed){
+ },{solo,account,clock,onGrove:memorial.receive,onSand:pier.draw,onFire:market.watchFire,onClub:m=>lounge?.receive(m),onSupport:gifts.receive,onGreet(name,m,directed){
   ui.incoming(name+(directed?' 向你':' 向大家')+signs[m.gesture],m.id);
  }});
  const nearClub=()=>club.near(player.x,player.z);
@@ -285,7 +287,7 @@ function start(){
   }
  });
  const local=localInteractions({T,player,path,ocean,cape,hotspots,house,pier,beachClub,others,tasks,program});
- const relicNames={jar:'看看玻璃罐',bottle:'捡漂流瓶',tulips:'看看花牌',trees:'看看树牌'};
+ const relicNames={jar:'看看玻璃罐',bottle:'捡漂流瓶'};
  function nearby(){
   const data=local.available({seat,posture,time:t,now:Date.now(),mode,moving:!!(route.length||shift||motion||held.size),desk:atDesk()});
   if(atRest()){
@@ -306,14 +308,12 @@ function start(){
   }else if(atRest()&&player.x>2&&player.x<12&&player.z<3&&player.z> -4){
    const feed=['feed',chest.food()?'喂海鸥 ×'+chest.food():'去买海鸥口粮'];data.menu.unshift(feed);if(data.items.length<2)data.items.push(feed)
   }
-  if(player.x>20&&player.x<32&&player.z<6&&player.z> -5){
+  if(player.x>25&&player.x<43&&player.z<6&&player.z> -5){
    const film=['cinema','海边观影'];data.menu.unshift(film);if(data.items.length<2)data.items.push(film)
   }
-  if(atRest()&&Math.abs(player.x+32)<14.2&&player.z>20){
-   const item=['openGrove','查看庭院名册'];data.menu.unshift(item);data.items.unshift(item)
+  if(atRest()&&Math.abs(player.x+50)<22&&player.z>23){
+   const item=['openGrove','查看种植席位'];data.menu.unshift(item);data.items.unshift(item)
   }
-  const clue=atRest()&&quests.near();
-  if(clue){data.menu.unshift(clue);data.items.unshift(clue)}
   data.items.length=Math.min(2,data.items.length);
   const neighbor=atRest()&&neighbors.near(player);
   if(neighbor){
@@ -393,7 +393,7 @@ function start(){
    if(!item||!visible)continue;
    const tag=item.userData.hotspot;
    if(Object.hasOwn(relicNames,tag)&&(!atRest()||!relics.near(tag)))continue;
-   if(tag==='discovery'){if(atRest())return {tag,item};continue}
+   if(tag==='discovery'){if(atRest()&&quests.close(item.userData.trail))return {tag,item};continue}
    if(tag==='resident'){
     if(atRest()&&player.distanceTo(hit.point)<4)return {tag,item};
     continue
@@ -714,24 +714,27 @@ function start(){
   if(travelTo({x:-2,z:16.27},start))arrival.title='走到床边';
  }
  function tap(a,item){
+  if(a==='songs')return ui.open('songs');
+  if(a==='playlist')return {titles:soundscape.titles(),current:soundscape.title(),on:state.radio};
+  if(a==='skipMusic'||/^track\d+$/.test(a)){
+   try{
+    if(!state.radio&&!soundscape.toggle('music'))return ui.note('无法播放配乐');
+    ui.note('正在播放 · '+soundscape.skip(a==='skipMusic'?undefined:+a.slice(5)))
+   }catch{ui.note('无法播放配乐')}
+   return
+  }
   if(a==='closetHtml')return fashion.closet(chest.bag());
   if(a==='groveHtml')return memorial.html();
-  if(['openGrove','groveVisit','myYard','gardenNext','gardenPrev'].includes(a)||/^sapling\d+$/.test(a))return canVisit()&&memorial.handle(a);
-  if(a==='questBook')return ui.open('quests');
+  if(['openGrove','groveVisit','myPlant','openPlantBag'].includes(a)||/^sapling\d+$/.test(a))return canVisit()&&memorial.handle(a);
   if(a==='puzzleHtml')return quests.puzzle();
   if(a.startsWith('solve'))return quests.solve(a);
-  if(a==='questsHtml')return quests.html();
-  if(a==='discovery'||/^(discover|trail)\d+$/.test(a)){
-   if(!canVisit())return;
-   const i=a==='discovery'?item.userData.trail:Number(a.replace(/\D/g,''));
-   if(a.startsWith('trail'))return quests.follow(i);
-   return quests.discover(i)
-  }
+  if(a==='discovery'&&canVisit())return quests.discover(item.userData.trail);
   if(a==='residentData')return conversation;
   if(a==='resident'){
    const resident=item||neighbors.near(player);
    conversation=neighbors.interact(resident);
-   if(conversation)conversation={...conversation,trail:quests.hint(resident.userData.name)};
+   const aside=quests.hint(resident.userData.name);
+   if(conversation&&aside)conversation={...conversation,text:conversation.text+'　'+aside};
    if(conversation)ui.open('resident');else ui.note('走近一点，和岛民聊聊');
    return
   }
@@ -750,7 +753,7 @@ function start(){
   if(a==='cinema'){
    if(!canVisit())return;
    const here=seat?.kind==='chair'&&player.x>20&&player.z<6;
-   if(!here)teleport([25.88,-1.46,1.59,0,.29,'stand']);
+   if(!here)teleport([35.88,-1.46,1.59,0,.29,'stand']);
    else {yawGoal=Math.atan2(cinema.center[0]-player.x,player.z-cinema.center[1]);pitchGoal=.19}
    frameVisit(null,here?0:.627);
    ui.note('海边放映 · '+cinema.title(clock.now()));return
@@ -815,7 +818,7 @@ function start(){
   switch(a){
    case 'tower':tourWest();break;
    case 'villa':walkTo(club.lobby,club.lobby.yaw,club.lobby.pitch,'去棋牌别墅');break;
-   case 'forest':walkTo({x:-32,z:19.5},Math.PI,0,'去山顶纪念林');break;
+   case 'forest':walkTo({x:-50,z:19.6},Math.PI,.105,'去山顶纪念林');break;
    case 'hall':{const p=club.lobby;teleport([p.x,p.z,1.59,p.yaw,p.pitch,'stand']);break}
    case 'grove':walkTo(cape.grove,Math.PI,-.13,'去林间野餐地');break;
    case 'toDeck':walkTo({x:.96,z:9.13},0,-.63,'去露台茶桌');break;
@@ -894,7 +897,10 @@ function start(){
    }
    case 'finish':if(mode==='fish')fish(true);else stop();break;
    case 'full':if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>ui.note('无法全屏'));else ui.note('无法全屏');break;
-   case 'radio':case 'sound':try{state.radio=soundscape.toggle();ui.sound(state.radio);ui.note(state.radio?'海浪与配乐已开':'海浪与配乐已关')}catch{ui.note('无法播放环境声')}break;
+   case 'radio':case 'music':case 'sound':try{
+    const waves=a==='sound',v=soundscape.toggle(waves?'waves':'music');
+    ui.note(waves?(v?'海浪已开':'海浪已关'):v?'正在播放 · '+soundscape.title():'配乐已关')
+   }catch{ui.note('无法播放环境声')}break;
    case 'notes':return '<p>茶　'+count('tea')+'<br>香　'+count('incense')+'<br>沙堡　'+count('castle')+'<br>钓鱼　'+(state.fishing?state.fishing.end<Date.now()?'咬钩了':'等鱼来':'鱼竿空闲')+'</p><p>拾贝 '+journal.shells.length+' 枚　喝茶 '+journal.cups+' 杯<br>放灯 '+journal.lamps+' 盏　渔获 '+journal.fish+' 条　放生 '+journal.released+' 条</p>';
   }
  }
@@ -923,7 +929,7 @@ function start(){
    else ocean.ripple(X,z,t);
    return;
   }
-  if(p.x< -51||p.x>42||p.z>31||p.z< -19.1)return;
+  if(p.x< -74||p.x>61||p.z>47||p.z< -19.1)return;
   stop();stand();
   if(inside(p)!==inside(player)&&state.door<.75)doorGoal=state.door=1;
   travelTo(p);
@@ -1249,10 +1255,9 @@ function start(){
  function place(){
   const {x,z}=player;
   const rn=nearClub();
-  if(Math.abs(player.x+32)<14.2&&player.z>20)return '纪念林 · 第 '+(memorial.page()+1)+' 园';
   if(market.near(player))return '潮汐小铺';
   if(rn>=0)return rn?club.rooms[rn-1].title+'棋牌室':'棋牌大厅';
-  if(Math.abs(x+32)<3.8&&z>8.6&&z<21.7)return '山顶纪念林';
+  if(Math.abs(x+50)<22&&z>23)return '山顶纪念林';
   const region=cape.zone(x,z);
   if(region)return {grove:'林间野餐地',top:'灯塔观景台',stairs:'灯塔旋梯',base:'灯塔山',garden:'郁金香田'}[region];
   if(seat?.kind==='club')return '棋牌室 · 已入座';
@@ -1260,6 +1265,7 @@ function start(){
   if(seat?.kind==='fishing')return '钓位 · '+seat.name;
   if(path.pier(x,z)&&z<-14)return '海上钓台';
   if(seat)return seat.kind==='mat'?'沙垫日光浴':'躺椅日光浴';
+  if(Math.abs(x-35.88)<6.8&&z<.75)return '海边影院';
   if(x>9.2&&z>-3&&z<7)return '东岸伞滩';
   if(Math.hypot(x-5.54,z+4.28)<2.58)return '东岸潮池';
   if(posture==='chair'&&z>11.6)return '窗前书桌';
@@ -1291,7 +1297,7 @@ function start(){
   if(transition){ui.$('fade').style.transition='opacity .44s ease-out';ui.$('fade').style.opacity='0';transition=0}
   const now=Date.now(),roomNow=clock.now();
   const sky=light.tick(t,dt,player,t===dt,roomNow,program.weather(roomNow));
-  cape.update(t,env,player,roomNow);relics.update(t,env);club.update(t,env,player);lounge.tick();
+  blossom.update(t,player,env);cape.update(t,env,player,roomNow);relics.update(t,env);club.update(t,env,player);lounge.tick();
   for(const {p,actor} of clubGuests.values())actor.update(p.x,path.surface(p.x,p.z),p.z,p.yaw,'chair',0,t,dt,{yaw:p.yaw,seatY:p.seatY});
   const events=program.at(roomNow);
   ocean.setTide(options.tide,roomNow,dt);
@@ -1324,7 +1330,7 @@ function start(){
   }
   if(cursor.pending&&!touches.size&&!ui.page){
    const hit=mode||shift||arrival?null:pick(cursor.x,cursor.y);
-   ui.hover(hit?.tag,cursor.x,cursor.y,local.label(hit?.tag,now));canvas.classList.toggle('hit',!!hit);cursor.pending=false;
+   if(hit?.tag==='discovery'){ui.hover('',0,0);canvas.classList.remove('hit')}else ui.hover(hit?.tag,cursor.x,cursor.y,local.label(hit?.tag,now));canvas.classList.toggle('hit',!!hit&&hit.tag!=='discovery');cursor.pending=false;
   }
   renderer.render(scene,camera);
   if(snapshot){snap();snapshot=false}

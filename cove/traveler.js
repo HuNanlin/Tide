@@ -770,8 +770,8 @@ export function traveler(T,scene,path,house,nature){
   if(y<path.surface(x,z)+.16)return true;
   if(x>36.44&&x<40.96&&z>2.28&&z<5.53&&y<5.25)return true;
   // Keep the shoulder boom below the club's lintels and out of its eaves.
-  if(x>11.28&&x<41.72&&z>11.79&&z<29.21&&y>clubFloor+3.05)return true;
-  if(x>11.8&&x<41.2&&(Math.abs(z-18.26)<.18||Math.abs(z-22.74)<.18)&&y>clubFloor+2.25)return true;
+  if(x>25.28&&x<55.72&&z>21.79&&z<39.21&&y>clubFloor+3.05)return true;
+  if(x>25.8&&x<55.2&&(Math.abs(z-28.26)<.18||Math.abs(z-32.74)<.18)&&y>clubFloor+2.25)return true;
   if(y>17.9&&y<19.26&&(x+41)**2+(z+3)**2<2.23**2)return true;
   if(z>6.27&&z<17.9&&x> -5.26&&x<5.77&&y>4.28)return true;
   if(z>6.16&&y>1.77&&y<5.3){
@@ -810,14 +810,14 @@ export function traveler(T,scene,path,house,nature){
    camera.position.y-=ritualWeight*.175;
    camera.rotation.set(pitch-.135*ritualWeight,-yaw,0,'YXZ');reset=true;return;
   }
-  const sun=posture==='sun',lounge=posture==='lounger'||sun,indoors=path.deck(x,z),clubbed=x>11.7&&x<41.3&&z>11.9&&z<29.1;
+  const sun=posture==='sun',lounge=posture==='lounger'||sun,indoors=path.deck(x,z),clubbed=x>25.7&&x<55.3&&z>21.9&&z<39.1;
   const bench=posture==='chair'&&detail.seatY===.39;
   const a=reset?1:1-Math.exp(-dt*8);
   const settle=lounge||bed||bench?Math.min(a,dt*3.66):a;
-  const desired=(bench?Math.sign((z-24.7)*x)*1.34:bed?-1.77:sun&&indoors&&x<0?-1.64:lounge?1.64:0)+ritualWeight*(detail.action==='light'?-2.21:1.88);
+  const desired=(bench?Math.sign((z-36.7)*x)*1.34:bed?-1.77:sun&&indoors&&x<0?-1.64:lounge?1.64:0)+ritualWeight*(detail.action==='light'?-2.21:1.88);
   // Blend the combined orbit, not two competing yaw changes on standing up.
   const turn=rot(orbit,yaw+desired);
-  const byBench=(1-smooth(.87,1.5,Math.abs(z-24.7))) * (1-smooth(1.8,2.55,Math.abs(x)));
+  const byBench=(1-smooth(.87,1.5,Math.abs(z-36.7))) * (1-smooth(1.8,2.55,Math.abs(x)));
   const speed=lerp(lounge||bed||bench?2.17:2.46,1.37,byBench);
   orbit+=reset?turn:clamp(turn,-dt*speed,dt*speed);
   const face=sin(orbit),forward=-cos(orbit),phone=camera.aspect<.85;
@@ -827,7 +827,7 @@ export function traveler(T,scene,path,house,nature){
   lift+=reset?goal:clamp(goal-lift,-dt*1.65,dt*1.65);
   const eye=lerp(posture==='stand'?1.23:posture==='sit'?.70:bed?.86:sun?(detail?.seatY??.37)+.31:lounge?.86:1.04,.90,ritualWeight);
   focus+=(eye-focus)*(reset?1:settle);
-  const side=clubbed&&(z<18.32||z>22.68)?(phone?.36:.59):(bench?-.35*Math.sign((z-24.7)*x):bed?.39:lounge?.08:posture==='seat'?.61:indoors?.25:.43)*(phone?.48:1);
+  const side=clubbed&&(z<28.32||z>32.68)?(phone?.36:.59):(bench?-.35*Math.sign((z-36.7)*x):bed?.39:lounge?.08:posture==='seat'?.61:indoors?.25:.43)*(phone?.48:1);
   shoulder+=(lerp(side,detail.action==='light'?.23:-.29,ritualWeight)-shoulder)*(reset?1:Math.min(settle,dt*lerp(16,3.6,byBench)));
   base.set(x,floor+focus,z);
   target.copy(base);target.x+=draw?face*1.13:-forward*shoulder;target.z+=draw?forward*1.13:face*shoulder;

@@ -1,5 +1,5 @@
 // All peers use metres in the same scene. One open EventSource owns one seat.
-export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clock,gardenPage=()=>0,onGrove,onSand,onFire,onGreet,onSupport,onClub,account,solo=false}){
+export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clock,onGrove,onSand,onFire,onGreet,onSupport,onClub,account,solo=false}){
  const strokes=[];
  let inkSeq=0,packet=null;
  function paint({lines}){
@@ -117,13 +117,13 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
    }
    const state=p.state==='walk'?'stand':p.state;
    g.a.update(g.x,h,g.z,g.yaw,state,moved,t,dt,m);
-   const away=Math.abs(g.x+32)<14.2&&g.z>20&&(p.yard||0)!==gardenPage();
-   g.a.root.visible=!away&&Math.hypot(g.x-player.x,g.z-player.z)>.44;
+   
+   g.a.root.visible=Math.hypot(g.x-player.x,g.z-player.z)>.44;
    fx.gesture(key,g.a,m,{x:g.x,z:g.z,y:h+1.4},t,false);
   }
   if(pending||t-last<.075)return;
   const msg={id,token,x:+player.x.toFixed(3),z:+player.z.toFixed(3),angle:+Math.atan2(Math.sin(angle),Math.cos(angle)).toFixed(3),
-   state:pose,yard:gardenPage(),seat:seat?.id??-1,nickname:options.nickname,kind:options.kind,action:detail?.action||'',nonce:detail?.nonce||0,
+   state:pose,seat:seat?.id??-1,nickname:options.nickname,kind:options.kind,action:detail?.action||'',nonce:detail?.nonce||0,
    bite:!!detail?.bite,caught:!!detail?.caught,aimX:detail?.x||0,aimZ:detail?.z||0,progress:Math.round((detail?.progress||0)*100)/100};
   if(!packet&&strokes.length)packet={lines:strokes.splice(0,48),seq:++inkSeq,attempts:0};
   if(packet){msg.lines=packet.lines;msg.inkSeq=packet.seq;packet.attempts++}

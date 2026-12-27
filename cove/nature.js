@@ -287,7 +287,7 @@ export function createNature(T, scene, ocean, register) {
     for(let i=0;i<2310;i++){
       const x=r(-62,76),z=r(33.5,75.5);
       const patch=.61+.21*sin(.26*x+.09*z)+.16*cos(.36*z-.13*x)+r(-.12,.12);
-      if(patch<.43||x> -18&&x<48&&z<48)continue;
+      if(patch<.43||x> -78&&x<65&&z<51)continue;
       const y=ground(x,z),size=r(1.85,4.1)*patch+r(.3,1),head=Math.atan2(-x,-z);
       const conifer=smooth(.06,1.1,sin(x*.18-z*.28)+.46*cos(x*.94+z*.41));
       const height=size*(.87+.49*conifer),width=size*(1.48-.59*conifer);
@@ -532,10 +532,11 @@ export function createNature(T, scene, ocean, register) {
         const tint=baseColor.clone().lerp(color(pick(tints)),.26).multiplyScalar(r(.72,1.25));
         const detail=near?(radius>.64?7:radius>.27?4:1):(radius>.88?(Math.abs(px)>17||Math.abs(pz)>9?2:3):1);
         const yaw=strike+r(-.39,.39)+(i%7===3?1.1:0);
+        if(px>22&&px<58&&pz>15&&pz<43||px< -28&&pz>23&&pz<47)continue;
         block(px,pz,sx,sy,sz,detail,tint,yaw,radius>.43);
         const ax=.64*(Math.abs(cos(yaw))*sx+Math.abs(sin(yaw))*sz);
         const az=.64*(Math.abs(sin(yaw))*sx+Math.abs(cos(yaw))*sz);
-        if(ground(px,pz)+sy>.52&&radius>.64&&Math.abs(px)<51&&pz>-18)colliders.push([px-ax,px+ax,pz-az,pz+az]);
+        if(ground(px,pz)+sy>.52&&radius>.64&&Math.abs(px)<75&&pz>-18)colliders.push([px-ax,px+ax,pz-az,pz+az]);
         if(near&&tidal&&radius>.4){
           const k=i%2===0?-1:1,dx=k*sz*sin(yaw),dz=-k*sz*cos(yaw);
           const ss=r(.46,.82);
@@ -779,12 +780,12 @@ export function createNature(T, scene, ocean, register) {
       // Keep the cottage, games house and their view corridors free of pine crowns.
       if(x> -17.5&&x<46&&z> -2.5&&z<44)return;
       // Keep the orchard clearing open too.
-      if((Math.abs(x+32)<8.2&&z>8.75||Math.abs(x+32)<16.7&&z>18.75)&&z<36.8)z=37.4+.20*(z-8);
+      if(x< -26&&z>22&&z<48)return;
       const foot=v(x,ground(x,z)-.16,z),phase=r(0,6.28),bark=pick([0x675d50,0x584a3f,0x705b49,0x584d43]);
       const tint=pick([0x445634,0x405a46,0x4c603e,0x3e553e,0x344d38]);
       const path=f=>foot.clone().add(v(h*(bend*f+.067*sin(f*7+phase)*f),h*f,h*(.15*f+.04*sin(f*9))));
       const steps=near?7:4;
-      if(Math.abs(x)<51&&z<31){
+      if(Math.abs(x)<75&&z<48){
         const mid=path(Math.min(.44,1.48/h)),pad=near?.236:.028*h+.05;
         colliders.push([Math.min(x,mid.x)-pad,Math.max(x,mid.x)+pad,Math.min(z,mid.z)-pad,Math.max(z,mid.z)+pad]);
       }
@@ -849,6 +850,8 @@ export function createNature(T, scene, ocean, register) {
       if(x>=-6.1||z>15.8)tree(x,beachStrip(x,z)?z+6.4:z,r(3.44,8.3),r(-.15,.16),false);
     }
     const priorGrove=seed;
+    for(let i=0;i<38;i++)tree(-74+i*3.59,49+2*sin(i*1.7),4.4+2.1*cos(i*5.3),.12*sin(i),false);
+    for(let i=0;i<10;i++)tree(-60+11*cos(i*1.7),5+i*1.85,4.3+sin(i*3.6),.12*sin(i),false);
     seed=86943;
     // Taper the windward pines into broken stands. Keep the path and
     // panorama clear on the seaward side of the lantern gallery.
@@ -929,7 +932,7 @@ export function createNature(T, scene, ocean, register) {
           if(Math.abs(x)<3.9&&z<28.12||Math.abs(x)>5.52&&z<21.1)continue;
         }else{
           const p=3.1+1.25*sin((x+8)*.32),trail=p+(-3-p)*smooth(23,37,-x);
-          if(Math.abs(x+32)<15&&z>20.5&&z<32.5)continue;
+          if(Math.abs(x+50)<22&&z>19||Math.abs(x+32+18*smooth(5,24,z))<2.4)continue;
           if(Math.abs(x+32)<3.93&&z>7.98&&z<21.75)continue;
           if(Math.abs(z-trail)<1.94||Math.hypot(x+41,z+3)<4.68||x> -30.5&&z> -2.9&&z<11.8)continue;
         }
@@ -973,7 +976,7 @@ export function createNature(T, scene, ocean, register) {
     blooms.part(pebble,0xffb833,.053,.643,.027,.015,.013,.016);
     function tuft(x,z,h,flowersProb){
       if(x> -14&&x<43&&z>1.5&&(!ocean.gardenPaths.offPath(x,z)||Math.abs(x)<9&&z<6.64||z>6.6))return;
-      if(Math.abs(x+32)<14.5&&z>20.9&&z<31.6)return;
+      if(Math.abs(x+50)<22&&z>19||Math.abs(x+32+18*smooth(5,24,z))<1.8)return;
       if(x>11.05&&z>11.46||Math.abs(x-24)<2.12&&z>6||Math.abs(x+32)<3.46&&z>8.45&&z<21.55)return;
       if(beachStrip(x,z)||x>7.6&&z>-.95&&z<.72||x< -7.16&&z<11.3) return;
       if(Math.abs(x)<4.55&&z>19.8&&z<28.4||Math.abs(x)<6.76&&z>17.7&&z<20.9||Math.abs(Math.abs(x)-6.31)<.56&&z>4&&z<19.3)return;

@@ -61,7 +61,7 @@ function shareInk(p,lines,seq){
  if(Number.isSafeInteger(seq)&&seq===last?.seq)return;
  if(!Array.isArray(lines)||!lines.length||lines.length>48||at-(last?.at||0)<45)return false;
  const valid=lines.filter(v=>Array.isArray(v)&&v.length===4&&v.every(Number.isFinite)&&
-  [0,2].every(i=>v[i]>=-51&&v[i]<=44&&v[i+1]>=-12&&v[i+1]<=6.61&&Math.hypot(v[i]-p.x,v[i+1]-p.z)<=4.65));
+  [0,2].every(i=>v[i]>=-74&&v[i]<=61&&v[i+1]>=-12&&v[i+1]<=6.61&&Math.hypot(v[i]-p.x,v[i+1]-p.z)<=4.65));
  if(!valid.length)return;
  sandLimit.set(p.id,{at,seq});
  const event={type:'sand',scene:p.scene,lines:valid,at};
@@ -299,9 +299,9 @@ function handleMove(req, res){
         Object.assign(p,{
           state:seat>=0?m.state:['walk','sit','stand','chair','seat','bed','lounger'].includes(m.state)?m.state:'stand',
           kind:accounts.enabled?p.kind:outfits.includes(m.kind)?m.kind:'otter',nickname:accounts.enabled?p.nickname:Array.from(name).slice(0,10).join('')||'潮客',
-          yard:Number.isSafeInteger(m.yard)&&m.yard>=0?m.yard:0,x:bounded(m.x,-51,42),z:bounded(m.z,-19.1,31),angle:bounded(m.angle,-Math.PI,Math.PI),
+          x:bounded(m.x,-74,61),z:bounded(m.z,-19.1,47),angle:bounded(m.angle,-Math.PI,Math.PI),
           bite:m.bite===true,caught:m.caught===true,action:gestures.includes(m.action)?m.action:'',progress:bounded(m.progress,0,1),
-          aimX:bounded(m.aimX,-51,42),aimZ:bounded(m.aimZ,-46,31),nonce:bounded(m.nonce,0,1e9),seat,seen:Date.now()
+          aimX:bounded(m.aimX,-74,61),aimZ:bounded(m.aimZ,-46,47),nonce:bounded(m.nonce,0,1e9),seat,seen:Date.now()
         });
         if(m.lines&&shareInk(p,m.lines,m.inkSeq)===false)return res.writeHead(429).end();
         broadcast({type:'move',...p},p.id);

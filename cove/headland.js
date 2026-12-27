@@ -6,12 +6,12 @@ export function headland(T,scene,ocean,register){
  const ease=q=>(q=min(1,max(0,q)),q*q*(3-2*q));
  // Flare the gallery out toward the bay. Mesh, nav and guardrails share this lip.
  const lip=a=>3.53+.89*ease((a-run)/.75);
- const grove={x:0,z:21.55},benches=[],furniture=[];
+ const grove={x:0,z:33.55},benches=[],furniture=[];
  const point=(angle,r)=>({x:x0+cos(angle)*r,z:z0+sin(angle)*r});
  const garden={x:-15,z:3.1+1.25*sin(-7*.32)},base={x:-37.94,z:-3.83},top=point(lookout,3.88);
  const angle=(x,z)=>(atan2(z-z0,x-x0)+tau)%tau;
  function zone(x,z){
-  if(z>19.9&&z<29.6&&abs(x)<4.26)return 'grove';
+  if(z>31.9&&z<41.6&&abs(x)<4.26)return 'grove';
   if(x< -7.5&&x> -29.8&&z> -2.1&&z<11.8)return 'garden';
   const r=hypot(x-x0,z-z0),a=angle(x,z);
   if(r>5.35)return '';
@@ -274,7 +274,7 @@ export function headland(T,scene,ocean,register){
  // Behind the cottage, two benches and four reservable places face a common
  // table. Low furniture blocks walking, without pinning cameras to chair backs.
  const clearing=new T.Group();clearing.name='林间野餐地';world.add(clearing);
- clearing.position.set(0,1.24,24.7);
+ clearing.position.set(0,1.24,36.7);
  const picnicMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,emissive:0xffaf52});
  // Analytic local light avoids adding global shader variants for each bulb.
  picnicMat.onBeforeCompile=shader=>{
@@ -293,7 +293,7 @@ export function headland(T,scene,ocean,register){
   const x=side*1.65;
   for(const z of [-.55,.55]){
    const half=new Batch(),id=40+benches.length;
-   const seat={id,kind:'bench',x,z:24.7+z,yaw:-side*PI/2,seatY:.39,approach:{x:side*.97,z:24.7+z}};
+   const seat={id,kind:'bench',x,z:36.7+z,yaw:-side*PI/2,seatY:.39,approach:{x:side*.97,z:36.7+z}};
    benches.push(seat);
    for(const k of [-1,1]){
     leg(half,x+side*k*.185,z+Math.sign(z)*.31,.346);
@@ -321,11 +321,11 @@ export function headland(T,scene,ocean,register){
    const mesh=half.mesh(clearing,'林间长凳 · '+(id-39),picnicMat);
    mesh.userData.spot=seat;register(mesh,'bench');
   }
-  furniture.push([x-.423,x+.423,23.48,25.92]);
+  furniture.push([x-.423,x+.423,35.48,37.92]);
   for(const z of [-.84,.84])leg(picnic,.337*side,z,.661);
   picnic.add(box,bark,.337*side,.6,0,.085,.148,2.27);
  }
- furniture.push([-.595,.595,23.31,26.09]);
+ furniture.push([-.595,.595,35.31,38.09]);
  for(let i=-3;i<=3;i++){
   picnic.add(box,i%2?0xc2844f:0xca925b,.14*i,tabletop-.027,0,.136,.054,2.484);
   for(const z of [-.84,.84])bolt(picnic,.14*i,tabletop+.003,z);
@@ -367,7 +367,7 @@ export function headland(T,scene,ocean,register){
    const h=z<0?3.08:3.54;
    picnic.add(rod,bark,x,h*.5-.2,z,.063,h+.4,.063);
    picnic.add(rod,brass,x,h,z,.079,.084,.079);
-   colliders.push([x-.145,x+.145,24.7+z-.145,24.7+z+.145]);
+   colliders.push([x-.145,x+.145,36.7+z-.145,36.7+z+.145]);
    for(const level of [.46,h-.23])picnic.add(rod,teal,x,level,z,.069,.173,.069);
    uprights.push(v(x,h-.13,z));
   }
@@ -390,7 +390,7 @@ export function headland(T,scene,ocean,register){
  // Follow the two paths around the house, bending back to the picnic
  // clearing. All luminaires share one opaque batch and one glow pass.
  const pearl=new T.SphereGeometry(1,7,5);
- const toLocal=(x,z,height)=>v(x,ocean.ground(x,z)+height-1.24,z-24.7);
+ const toLocal=(x,z,height)=>v(x,ocean.ground(x,z)+height-1.24,z-36.7);
  function mast(x,z,height,r=.046){
   const foot=toLocal(x,z,-.12),tip=toLocal(x,z,height);
   const base=foot.y;
@@ -435,7 +435,7 @@ export function headland(T,scene,ocean,register){
  for(const p of uprights)strand(p,high,.211,.34);
  jewel(high,.164,0xffad6f,.72);
  for(const side of [-1,1]){
-  const a=mast(side*4.16,21.28,3.36),b=mast(side*4.16,28.18,3.63);
+  const a=mast(side*4.16,33.28,3.36),b=mast(side*4.16,40.18,3.63);
   strand(a,b,.42,.338,1);
   strand(a,uprights[side<0?0:1],.136,.27);
   strand(b,uprights[side<0?2:3],.11,.26);
@@ -447,15 +447,16 @@ export function headland(T,scene,ocean,register){
    if(prev)strand(prev,top,.245,.33,1);
    const hook=v(side*5.345+shift,top.y+.38,top.z-.18);
    if(i===0||i===4){
-    if(!i)hook.set(side*3.12,2.13,-18.18);
-    else hook.set(4.7*side,2.33,17.95-24.7);
+    if(!i)hook.set(side*3.12,2.13,-30.18);
+    else hook.set(4.7*side,2.33,17.95-36.7);
    }
    strand(top,hook,.19,.358,1);
    jewel(top,.102,0xffbc72,.116);
    prev=top;
   }
+  for(const z of [22.2,25.9,29.6]){const next=mast(side*4.16,z,3.32);strand(prev,next,.25,.38,1);prev=next}
   strand(prev,a,.256,.32,1);
-  for(const [i,z] of [6.57,10.13,13.64,17.21,19.74,22.43,25.05,27.38].entries()){
+  for(const [i,z] of [6.57,10.13,13.64,17.21,19.74,22.43,25.05,27.38,30.68,33.7,36.8,39.2].entries()){
    const x=i<4?side*7.055+shift:i===4?side*4.39:side*3.81;
    const b=mast(x,z,.58,.051);
    lanterns.add(rod,0xffd681,x,b.y+.12,b.z,.078,.182,.078);
@@ -464,8 +465,8 @@ export function headland(T,scene,ocean,register){
    bulbs.push(x,b.y+.13,b.z);
   }
  }
- strand(toLocal(-4.16,28.18,3.6),toLocal(4.16,28.18,3.6),.318,.297,2);
- strand(toLocal(-4.16,21.28,3.3),toLocal(4.16,21.28,3.3),.46,.401,1);
+ strand(toLocal(-4.16,40.18,3.6),toLocal(4.16,40.18,3.6),.318,.297,2);
+ strand(toLocal(-4.16,33.28,3.3),toLocal(4.16,33.28,3.3),.46,.401,1);
  // Cross the apron with suspended strings, leaving the central approach open.
  // Side posts belong to the obstacle map for both walkers and cameras.
  function festive(points){
@@ -479,7 +480,7 @@ export function headland(T,scene,ocean,register){
   }
  }
  const apronPosts=[10.4,13.75,17.51,20.24,27.83,31.25,35.1,38.57,41.12];
- const line=apronPosts.map(x=>[x,ocean.gardenPaths.walks[3][2](x)[1]+1.05,2.37+.12*sin(x)]);
+ const line=apronPosts.map(n=>n+14).map(x=>[x,ocean.gardenPaths.walks[3][2](x)[1]+1.05,2.37+.12*sin(x)]);
  festive(line.slice(0,4));festive(line.slice(4));
  festive([[-10.76,12.77,2.5],[-10.6,16.46,2.65],[-10.08,18.08,2.6]]);
  festive([[8.45,11.51,2.7],[8.48,14.81,2.78],[8.22,17.61,2.59]]);
@@ -714,20 +715,20 @@ export function headland(T,scene,ocean,register){
  // Irregular sweeps of single cultivars bend into the grade at the two houses.
  const gardenSeed=seed;seed=831055;
  const beds=new Map(),cultivars=[0xf72f4e,0xff8c79,0xffd165,0xfff5d8,0xffb9cc,0xe84979,0xc2366d,0xff6536];
- for(let j=0;j<102;j++)for(let i=0;i<179;i++){
+ for(let j=0;j<134;j++)for(let i=0;i<224;i++){
   const x=-14.17+.315*(i+.5*(j%2))+.15*(rand()-.5);
   const z=1.33+.308*j+.15*(rand()-.5);
   if(!ocean.gardenPaths.offPath(x,z))continue;
   if(x< -8&&z<10.74+.65*cos(.72*x)||x< -13.54+.76*sin(.63*z))continue;
   if(x> -5.25&&x<5.75&&z>6.28&&z<17.95||x> -2.55&&x<1.31&&z<6.7)continue;
   if(z<1.92+.47*cos(1.22*x)||x>6.84&&z<6.57+.14*cos(x*.7))continue;
-  if(z>=11.72&&z<28.82&&x>11.45||z>6.32&&z<=11.72&&abs(x-24)<2.05)continue;
-  if(abs(x)<4.4&&z>=20.23&&z<=28.53||abs(x)<3.26&&z>17.52&&z<21)continue;
+  if(z>=21.72&&z<38.82&&x>25.45||z>6.32&&z<=21.72&&abs(x-38)<2.05)continue;
+  if(abs(x)<4.4&&z>=32.23&&z<=40.53||abs(x)<1.35&&z>17.52&&z<33)continue;
   if(abs(abs(x)-6.31)<.83&&z<19.1||z<4.11&&abs(x)<5.77)continue;
   const drift=.45*sin(x*.74+z*.42)+.36*cos(z*1.14-x*.18);
   const band=.42*z+.27*x+.61*sin(.62*x+.36*z)+.34*cos(.76*z-.32*x);
   const f=(Math.floor(band+.153*rand())+(rand()<.048?1:0)+32)%cultivars.length;
-  const edge=z>28.9?.78:1;
+  const edge=z>40.9?.78:1;
   const h=edge*(.88+.31*rand()+.18*drift),a=rand()*tau;
   if(rand()<.041+max(0,drift)*.052)continue;
   const y=ocean.ground(x,z)-.04,wide=h*1.31,pose=[x,y,z,wide,h,wide,a];
@@ -821,7 +822,7 @@ export function headland(T,scene,ocean,register){
   for(let j=0;j<13;j++){
    const a=j*2.4+rand()*.35,r=clump*rand(),x=cx+cos(a)*r,z=cz+sin(a)*r;
    const h=.61+rand()*.88,y=ocean.ground(x,z);
-   if(abs(x+32)<3.21&&z>8.57&&z<21.5||abs(x+32)<14.3&&z>21.3&&z<30.5)continue;
+   if(abs(x+50)<21.5&&z>19||abs(x+32+18*ease((z-5)/19))<1.85||abs(x+32)<3.21&&z>8.57&&z<21.5)continue;
    if(j<3&&rand()<.67){
     const item=[x,y-.022,z,h,h,h,a];
     stems.push([...item,rgb(0xa6ca68,.78+rand()*.43)]);

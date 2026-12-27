@@ -50,14 +50,6 @@ function claim(data, p, msg) {
     check(slotOK(slot,3),422,'invalid_slot');
     if (p.vote === slot) return false;
     p.vote = slot;
-  } else if (action === 'flower' || action === 'tree') {
-    check(slotOK(slot,12),422,'invalid_slot');
-    const name = typeof msg.name === 'string' ? msg.name.trim().normalize('NFC') : '';
-    check(nameOK(name),422,'invalid_name');
-    if (p[action]?.slot === slot && p[action].name === name) return false;
-    check(!p[action],409,'claimed');
-    check(!data.grants.some(g => g.hash && g[action]?.slot === slot),409,'taken');
-    p[action] = {slot,name};
   } else throw new Problem(422,'invalid_action');
   return true;
 }

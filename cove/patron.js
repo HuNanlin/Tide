@@ -4,8 +4,8 @@ export function patronCabinet({solo=false,ui,relics,options,read,write,walk,capt
  const offline=solo||location.protocol==='file:',secure=location.protocol==='https:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
  const key='tide.support.session',demoKey='tide.keepsake.preview.1';
  const choices=['雪山木屋','草原星夜','雨巷书房'],colors=['珊瑚','杏黄','月白','樱粉'];
- const ids=['shell','card','flower','tree','vote'],labels=['潮纹纪念贝','限定海湾明信片','认领郁金香','种下署名树','下一站投票'];
- const sites={jar:'书桌玻璃罐',bottle:'浅湾漂流瓶',tulips:'花田认领牌',trees:'山顶纪念林'};
+ const ids=['shell','card','vote'],labels=['潮纹纪念贝','限定海湾明信片','下一站投票'];
+ const sites={jar:'书桌玻璃罐',bottle:'浅湾漂流瓶'};
  const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
  const num=n=>String(n+1).padStart(2,'0'),slot=n=>Number.isInteger(n)&&n>=0&&n<12;
  const nameOK=s=>typeof s==='string'&&/^[\p{L}\p{N}·_-]{1,8}$/u.test(s)&&/[\p{L}\p{N}]/u.test(s);
@@ -104,7 +104,7 @@ export function patronCabinet({solo=false,ui,relics,options,read,write,walk,capt
   busy=false;
   if(refreshAgain){refreshAgain=false;sync();return}
   if(active()){
-   if(page==='code'||page==='flower'||page==='tree'){
+   if(page==='code'){
     const value=ui.$('patName')?.value;
     if(value!=null)typed=value;
     if(page==='code'&&ui.$('patCode')?.value)return;
@@ -147,24 +147,11 @@ export function patronCabinet({solo=false,ui,relics,options,read,write,walk,capt
   wanted=Math.max(wanted,data.version);
   checkOtherDevice();
   if(data.version<=room.version||!merge(data))return;
-  if(page==='flower'||page==='tree'){
-   const conflict=room[page+'s'].some(r=>r.slot===selection);
-   if(!busy&&conflict){
-    typed=ui.$('patName')?.value||typed;selection=null;notice=messages.taken;refresh()
-   }else if(!busy&&active()&&document.activeElement!==ui.$('patName')){
-    typed=ui.$('patName')?.value||typed;refresh()
-   }
-  }else if(!busy&&page!=='code')refresh();
+  if(!busy&&page!=='code')refresh();
  }
  function open(tag,i){
   if(!Object.hasOwn(sites,tag)||!relics.near(tag)||!atRest())return;
-  const dest={jar:'jar',bottle:'letter',tulips:'flower',trees:'tree'}[tag];
-  if(tag==='trees'||tag==='tulips'){
-   const taken=room[dest+'s'].find(row=>row.slot===i);
-   selection=me&&!has(dest)&&slot(i)&&!taken?i:null;typed='';
-   show(dest,taken?num(i)+' 号 · '+taken.name:'');
-  }
-  else {if(tag==='bottle')chest.openLetter();show(dest)}
+  if(tag==='bottle')chest.openLetter();show(tag==='jar'?'jar':'letter');
   if(!offline&&!busy){sync();refresh()}
  }
  function choose(k){
@@ -189,7 +176,6 @@ export function patronCabinet({solo=false,ui,relics,options,read,write,walk,capt
     notice=offline?'已制作体验样张。':'已制作明信片，可换个景色再印。';
    }else if(body.action==='vote')notice=offline?'体验票已记录，仅本机可见。':'选票已保存，可以改选。';
    else if(body.action==='shell')notice='已收入纪念册。';
-   else {notice=body.action==='flower'?'郁金香已挂牌。':'幼树已种下。';selection=null;typed=''}
   }catch(e){
    fail(e);
    if(!me&&page!=='code')page='book';
@@ -226,19 +212,6 @@ export function patronCabinet({solo=false,ui,relics,options,read,write,walk,capt
   if(!me)return;
   if(key==='claim'&&['shell','card'].includes(page))return submit({action:page});
   if(key==='pick'&&page==='vote'&&[0,1,2].includes(+arg))return submit({action:'vote',slot:+arg});
-  if(page!=='flower'&&page!=='tree')return;
-  const tag=page==='flower'?'tulips':'trees';
-  if(key==='visit')return go(tag,me[page]);
-  if(!relics.near(tag)||!atRest()||has(page)){notice='请走到挂牌处。';refresh();return}
-  typed=ui.$('patName')?.value.trim()??typed;
-  if(key==='plot'&&slot(+arg)&&!room[page+'s'].some(r=>r.slot===+arg)){
-   selection=+arg;notice='';refresh();ui.$('patName')?.focus();return
-  }
-  if(key==='plant'&&slot(selection)){
-   typed=(ui.$('patName')?.value.trim()||'').normalize('NFC');
-   if(!nameOK(typed)){notice=messages.invalid_name;refresh();return}
-   return submit({action:page,slot:selection,name:typed});
-  }
  }
  const waves='<svg aria-hidden="true" width="57" height="28" viewBox="0 0 60 28"><circle cx="29" cy="11" r="8"/><path d="M2 18q7-5 14 0t14 0t14 0t14 0M4 24q7-5 14 0t14 0t14 0t12-1"/></svg>';
  const shellArt=()=>{
@@ -251,30 +224,13 @@ export function patronCabinet({solo=false,ui,relics,options,read,write,walk,capt
  };
  function entry(){
   if(me)return btn('book','打开我的纪念册','primary');
-  if(offline)return btn('try','体验五份纪念','primary')+line('仅存本机。这里不会付款或占用联机名额。');
+  if(offline)return btn('try','体验三份纪念','primary')+line('仅存本机。这里不会付款或占用联机名额。');
   const atSource=page==='jar'&&(relics.near('jar')||relics.near('bottle'))&&atRest();
-  let result=!atSource?line('在木屋打开玻璃罐，或到浅湾拾起漂流瓶。'):url?'<a class="patBtn primary" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="'+esc(url)+'">前往爱发电 ↗</a>'+line('自愿支持，所有玩法免费。核实后私信发码。花位和树位各 12 个，领完为止。'):'<div class="patClosed">'+(unavailable?'纪念册暂未连接':busy?'正在连接海湾…':'爱发电尚未开放')+'</div>';
+  let result=!atSource?line('在木屋打开玻璃罐，或到浅湾拾起漂流瓶。'):url?'<a class="patBtn primary" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="'+esc(url)+'">前往爱发电 ↗</a>'+line('自愿支持，所有玩法免费。核实后私信发码。'):'<div class="patClosed">'+(unavailable?'纪念册暂未连接':busy?'正在连接海湾…':'爱发电尚未开放')+'</div>';
   result+=secure?btn('code','已有领取码','bare'):line('请使用 HTTPS 或本机 localhost 输入领取码。');
   return result;
  }
- function render(k){
-  const flower=k==='flower',tag=flower?'tulips':'trees',rows=room[k+'s'];
-  const mine=me?.[k],who=rows.find(r=>r.slot===mine);
-  let html=line(flower?'沿着西坡向海走，选一株喜欢的花。':'在山顶纪念林种下一棵树，给它取个名字。');
-  if(who)return '<div class="plate"><strong>'+num(mine)+' · '+esc(who.name)+'</strong><small>'+(flower?colors[mine%4]+'郁金香':'山顶 · 纪念树')+'</small></div>'+btn('visit','走去看看','primary');
-  const close=me&&relics.near(tag)&&atRest();
-  html+='<div class="plots">'+Array.from({length:12},(_,i)=>{
-   const taken=rows.find(r=>r.slot===i);
-   return btn('plot:'+i,'<b>'+num(i)+'</b><small>'+esc(taken?.name||(flower?colors[i%4]:'空地'))+'</small>','plot '+(taken?'taken':selection===i?'picked':''),!close||!!taken);
-  }).join('')+'</div>';
-  if(rows.length===12)return html+line('这一片已经认领完了。');
-  if(!me)return html+line((offline?'开启体验':'验证领取码')+'后可在现场挂牌。')+entry();
-  if(!close)return html+btn('visit','步行到'+sites[tag],'primary');
-  if(!slot(selection))return html+line('请选择一个空位。');
-  return html+'<label class="patField">'+num(selection)+' 号 · '+(flower?'花牌署名':'小树名字')+'<input id="patName" aria-label="挂牌名字" value="'+esc(typed)+'" placeholder="1–8 字，建议用昵称" maxlength="16" autocomplete="off"></label>'+
-   line(offline?'仅在本机展示。':'名字将公开展示，确认后不能自行修改。')+
-   btn('plant',flower?'确认认领':'确认种下','primary');
- }
+
  function html(){
   let title='',inner='',back=true;
   if(page==='letter'){
@@ -284,11 +240,11 @@ export function patronCabinet({solo=false,ui,relics,options,read,write,walk,capt
   }else if(page==='jar'){
    title='木屋的赞助罐';
    inner=line('喜欢这片海，可以请作者喝杯茶。你的支持会用于维护海湾和建造新地图。')+entry()+
-    (!me?btn('book','看看五份纪念','bare'):'');back=false;
+    (!me?btn('book','看看三份纪念','bare'):'');back=false;
   }else if(page==='book'){
    title='海湾纪念册';back=false;
    inner='<div class="giftList">'+ids.map((k,i)=>{
-    const mark=has(k)?k==='flower'||k==='tree'?num(me[k])+' 号':k==='vote'?'已投票':'已收藏':'';
+    const mark=has(k)?k==='vote'?'已投票':'已收藏':'';
     return btn(k,'<em>0'+(i+1)+'</em><span>'+labels[i]+'</span><small>'+mark+'</small>›','item');
    }).join('')+'</div>';
    if(!me)inner+=entry();
@@ -300,10 +256,10 @@ export function patronCabinet({solo=false,ui,relics,options,read,write,walk,capt
     line('领取码只保留在当前标签页。换设备可凭原码恢复，请妥善保管。')+btn('redeem','验证领取码','primary');
   }else if(page==='clear'){
    title='清空体验记录？';
-   inner=line('将移除本机体验的纪念品、挂牌与选票，其他游戏记录保留。')+btn('clear','确认清空','primary');
+   inner=line('将移除本机体验的纪念品与选票，其他游戏记录保留。')+btn('clear','确认清空','primary');
   }else{
    title=labels[ids.indexOf(page)];
-   if(page==='flower'||page==='tree')inner=render(page);
+
    if(page==='shell')inner='<div class="plate">'+shellArt()+'<strong>月 白 · 潮 纹 贝</strong><small>'+(has(page)?'Nº '+esc(me.serial):'北纬之外 · 海湾珍藏')+'</small></div>'+
     (has(page)?line('这枚贝壳已经收入你的纪念册。'):me?btn('claim','收藏这枚贝壳','primary'):entry());
    if(page==='card')inner='<div class="patPrint"><div>等 潮 <small>COASTAL POST</small></div>'+waves+'</div>'+
