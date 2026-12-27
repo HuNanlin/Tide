@@ -55216,6 +55216,7 @@ async function playerAccess(ready){
   if(data.player){
    if(player&&data.player.id!==player.id){expired();throw Error('登录已变更')}
    if(player&&data.player.mahjong.rounds<player.mahjong.rounds)data.player.mahjong=player.mahjong;
+   if(player&&data.player.bag.rev<player.bag.rev){data.player.bag=player.bag;data.player.credits=player.credits}
    player=data.player
   }
   return data
@@ -55229,10 +55230,10 @@ async function playerAccess(ready){
   display(newUser?'给自己取个名字':'欢迎回到海湾',
    '<div class="userTabs">'+button('新玩家','new',newUser?'selected':'')+button('已有账号','login',newUser?'':'selected')+'</div>'+
    (newUser?field('全服唯一昵称','nickname','maxlength="10" autocomplete="nickname" placeholder="1 至 10 个字，以后可以更改"'):
-    field('玩家 ID 或已绑定邮箱','login','autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="TIDE-… 或邮箱"'))+
+    field('当前昵称或已绑定邮箱','login','autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="输入昵称或邮箱"'))+
     pwd+(newUser?field('确认密码','repeat','type="password" autocomplete="new-password"'):'')+
-    '<p>'+(newUser?'注册后会获得永久 ID。邮箱可稍后在个人资料中绑定。':'请使用注册时的密码。新设备登录会结束上一台设备的会话。')+'</p>'+
-    submit(newUser?'领取我的 ID':'登录海湾')+
+    '<p>'+(newUser?'注册即送 1000 潮币。以后用昵称和密码登录，也可在个人资料里绑定邮箱。':'请使用注册时的密码。新设备登录会结束上一台设备的会话。')+'</p>'+
+    submit(newUser?'注册并领取 1000 潮币':'登录海湾')+
     (local?'<p>本机测试服务 · 存档保存在这台服务器</p>':''),newUser?'register':'login')
  }
  function card(){
@@ -55241,17 +55242,38 @@ async function playerAccess(ready){
   display('我的海湾通行证',
    '<div class="playerID"><b>'+esc(player.nickname)+'</b><code>'+player.id+'</code><small>'+format(player.registered)+' 加入</small></div>'+
    '<div class="accountPair">'+button('修改昵称','rename')+button('复制 ID','copy')+'</div>'+
-   '<p>'+(player.email?'已绑定 '+esc(player.email):emailEnabled?'可选绑定邮箱，以后也能用邮箱和原密码登录。':'尚未开放邮箱验证，请保存好 ID 和密码。')+'</p>'+
+   '<p>'+(player.email?'已绑定 '+esc(player.email):emailEnabled?'可选绑定邮箱，以后也能用邮箱和原密码登录。':'尚未开放邮箱验证，请记好当前昵称和密码。')+'</p>'+
    (!player.email&&emailEnabled?button('绑定邮箱','bind'):'')+
+   (player.admin?button('给玩家发潮币','grant','go'):'')+
    '<h2>海湾足迹</h2><div class="userCounts">'+[['潮币',player.bag.coins],['钓获',player.fish],['喂海鸥',player.bag.fed],['麻将局数',m.rounds],['胡牌局数',m.hu],['麻将净分',m.points]].map(([k,v])=>'<div><strong>'+v+'</strong><small>'+k+'</small></div>').join('')+'</div>'+
+   (player.credits?.length?'<details><summary>最近收到的潮币奖励</summary>'+player.credits.map(g=>'<p>'+format(g.at)+'　+'+g.amount+'　'+esc(g.reason)+'</p>').join('')+'</details>':'')+
    (m.recent.length?'<details><summary>近期麻将战绩</summary>'+m.recent.map(a=>'<p>'+format(a.at)+'　'+(a.hu?'已胡':'未胡')+'　'+(a.points>0?'+':'')+a.points+' 分</p>').join('')+'</details>':'')+
    '<h2>我的树苗</h2>'+(trees||'<p>可在潮汐小铺购买认领码，去仓库种下第一棵小树。</p>')+
    '<p>'+(local?'本机测试存档':'云端存档 · 日期按北京时间显示')+'</p>'+button('退出账号','leave','secondary'),'',true)
  }
+ let ticket='';
+ function grant(){
+  ticket='';
+  display('发放潮币',field('收款玩家','target','autocomplete="off" maxlength="17" placeholder="当前昵称或完整 TIDE- ID"')+
+   field('增加数量','amount','type="number" min="1" step="1" max="1000000" inputmode="numeric" placeholder="例如 500"')+
+   '<label>奖励说明（可选，收款人可见）<input name="reason" maxlength="40" placeholder="海湾奖励"></label>'+
+   submit('核对收款人')+button('返回','card'),'grantPreview',true)
+ }
+ function confirmGrant(q){
+  ticket=q.ticket;
+  display('确认发放','<div class="playerID"><b>'+esc(q.nickname)+'</b><code>'+q.id+'</code></div><p>奖励说明　'+esc(q.reason)+'</p>'+
+   '<h2>'+q.before+' → '+q.after+' 潮币</h2><p>请核对永久 ID。确认后立即入账，不能自行撤销。</p>'+
+   submit('确认增加 '+q.amount+' 潮币')+button('返回修改','grant'),'grantConfirm',true)
+ }
+ function credit({bag,credits}){
+  if(bag.rev<=player.bag.rev)return;
+  player.bag=bag;player.credits=credits;api.onCredit?.(credits[0].amount);
+  if(box.open&&box.querySelector('.userCounts'))card()
+ }
  function editName(i){
   const tree=i!==undefined;
   display(tree?'给小树取名':'修改昵称',field(tree?'树木名称':'全服唯一昵称','newName','maxlength="10" value="'+esc(tree?player.bag.trees[i].name:player.nickname)+'"')+
-    '<p>'+(tree?'编号与认领日期保持不变。':'更改昵称后，原昵称可以被其他人使用。玩家 ID 保持不变。')+'</p>'+submit('保存')+button('返回','card'),tree?'tree'+i:'rename',true)
+    '<p>'+(tree?'编号与认领日期保持不变。':'保存后请用新昵称登录。旧昵称会释放，存档和永久 ID 保持不变。')+'</p>'+submit('保存')+button('返回','card'),tree?'tree'+i:'rename',true)
  }
  function bind(email){
   display('绑定邮箱',field('电子邮箱','email','type="email" autocomplete="email" value="'+esc(email)+'" '+(email?'readonly':''))+
@@ -55259,7 +55281,7 @@ async function playerAccess(ready){
    submit(email?'确认绑定':'发送验证码')+button(email?'换邮箱或重发':'返回',email?'bind':'card'),email?'verify':'send',true)
  }
  function enter(){
-  box.close();api={get player(){return player},local,request,expired,card,editName,stats(value){player.mahjong=value}};
+  box.close();api={get player(){return player},local,request,expired,card,editName,credit,stats(value){player.mahjong=value}};
   ready(api)
  }
  box.addEventListener('cancel',e=>{if(!api||locked||busy)e.preventDefault()});
@@ -55271,6 +55293,7 @@ async function playerAccess(ready){
   if(op==='close')box.close();
   if(op==='new'||op==='login')gate(op==='new');
   if(op==='card')card();
+  if(op==='grant'&&player.admin)grant();
   if(op==='bind')bind('');
   if(op==='rename')editName();
   if(op.startsWith('tree'))editName(+op.slice(4));
@@ -55278,7 +55301,7 @@ async function playerAccess(ready){
    try{await navigator.clipboard.writeText(player.id);message('已复制玩家 ID')}catch{message('请长按或选中 ID 复制')}
   }
   if(op==='enter')enter();
-  if(op==='leave')display('退出当前账号','<p>请记好 '+player.id+' 和密码，下次可在任何设备登录。</p>'+submit('确认退出')+button('取消','card'),'logout',true)
+  if(op==='leave')display('退出当前账号','<p>请记好当前昵称“'+esc(player.nickname)+'”和密码，下次可在任何设备登录。</p>'+submit('确认退出')+button('取消','card'),'logout',true)
  });
  let busy=false;
  box.addEventListener('submit',async e=>{
@@ -55290,7 +55313,14 @@ async function playerAccess(ready){
    if(op==='register'){
     if(data.password!==data.repeat)throw Error('两次输入的密码不一致');
     await request(op,{nickname:data.nickname,password:data.password});
-    display('请保存玩家 ID','<div class="playerID"><b>'+esc(player.nickname)+'</b><code>'+player.id+'</code></div><p>换设备后用 ID 和密码登录。请妥善保存，昵称无法用来登录。</p>'+button('复制 ID','copy')+button('进入海湾','enter','go'))
+    display('1000 潮币已到账','<div class="playerID"><b>'+esc(player.nickname)+'</b><code>'+player.id+'</code></div><p>换设备时请用当前昵称和密码登录。永久 ID 供核对账号和发放奖励使用。</p>'+button('复制 ID','copy')+button('进入海湾','enter','go'))
+   }else if(op==='grantPreview'){
+    const r=await request(op,{...data,amount:Number(data.amount)});confirmGrant(r.preview)
+   }else if(op==='grantConfirm'){
+    const r=await request(op,{ticket});ticket='';
+    if(r.player)api.onTrees?.();
+    const q=r.receipt;
+    display('发放成功','<div class="playerID"><b>'+esc(q.nickname)+'</b><code>'+q.id+'</code></div><p>已增加 '+q.amount+' 潮币，现有 '+q.after+' 潮币。</p>'+button('继续发放','grant','go')+button('返回我的账号','card'),'',true)
    }else if(op==='login'){await request(op,data);enter()}
    else if(op==='logout'){await request(op);location.reload()}
    else if(op==='send'){await request(op,data);bind(data.email)}
@@ -56196,7 +56226,7 @@ function villa(T,scene,ocean,register,cape){
 return villa;})();
 const seaChest=(()=>{
 // Each local guest keeps a private collection, separate from room and sponsorship state.
-function seaChest({ui,read,write,journal,save,shells,clock,remote=null,canUse=()=>true,effect=()=>false,nearShop=()=>false,canVisit=()=>true}){
+function seaChest({ui,read,write,journal,save,shells,clock,offlineGift=false,remote=null,canUse=()=>true,effect=()=>false,nearShop=()=>false,canVisit=()=>true}){
  const key='tide.chest.1',limit=20;
  const letters=[
   ['潮水来信','你好，捡到瓶子的人。\n\n写这封信时，潮水刚好退到栈桥的第三根木桩。猫睡在桌边，茶还差一分钟。\n\n愿你也有这样的一分钟，什么都不用做。','等潮的建造者'],
@@ -56250,7 +56280,7 @@ function seaChest({ui,read,write,journal,save,shells,clock,remote=null,canUse=()
   });
   const trees=Array.isArray(doc.trees)?doc.trees.filter(v=>codeOK(v?.code)&&Number.isFinite(v.at)).slice(0,6):[];
   const codes=[...new Set(Array.isArray(doc.codes)?doc.codes.filter(codeOK):[])].filter(k=>!trees.some(v=>v.code===k)).slice(0,6-trees.length);
-  account={rev:num(doc.rev),coins:num(doc.coins),food:num(doc.food,3),fire:num(doc.fire),codes,trees,sold:{},fed:num(doc.fed)};
+  account={rev:num(doc.rev),...(offlineGift?{welcome:true}:{}),coins:num(doc.coins)+(offlineGift&&!doc.welcome?1000:0),food:num(doc.food,3),fire:num(doc.fire),codes,trees,sold:{},fed:num(doc.fed)};
   for(let i=0;i<shells.length;i++)if(doc.sold?.[i]===day())account.sold[i]=day();
   selected=-1;confirm=false;quote=null;syncBeach()
  }
@@ -56260,14 +56290,17 @@ function seaChest({ui,read,write,journal,save,shells,clock,remote=null,canUse=()
   account.rev++;memory=!write(key,{...account,slots});syncBeach();save();
   if(ui.page==='chest'||ui.page==='shop')ui.open(ui.page)
  }
- if(!raw||Array.isArray(raw))persist();
+ if(!raw||Array.isArray(raw)||offlineGift&&!raw.welcome)persist();
  let pending=false;
  function applyRemote(){
   restore(remote.player.bag);
   journal.fish=remote.player.fish;journal.released=remote.player.released;
   if(['chest','shop'].includes(ui.page))ui.open(ui.page)
  }
- if(remote)remote.onTrees=applyRemote;
+ if(remote){
+  remote.onTrees=applyRemote;
+  remote.onCredit=amount=>{applyRemote();ui.note('收到奖励 · +'+amount+' 潮币',4500)}
+ }
  async function submit(cmd,arg,success=''){
   if(pending){ui.note('正在同步仓库，请稍候');return false}
   pending=true;
@@ -65397,6 +65430,7 @@ function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clo
   channel.onmessage=e=>{
    let m;try{m=JSON.parse(e.data)}catch{return}
    if(m.type==='signedOut'){channel.close();id='';account?.expired();return}
+   if(m.type==='coinCredit'){account?.credit(m);return}
    if(m.type==='accountStats'){account?.stats(m.stats);return}
    if(m.type==='clock'||m.type==='init'){
     clock.sync(m.serverNow);
@@ -66889,7 +66923,7 @@ function start(){
   if(!market.start(cmd,t)){ui.note('等这次活动结束再使用吧');return false}
   frameVisit(market.shore(cmd==='fire'));ui.note(cmd==='fire'?'海岸烟花 · 抬头看海面':'口粮撒好了，海鸥正在飞来');return true
  }
- const chest=seaChest({ui,read,write,journal,save,shells:pier.shells,clock,remote:account,canUse:()=>canVisit()&&market.available(),canVisit,effect:marketAction,nearShop:()=>market.near(player)});
+ const chest=seaChest({ui,read,write,journal,save,shells:pier.shells,clock,offlineGift:!account,remote:account,canUse:()=>canVisit()&&market.available(),canVisit,effect:marketAction,nearShop:()=>market.near(player)});
  let lounge;
  const gifts=patronCabinet({chest,solo,ui,relics,options,read,write,atRest,
   walk:(p,title)=>{
