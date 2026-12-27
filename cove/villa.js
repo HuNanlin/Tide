@@ -1,10 +1,10 @@
-// East ridge card house. The cut into the dune, the roof rain mask and
+// East garden card house. The meadow, the roof rain mask and
 // the furniture all use the same world axes. Only y is local to the floor.
 export function villa(T,scene,ocean,register,cape){
  const {Batch,v,box,rod,sphere,rgb}=cape.atelier;
  const {PI,abs,max,min,sin,cos,hypot,atan2}=Math;
  const root=new T.Group(),shell=new Batch(),details=new Batch(),lights=new Batch(),windows=new Batch();
- root.name='听潮棋社 · 东山别墅';root.position.y=cape.clubFloor=4.21;scene.add(root);
+ root.name='听潮棋社 · 花田别墅';root.position.y=cape.clubFloor=ocean.ground(24,12.3)+.06;scene.add(root);
  const bone=0xf6e4c0,chalk=0xe8dcc6,honey=0xcb8650,cedar=0x9f562e,walnut=0x5d3021,
        ink=0x162f33,patina=0x246059,brass=0xe4ae5b,gold=0xf7d28a,rose=0xb6492c;
  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.73,emissive:0xffdf9b});
@@ -165,6 +165,28 @@ export function villa(T,scene,ocean,register,cape){
  for(const side of [-1,1]){
   const x=side<0?12:41;
   wall(x,20.5,.192,16.1);
+  // Repeat the corridor's brass medallions on the exposed garden gables.
+  const outer=x+.122*side,badge=new T.CylinderGeometry(1,1,1,32),turn=new T.Quaternion().setFromAxisAngle(v(0,0,1),PI*.5);
+  for(const z of [12.55,17.98,23.02,28.45]){
+   slab(outer,1.67,z,.098,3.34,.153,cedar);
+   slab(outer,.373,z,.133,.746,.203,patina);
+   slab(outer,.735,z,.143,.072,.217,brass);
+  }
+  for(const z of [15.3,20.5,25.7]){
+   const radius=z===20.5?.886:.645;
+   shell.add(badge,brass,outer,1.72,z,radius,.064,radius,turn);
+   shell.add(badge,patina,outer+.046*side,1.72,z,radius-.049,.042,radius-.049,turn);
+   shell.add(badge,brass,outer+.083*side,1.72,z,radius*.328,.048,radius*.328,turn);
+   for(let j=0;j<12;j++){
+    const a=j*PI/6,d=(r)=>v(outer+.076*side,1.72+sin(a)*r*radius,z+cos(a)*r*radius);
+    shell.line(d(.49),d(.79),j%3===0?.032:.017,brass);
+   }
+   for(const k of [-1,1])for(let j=0;j<4;j++){
+    slab(outer,1.677,z+k*(1.37+j*.213),.088,2.338,.068,cedar);
+   }
+   slab(outer,2.88,z,.233,.138,4.62,patina);
+   slab(outer,.492,z,.181,.113,4.62,cedar);
+  }
   for(let i=0;i<21;i++)slab(x-side*.113,1.574,18.4+i*.21,.066,2.79,.113,cedar);
   slab(x-side*.152,1.666,20.5,.071,1.44,3.512,brass);
   label(12,x-side*.196,1.666,20.5,3.423,1.35,-side*PI/2);
@@ -360,7 +382,7 @@ export function villa(T,scene,ocean,register,cape){
  house.receiveShadow=true;
  details.mesh(root,'铜环与松绿门扇',material,false);
  windows.mesh(root,'面海格窗',pane,false);
- lights.mesh(root,'手作吊灯与坡道灯',glow,false);
+ lights.mesh(root,'手作吊灯与花径灯',glow,false);
  function near(x,z){
   if(!Number.isFinite(x+z))return -1;
   if(abs(x-24)<1.84&&z>10.34&&z<=12.5)return 0;

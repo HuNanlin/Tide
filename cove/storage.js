@@ -1,5 +1,5 @@
 // Each local guest keeps a private collection, separate from room and sponsorship state.
-export function seaChest({ui,read,write,journal,save,shells,clock}){
+export function seaChest({ui,read,write,journal,save,shells,clock,effect=()=>false,nearShop=()=>false,canVisit=()=>true}){
  const key='tide.chest.1',limit=20;
  const letters=[
   ['潮水来信','你好，捡到瓶子的人。\n\n写这封信时，潮水刚好退到栈桥的第三根木桩。猫睡在桌边，茶还差一分钟。\n\n愿你也有这样的一分钟，什么都不用做。','等潮的建造者'],
@@ -24,28 +24,58 @@ export function seaChest({ui,read,write,journal,save,shells,clock}){
    '<g transform="rotate(-12,32,32)" stroke="#50837d"><rect x="7" y="15" width="50" height="34" rx="3" fill="#fffae9"/><path d="M8 17L32 35L56 17M8 48L24 30M56 48L40 30"/><circle cx="32" cy="34" r="6" stroke="none" fill="#c66948"/></g>';
   return '<svg viewBox="0 0 64 64" stroke="none" style="stroke:none" aria-hidden="true">'+shape+'</svg>'
  };
- let selected=-1,confirm=false,memory=false,slots=Array(limit).fill(null);
- const raw=read(key,null);
+ const grades=['普通','稀有','金色珍藏'],prices={shell:[5,16,55],fish:[10,30,95]};
+ const products={
+  food:['海鸥口粮',4,'一份引来一群海鸥','M8 22L17 9H47L56 22L52 55H12ZM10 24H54M25 37Q33 23 42 35Q32 48 25 37Z'],
+  seed:['树苗认领码',60,'兑换后栽在小铺花圃','M31 45V22M31 32Q7 35 9 12Q30 12 31 32M31 23Q34 4 55 8Q54 30 31 23M17 43H47L43 57H21Z'],
+  fire:['海岸烟花',18,'在沙滩点亮三束烟花','M20 53L37 23L49 30L32 59ZM37 23L52 11L49 30M21 17L17 8M14 25L6 24M26 22L31 14M38 38L28 39']
+ };
+ const price=v=>prices[v.type]?.[v.grade]||0;
+ const randomGrade=()=>{const x=Math.random();return x<.05?2:x<.28?1:0};
+ const day=()=>Math.floor((clock.now()+28800000)/86400000);
+ const label=v=>grades[v.grade]||'';
+ const num=(n,f=0)=>Number.isSafeInteger(n)&&n>=0?n:f;
+ const codeOK=s=>typeof s==='string'&&/^BAY-[0-9A-F]{8}$/.test(s);
+ const makeCode=()=>{const a=new Uint32Array(1);globalThis.crypto.getRandomValues(a);return 'BAY-'+a[0].toString(16).toUpperCase().padStart(8,'0')};
+ let selected=-1,confirm=false,memory=false,slots=Array(limit).fill(null),account,quote=null,tab='buy',receipt='',lastDay=day();
  const sane=v=>v&&typeof v.type==='string'&&Object.hasOwn(kinds,v.type)&&Number.isInteger(v.n)&&!!kinds[v.type][v.n]&&(v.type!=='shell'||Number.isInteger(v.ref)&&v.ref>=0&&v.ref<shells.length)&&Number.isFinite(v.at)&&Math.abs(v.at)<8e15;
- function restore(list){
-  slots=slots.map((_,i)=>sane(list?.[i])?list[i]:null);
-  const present=new Set();
-  for(const [i,v] of slots.entries())if(v?.type==='shell'){
-   if(present.has(v.ref))slots[i]=null;else present.add(v.ref)
-  }
-  journal.shells=[...present];shells.forEach((v,i)=>v.visible=!present.has(i));
-  selected=-1;confirm=false
+ function syncBeach(){
+  const held=slots.filter(v=>v?.type==='shell').map(v=>v.ref);
+  journal.shells=held;
+  shells.forEach((o,i)=>{o.visible=!held.includes(i)&&account.sold[i]!==day()})
  }
- if(Array.isArray(raw))restore(raw);
- else{
-  for(const [i,ref] of journal.shells.slice(0,limit).entries())slots[i]={type:'shell',n:ref%3,ref,at:0};
-  if(journal.shells.length)memory=!write(key,slots)
+ function restore(raw){
+  const doc=Array.isArray(raw)?{slots:raw}:raw||{},held=new Set();
+  slots=Array.from({length:limit},(_,i)=>{
+   const v=doc.slots?.[i];if(!sane(v))return null;
+   if(v.type==='shell'){if(held.has(v.ref))return null;held.add(v.ref)}
+   return {...v,grade:v.type==='letter'?null:[0,1,2].includes(v.grade)?v.grade:0}
+  });
+  const trees=Array.isArray(doc.trees)?doc.trees.filter(v=>codeOK(v?.code)&&Number.isFinite(v.at)).slice(0,6):[];
+  const codes=[...new Set(Array.isArray(doc.codes)?doc.codes.filter(codeOK):[])].filter(k=>!trees.some(v=>v.code===k)).slice(0,6-trees.length);
+  account={rev:num(doc.rev),coins:num(doc.coins),food:num(doc.food,3),fire:num(doc.fire),codes,trees,sold:{},fed:num(doc.fed)};
+  for(let i=0;i<shells.length;i++)if(doc.sold?.[i]===day())account.sold[i]=day();
+  selected=-1;confirm=false;quote=null;syncBeach()
  }
- const update=()=>{memory=!write(key,slots);if(ui.page==='chest')ui.open('chest')};
+ const raw=read(key,null);
+ restore(raw||journal.shells.slice(0,limit).map(ref=>({type:'shell',ref,n:ref%3,at:0})));
+ function persist(){
+  account.rev++;memory=!write(key,{...account,slots});syncBeach();save();
+  if(ui.page==='chest'||ui.page==='shop')ui.open(ui.page)
+ }
+ if(!raw||Array.isArray(raw))persist();
+ function current(){
+  if(memory)return true;
+  const doc=read(key,null);
+  if(doc&&doc.rev===account.rev)return true;
+  restore(doc);if(!doc)persist();ui.note('仓库已更新，请重新选择');if(ui.page)ui.open(ui.page);return false
+ }
+ function tick(){if(lastDay!==day()){lastDay=day();syncBeach()}}
  const count=()=>slots.filter(Boolean).length;
- function add(type,ref=undefined){
+ function add(type,ref){
+  if(!current()||!Object.hasOwn(kinds,type))return false;
   const issue=ref??today();
-  if(type==='shell'&&slots.some(v=>v?.type===type&&v.ref===ref))return false;
+  if(type==='shell'&&(!shells[ref]||account.sold[ref]===day()||slots.some(v=>v?.type===type&&v.ref===ref)))return false;
   if(type==='letter'&&slots.some(v=>v?.type===type&&v.n===issue)){ui.note('今天的信已在仓库');return false}
   const i=slots.indexOf(null);
   if(i<0){
@@ -54,34 +84,119 @@ export function seaChest({ui,read,write,journal,save,shells,clock}){
    return false
   }
   const n=type==='letter'?issue:type==='shell'?ref%3:Math.floor(Math.random()*kinds.fish.length);
-  const v=slots[i]={type,n,ref,at:clock.now()};
-  update();ui.note(title(v)+' · 已入仓 '+count()+'/20'+(memory?'（本次有效）':''));return true
+  const grade=type==='letter'?null:type==='shell'?shoreGrade(ref):randomGrade();
+  const v=slots[i]={type,n,ref,grade,at:clock.now()};
+  persist();ui.note(label(v)+' '+title(v)+' · 已入仓 '+count()+'/20'+(memory?'（本次有效）':''));return true
+ }
+ // The grade at a shell's location is stable until the next tide day.
+ function shoreGrade(ref){
+  const x=((Math.imul(day(),31)+Math.imul(ref,47))%100+100)%100;return x<5?2:x<28?1:0
+ }
+ const btn=(cmd,label,cls='',disabled=false)=>'<button type="button" data-pack="'+cmd+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
+ const money=()=>'<span class="bayMoney"><i>潮</i>'+account.coins+' 潮币</span>';
+ const gradeTag=v=>v.type==='letter'?'':'<span class="grade g'+v.grade+'">'+label(v)+'</span>';
+ const itemArt=k=>'<svg class="bayArt" viewBox="0 0 64 64" fill="none" stroke-width="3"><path stroke="currentColor" d="'+products[k][3]+'"/></svg>';
+ const supply=k=>k==='seed'?account.codes.length:account[k];
+ const stock=()=>Object.keys(products).map(k=>btn('use:'+k,itemArt(k)+'<span>'+products[k][0]+' <b>×'+supply(k)+'</b></span>','supply',!supply(k))).join('');
+ const localHint=()=>'<small class="saveHint">'+(memory?'浏览器存储不可用，变更只在本次有效':'此浏览器的私人仓库 · 北京时间')+'</small>';
+ function openShop(){
+  selected=-1;confirm=false;quote=null;receipt='';tab='buy';ui.open('shop')
+ }
+ const showShop=()=>ui.open('shop');
+ function shop(){
+  const sell=tab==='sell',sellable=slots.flatMap((v,i)=>v&&price(v)?[{v,i}]:[]);
+  let body='';
+  if(quote){
+   const buy=quote.kind==='buy';
+   body='<div class="bayConfirm"><small>'+(buy?'确认购买':'确认出售')+'</small><strong>'+quote.name+'</strong><p>潮币余额　'+account.coins+' → '+(account.coins+quote.delta)+'</p>'+
+    (quote.gold?'<p>这是金色珍藏，售出后无法撤回。</p>':'')+'<div class="bar">'+btn('cancelTrade','取消','pale')+btn('commit',buy?'确认购买':'确认出售')+'</div></div>'
+  }else if(sell){
+   body='<p>普通、稀有、金色珍藏依次计价。贝壳 5 / 16 / 55，鱼 10 / 30 / 95 潮币。</p>'+
+    (sellable.map(({v,i})=>'<div class="bayLine">'+art(v.type,v.n)+'<div><strong>'+title(v)+'</strong>'+gradeTag(v)+'</div>'+btn('sell:'+i,'卖出 +'+price(v))+'</div>').join('')||'<p class="bayEmpty">暂时没有可卖的物品。去海边拾贝或到栈桥钓鱼吧。</p>')
+  }else{
+   body=Object.entries(products).map(([k,[name,cost,hint]])=>{
+    const full=k==='seed'&&account.trees.length+account.codes.length>=6;
+    return '<div class="bayLine">'+itemArt(k)+'<div><strong>'+name+'</strong><small>'+hint+'</small><small>已有 '+supply(k)+'</small></div>'+btn('buy:'+k,full?'已满':cost+' 潮币','',full||cost>account.coins)+'</div>'
+   }).join('')+'<p>潮币仅在海湾使用，出售贝壳和渔获即可获得。</p>'
+  }
+  return '<div class="chestPaper bayPaper"><small>THE TIDE STORE</small><h2>潮汐小铺</h2>'+money()+
+   '<div class="shopTabs">'+btn('tab:buy','买东西',!sell?'here':'')+btn('tab:sell','卖给店主',sell?'here':'')+'</div>'+
+   (receipt?'<div role="status" class="bayReceipt">'+receipt+'</div>':'')+body+'<div class="bar">'+btn('bag','打开仓库')+btn('viewShop','看看店铺','pale')+'</div>'+localHint()+'</div>'
+ }
+ function trade(cmd,arg){
+  if(!nearShop()){ui.note('请先走到潮汐小铺柜台');return}
+  if(!current())return;
+  receipt='';
+  if(cmd==='tab'){quote=null;tab=arg==='sell'?'sell':'buy'}
+  if(cmd==='cancelTrade')quote=null;
+  if(cmd==='buy'&&Object.hasOwn(products,arg)&&!quote){
+   const [name,cost]=products[arg];if(account.coins<cost||arg==='seed'&&account.trees.length+account.codes.length>=6)return;
+   quote={kind:'buy',arg,name,delta:-cost,rev:account.rev}
+  }
+  if(cmd==='sell'&&Number.isInteger(+arg)&&!quote){
+   const v=slots[+arg];if(!v||!price(v))return;
+   quote={kind:'sell',arg:+arg,name:label(v)+' · '+title(v),gold:v.grade===2,delta:price(v),rev:account.rev}
+  }
+  if(cmd==='commit'&&quote){
+   const q=quote;quote=null;
+   if(q.rev!==account.rev||account.coins+q.delta<0){receipt='仓库有变动，请重新选择';return showShop()}
+   if(q.kind==='sell'){
+    const v=slots[q.arg];if(!v||price(v)!==q.delta)return;
+    if(v.type==='shell')account.sold[v.ref]=day();
+    slots[q.arg]=null;receipt='已出售 '+q.name+'　+'+q.delta+' 潮币'
+   }else{
+    if(q.arg==='seed'){
+     let k=makeCode();while(account.codes.includes(k)||account.trees.some(t=>t.code===k))k=makeCode();account.codes.push(k)
+    }else account[q.arg]++;
+    receipt='已入仓 · '+q.name+'　'+q.delta+' 潮币'
+   }
+   account.coins+=q.delta;selected=-1;confirm=false;persist()
+  }
+  showShop()
  }
  function handle(c){
+  const [cmd,arg]=c.split(':');
   if(c==='letter')return add('letter');
+  if(c==='shop'||c==='viewShop')return effect(c);
+  if(c==='bag'){selected=-1;confirm=false;quote=null;return ui.open('chest')}
+  if(['tab','buy','sell','commit','cancelTrade'].includes(cmd))return trade(cmd,arg);
+  if(!current())return;
+  if(cmd==='use'){
+   if(!Object.hasOwn(products,arg)||!supply(arg))return;
+   if(arg==='seed'){selected=-2;confirm=false;return ui.open('chest')}
+   if(!effect(arg))return;
+   account[arg]--;if(arg==='food')account.fed++;
+   persist();return ui.open('')
+  }
+  if(cmd==='redeem'){
+   const i=account.codes.indexOf(arg);
+   if(i<0||account.trees.length>=6||!canVisit())return;
+   account.codes.splice(i,1);account.trees.push({code:arg,at:clock.now()});
+   selected=-1;persist();effect('planted',account.trees.length-1);return
+  }
+  if(cmd==='trees')return effect('trees',account.trees.length-1);
   if(c==='reset'){selected=-1;confirm=false}
-  if(c.startsWith('slot:')){selected=+c.slice(5);confirm=false}
+  if(cmd==='slot'){selected=+arg;confirm=false}
   const v=slots[selected];
   if(c==='remove'&&v)confirm=true;
   if(c==='discard'&&v&&confirm){
    if(v.type==='fish')journal.released++;
-   if(v.type==='shell'&&shells[v.ref]){
-    shells[v.ref].visible=true;journal.shells=journal.shells.filter(i=>i!==v.ref)
-   }
-   slots[selected]=null;selected=-1;confirm=false;save();update()
+   slots[selected]=null;selected=-1;confirm=false;persist()
   }
   ui.open('chest')
  }
  function html(){
   const v=slots[selected];
-  const grid=slots.map((v,i)=>v?'<button data-pack="slot:'+i+'" class="'+(selected===i?'chosen':'')+'" title="'+title(v)+'">'+art(v.type,v.n)+'<small>'+title(v)+'</small></button>':'<i>'+String(i+1).padStart(2,'0')+'</i>').join('');
+  const grid=slots.map((v,i)=>v?btn('slot:'+i,art(v.type,v.n)+'<small>'+title(v)+'</small>'+gradeTag(v),(selected===i?'chosen ':'')+'g'+v.grade):'<i>'+String(i+1).padStart(2,'0')+'</i>').join('');
   const remove=v?.type==='fish'?'放生':v?.type==='shell'?'放回海滩':'移除信件';
-  return '<div class="chestPaper"><small>COASTAL COLLECTION</small><h2>小仓库　'+count()+' / 20</h2><div class="storageGrid">'+grid+'</div>'+
-   (v?'<section><strong>'+title(v)+'</strong><small>'+date(v.at)+'</small>'+(v.type==='letter'?renderLetter(v.n):'')+
-    '<div class="bar"><button data-pack="reset">'+(confirm?'取消':'收起')+'</button><button data-pack="'+(confirm?'discard':'remove')+'">'+(confirm?'确认':'')+remove+'</button></div></section>':
-    '<p>拾贝和渔获自动入仓，瓶中信可手动收藏。</p>')+
-   '<small>'+(memory?'本次有效，浏览器存储不可用':'仅保存在此浏览器 · 北京时间')+'</small></div>'
+  return '<div class="chestPaper bayPaper"><small>COASTAL COLLECTION</small><h2>小仓库　'+count()+' / 20</h2>'+money()+
+   '<div class="bayStock">'+stock()+'</div>'+
+   (selected===-2?'<section><b>潮汐小铺 · 树苗认领</b><p>每张码可在本机小铺旁种下一棵树。与赞助纪念林分开。</p>'+account.codes.map(k=>'<div class="bayCode"><code>'+k+'</code>'+btn('redeem:'+k,'兑换种下')+'</div>').join('')+'</section>':'')+
+   (v?'<section><strong>'+title(v)+'</strong>'+gradeTag(v)+'<small>'+date(v.at)+'</small>'+(v.type==='letter'?renderLetter(v.n):'<p>小铺收购价 '+price(v)+' 潮币</p>')+
+    '<div class="bar">'+btn('reset',confirm?'取消':'收起')+btn(confirm?'discard':'remove',(confirm?'确认':'')+remove,'pale')+'</div></section>':'')+
+   '<div class="storageGrid">'+grid+'</div><div class="bar">'+btn('shop','去潮汐小铺')+(account.trees.length?btn('trees','我的树苗 ×'+account.trees.length,'pale'):'')+'</div>'+
+   '<p>点口粮喂海鸥，点烟花燃放。已喂 '+account.fed+' 次。售出的贝壳次日刷新。</p>'+localHint()+'</div>'
  }
- addEventListener('storage',e=>{if(e.key===key){restore(read(key,[]));if(ui.page==='chest')ui.open('chest')}});
- return {add,handle,html,letter,count,openLetter(){openDay=today()},keepLetter(){return add('letter',openDay??today())}}
+ addEventListener('storage',e=>{if(e.key===key||e.key===null){restore(read(key,null));receipt='';if(['chest','shop'].includes(ui.page))ui.open(ui.page)}});
+ return {add,handle,html,letter,count,tick,openShop,shop,trees:()=>account.trees,food:()=>account.food,openLetter(){openDay=today()},keepLetter(){return add('letter',openDay??today())}}
 }

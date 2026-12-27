@@ -26,7 +26,7 @@ function ground(x,z) {
   } else if(z<4.2) y=.9+(z-.8)*(.25/3.4);
   else if(z<6.6) y=1.15+(z-4.2)*(.09/2.4);
   else y=1.24 + Math.pow(max(0,z-12),1.45)*.036;
-  // The east beach grades gently into two rows of chairs and a dune ridge.
+  // The east beach slopes gently to a level arcade and flower field.
   const beach=fade(7.7,10,x)*(1-fade(42,55,x))*(1-fade(6.4,11,z));
   if(beach && d>1 && z<.8){
     const f=fade(1,.8-edge,d);
@@ -38,22 +38,13 @@ function ground(x,z) {
     const bed=-.128+.035*q+.63*detail+.189*fade(.59,1.04,q);
     y+=(bed-y)*(1-fade(1.03,1.39,q));
   }
-  // A low, continuous terrace keeps both façades in view from the sand.
-  // Grade to the picnic deck and club floor without cutting the lighthouse bluff.
-  const garden=fade(-22,-12,x)*(1-fade(43,58,x))*fade(1.5,5.6,z)*(1-fade(33,63,z));
-  const lawn=1.24+1.12*fade(17.49,22.05,z);
-  let level=z,cross=x;
-  if(z>6.2&&z<11.9&&x>7){
-    const center=frontWalk(x);
-    level+=(center-z)*.79*(1-fade(.38,1.97,abs(z-center)))*fade(1.76,5.5,abs(x-24));
-  }
-  if(x>7&&x<11.76&&z>6){
-    const center=sideWalk(z);
-    cross+=(center-x)*.56*(1-fade(16,19,z))*(1-fade(.44,1.73,abs(x-center)));
-  }
-  const apron=1.24+2.91*fade(6.4,11.9,level);
-  const terrace=lawn+(apron-lawn)*fade(7,11.76,cross);
-  if(garden===1)return terrace;
+  // The games house shares the cottage lawn. Only the western picnic deck
+  // gains height. Keep the shop slab and its approach level with each other.
+  const shop=fade(34.8,36,x)*(1-fade(42.35,45,x))*fade(-1.8,-.15,z)*(1-fade(6.45,7.75,z));
+  if(shop===1)return 1.15;
+  const garden=fade(-22,-12,x)*(1-fade(46,64,x))*fade(1.5,5.6,z)*(1-fade(38,68,z));
+  const terrace=1.24+1.12*fade(17.49,22.05,z)*(1-fade(5,10.8,x));
+  if(garden===1)return terrace+shop*(1.15-terrace);
   if(x< -8){
     // A gentle meadow leads to the windward bluff. Keep the lighthouse footprint level.
     const radius=Math.hypot(x+41,z+3),rise=fade(9,40,-x);
@@ -67,7 +58,8 @@ function ground(x,z) {
   }
   const inlandY=y + hill*(4.2 + .89*sin(x*.21+z*.14)+.65*sin(z*.6-x*.2) +.23*sin(x*1.25+z*.38))
     + fade(17,29,z)*(.6*sin(.34*x+.2*z)+.22*sin(.75*x-.23*z));
-  return inlandY+garden*(terrace-inlandY);
+  const beachY=inlandY+garden*(terrace-inlandY);
+  return beachY+shop*(1.15-beachY);
 }
 
 const swash = (x,t) => .6*sin(.926*t+ .15*x+.55*sin(.42*x)) + .22*sin(1.363*t-.31*x) + .13*sin(.534*t+.77*x);

@@ -1,0 +1,185 @@
+// A walk-up counter on the east terrace. Goods and effects stay local to the collector.
+export function beachMarket(T,scene,ocean,avatar,register,hotspots){
+ const {sin,cos,PI}=Math,clamp=v=>Math.min(1,Math.max(0,v)),ease=v=>clamp(v)**2*(3-2*clamp(v));
+ const X=38.7,Y=1.15,Z=3.83,shop=new T.Group();
+ shop.position.set(X,Y,Z);scene.add(shop);register(shop,'shop');
+ const cube=new T.BoxGeometry(),orb=new T.SphereGeometry(1,12,8),can=new T.CylinderGeometry(.5,.42,1,14);
+ const teal=0x186862,dark=0x124046,cream=0xffedbc,red=0xe95239,gold=0xf9b44c,oak=0xae6137;
+ const materials=new Map(),batches=new Map(),temp=new T.Object3D();
+ function prop(g,c,x,y,z,w,h,d,a=0,b=0){
+  const key=g.uuid+c;
+  if(!materials.has(c))materials.set(c,new T.MeshStandardMaterial({color:c,roughness:.77,emissive:c,emissiveIntensity:.075}));
+  if(!batches.has(key))batches.set(key,{g,c,ms:[]});
+  temp.position.set(x,y,z);temp.rotation.set(a,0,b);temp.scale.set(w,h,d);temp.updateMatrix();
+  batches.get(key).ms.push(temp.matrix.clone())
+ }
+ const box=(...args)=>prop(cube,...args);
+ box(oak,0,.03,0,4.32,.15,3.22);
+ box(teal,0,1.34,1.54,4.3,2.7,.14);
+ for(let i=-10;i<=10;i++)box(i%2?0x278279:teal,i*.198,1.3,1.63,.19,2.51,.054);
+ for(const h of [.3,2.17])box(cream,0,h,1.67,4.24,.087,.062);
+ for(const s of [-1,1]){
+  box(teal,2.07*s,1.28,.03,.13,2.55,3.05);
+  for(const z of [-1.45,1.47])box(cream,2.05*s,1.3,z,.14,2.6,.14);
+  box(dark,0,2.84,s*.93,4.95,.14,2.1,-s*-.32);
+  for(let i=-11;i<=11;i++)box(teal,i*.21,2.923,s*.93,.04,.046,2.1,s*.32);
+  box(cream,0,2.5,s*1.94,4.94,.12,.13);
+  box(cream,1.13*s,1.12,.97,1.6,.06,.52);
+  box(cream,1.13*s,1.66,.97,1.6,.06,.52);
+  for(let i=0;i<6;i++){
+   const x=s*(.51+i*.24);
+   for(let r=0;r<2;r++){
+    const h=.23+.06*sin(i*3.3+r);
+    prop(can,[gold,red,teal,cream][(i+r)%4],x,1.16+.54*r+h/2,.93,.175,h,.175);
+    prop(can,cream,x,1.17+.54*r+h,.93,.15,.04,.15)
+   }
+  }
+ }
+ box(dark,0,3.19,0,4.98,.12,.18);
+ box(teal,0,.54,-1.33,4.17,.87,.45);
+ for(let i=-10;i<=10;i++)box(i%2?teal:0x278279,i*.192,.52,-1.57,.18,.78,.05);
+ box(cream,0,.97,-1.3,4.42,.11,.8);
+ box(gold,0,.16,-1.61,4.16,.054,.06);
+ for(let i=-8;i<=8;i++){
+  const color=i%2?cream:red;
+  box(color,i*.28,2.35,-1.8,.281,.057,.91,-.28);
+  prop(orb,color,i*.28,2.225,-2.23,.143,.15,.042)
+ }
+ for(let j=0;j<3;j++){
+  const x=1.1+j*.29;
+  prop(can,[red,gold,dark][j],x,1.19,-1.34,.19,.34,.19);
+  prop(new T.ConeGeometry(.14,.21,12),red,x,1.46,-1.34,1,1,1);
+  box(cream,x,1.2,-1.44,.13,.09,.01);
+  prop(can,oak,-x,1.15,-1.29,.26,.27,.26);
+  for(let k=-1;k<=1;k++)prop(orb,k?0x74ac4b:0x3e8659,-x+k*.068,1.37,-1.29,.062,.17,.07,0,-k*.63)
+ }
+ for(const {g,c,ms} of batches.values()){
+  const m=new T.InstancedMesh(g,materials.get(c),ms.length);ms.forEach((a,i)=>m.setMatrixAt(i,a));m.castShadow=m.receiveShadow=true;shop.add(m)
+ }
+ function sign(parent,title,w,h,x,y,z,front=true){
+  const board=document.createElement('canvas');board.width=768;board.height=Math.round(768*h/w);
+  const c=board.getContext('2d');c.fillStyle='#123c40';c.fillRect(0,0,768,board.height);
+  c.strokeStyle='#f9bd62';c.lineWidth=6;c.strokeRect(8,8,752,board.height-16);
+  c.font='bold '+Math.floor(board.height*.55)+'px Microsoft YaHei, sans-serif';c.fillStyle='#fff0bf';c.textAlign='center';c.textBaseline='middle';
+  c.fillText(title,384,board.height*.53,702);
+  const map=new T.CanvasTexture(board);map.colorSpace=T.SRGBColorSpace;
+  const a=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,toneMapped:false}));
+  a.rotation.y=front?PI:0;a.position.set(x,y,z);parent.add(a)
+ }
+ sign(shop,'✦  潮 汐 小 铺  ✦',3.02,.58,0,2.82,-2.04);
+ sign(shop,'渔获回收  ·  口粮  ·  树苗  ·  烟花',2.8,.38,0,.55,-1.64);
+ const lamp=new T.PointLight(0xffd698,6,5);lamp.position.set(0,1.83,-1.88);shop.add(lamp);
+ const keeper=avatar.createGuest('otter','店主 · 小满');register(keeper.root,'shop');
+ sign(shop,'小 满 的 海 边 苗 圃',2.32,.32,0,1.89,1.69,false);
+ const trees=[];
+ function plant(i){
+  const tree=new T.Group();tree.position.set(35.98+i*1.06,0,6.04);scene.add(tree);
+  const trunk=new T.Mesh(can,materials.get(oak));trunk.scale.set(.13,1,.13);trunk.position.y=.47;tree.add(trunk);
+  for(let k=-1;k<=1;k++){
+   const a=new T.Mesh(orb,materials.get(k?0x3e8659:0x74ac4b));a.position.set(k*.2,1.31-Math.abs(k)*.24,0);
+   a.scale.set(.28,.4,.31);tree.add(a)
+  }
+  const fruit=new T.InstancedMesh(orb,materials.get(i%2?gold:red),7);
+  for(let j=0;j<7;j++){
+   const a=2.4*j+i;
+   temp.position.set(.33*sin(a),1.04+.34*(j/7)+.1*cos(a),.23+.028*cos(a));
+   temp.scale.setScalar(.036+.01*sin(j));temp.updateMatrix();fruit.setMatrixAt(j,temp.matrix)
+  }
+  tree.add(fruit);
+  sign(tree,'小树 0'+(i+1),.57,.18,0,.65,.13,false);trees.push(tree)
+ }
+ const flock=hotspots.filter(o=>o.userData.hotspot==='bird'&&o.name==='Black-tailed gull').slice(0,3).map(src=>{
+  const a=new T.Group();for(const c of src.children)a.add(c.clone());a.visible=false;scene.add(a);return a
+ });
+ const walker=hotspots.find(o=>o.name==='Tide-line gull');
+ const landed=flock.map(()=>{
+  const root=new T.Group();scene.add(root);root.visible=false;
+  for(const child of walker.children)if(['Scapula','Webbed foot'].includes(child.name))root.add(child.clone());
+  const breast=root.getObjectByName('Scapula'),head=root.getObjectByName('Head');
+  const feet=root.children.filter(m=>m.name==='Webbed foot'),wings=breast.children.filter(m=>m.name==='Layered coverts');
+  root.scale.setScalar(1.24);
+  return {root,breast,head,feet,wings}
+ });
+ const crumbMat=new T.MeshBasicMaterial({color:0xffdb84}),crumbs=new T.InstancedMesh(orb,crumbMat,24);
+ crumbs.frustumCulled=false;crumbs.visible=false;scene.add(crumbs);
+ const center=7.5,targetZ=-1.36;
+ function feed(t){
+  crumbs.visible=t<8;
+  for(let i=0;i<24;i++){
+   const f=clamp((t-i*.024)/.75),x=center+.17*(1-f)+f*1.13*sin(i*2.4),z=.95+(targetZ-.95+.47*cos(i*1.37))*f;
+   const y=(1-f)*(ocean.ground(center,1.45)+1.27)+f*(ocean.ground(x,z)+.044)+2.8*f*(1-f);
+   temp.position.set(x,y,z);temp.rotation.set(0,i,i);temp.scale.setScalar(f>0&&t<4+i*.16?.037:0);
+   temp.updateMatrix();crumbs.setMatrixAt(i,temp.matrix)
+  }
+  crumbs.instanceMatrix.needsUpdate=true;
+  flock.forEach((a,i)=>{
+   const u=t-i*.46,approach=1-ease(u/3.65),leave=ease((u-7)/3.55),k=approach+leave,side=i-1;
+   const x=center+side*1.05+side*6*k+.18*sin(u*2),z=targetZ-.33*cos(i*2)-k*10;
+   const peck=(1-k)*Math.max(0,sin(u*5+i))**3;
+   const {root,breast,head,feet,wings}=landed[i],onSand=u>=3.25&&u<7.42;
+   root.visible=onSand;
+   if(onSand){
+    const stretch=clamp(k*22),step=.5+.5*sin(u*8),turn=PI*ease((u-6.46)/.91);
+    root.position.set(x,ocean.ground(x,z)+.008,z);root.rotation.y=turn-side*.86+.28*sin(u*3+i);
+    breast.position.y=.177-.046*peck+.006*step;breast.rotation.x=peck*.72;
+    head.rotation.set(.64*peck,.25*cos(u*4),0,'YXZ');
+    for(let j=0;j<2;j++){
+     const dir=j?1:-1;
+     feet[j].position.set(dir*.038,.017*(j?step:1-step),.027+dir*.032*sin(u*8));
+     wings[j].position.set(dir*(.068+.071*stretch),.018+.033*stretch,0);
+     wings[j].rotation.set(.03,dir*(.11+stretch),dir*stretch*.44,'ZXY')
+    }
+   }
+   a.visible=!onSand&&u>=0&&leave<1;a.rotation.set(.48*peck-.15*leave,PI*ease((u-6.45)/1.25)-side*.4,.27*k*sin(u),'YXZ');
+   a.position.set(x,Math.max(.09,ocean.ground(x,z))+.27+3.4*k+.12*sin(u*5)**2-.095*peck,z)
+  })
+ }
+ const flare=document.createElement('canvas');flare.width=flare.height=64;
+ const paint=flare.getContext('2d'),shine=paint.createRadialGradient(32,32,0,32,32,32);
+ for(const [r,a] of [[0,1],[.18,1],[.38,.38],[1,0]])shine.addColorStop(r,'rgba(255,255,255,'+a+')');
+ paint.fillStyle=shine;paint.fillRect(0,0,64,64);
+ const sparkMap=new T.CanvasTexture(flare);
+ const sparks=[0xff6851,0x5cffe3,0xffcc54].map(color=>{
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(150*3*5),3));
+  const p=new T.Points(g,new T.PointsMaterial({color,map:sparkMap,size:.27,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));
+  p.frustumCulled=false;p.visible=false;scene.add(p);return p
+ });
+ function fireworks(t){
+  sparks.forEach((p,i)=>{
+   const u=t-i*1.21,b=u-1.3;p.visible=u>0&&b<2.5;if(!p.visible)return;
+   const pos=p.geometry.attributes.position;
+   for(let j=0;j<150;j++){
+    const a=j*2.39996,v=j/75-1,h=Math.sqrt(1-v*v);
+    for(let l=0;l<5;l++){
+     const lag=b-l*.033,r=(1-Math.exp(-Math.max(0,lag)*1.55))*(3.3+.76*sin(j));
+     pos.setXYZ(j*5+l,center+(i-1)*4+r*h*cos(a),lag<0?.7+(7+i)*clamp((u-j*.001)/1.3):7.7+i+r*v-1.15*lag*lag,-12+r*h*sin(a))
+    }
+   }
+   pos.needsUpdate=true;p.material.opacity=1-ease((b-1.1)/1.3)
+  })
+ }
+ let active='',since=0;
+ function start(kind,t){
+  if(active||kind==='food'&&!flock.length)return false;
+  active=kind;since=t;return true
+ }
+ function update(t,dt,env,player,owned,now){
+  const distance=Math.hypot(player.x-X,player.z-Z);
+  keeper.root.visible=distance<33;
+  if(keeper.root.visible)keeper.update(X,Y+.16,Z-.37,0,'stand',0,t,dt,{yaw:distance<6?Math.atan2(player.x-X,Math.max(1,Z-player.z)):0,gesture:'wave',greetPhase:(t%7)/1.75,hideName:true});
+  lamp.intensity=2.7+7*(env.night||0);
+  while(trees.length<owned.length)plant(trees.length);
+  trees.forEach((a,i)=>{
+   a.visible=i<owned.length;if(!a.visible)return;
+   a.position.y=ocean.ground(a.position.x,a.position.z);
+   a.scale.setScalar(.15+.85*ease((now-owned[i].at)/1400))
+  });
+  if(active){
+   const u=t-since,food=active==='food';if(food)feed(u);else fireworks(u);
+   if(u>(food?11.6:6.3))active=''
+  }
+ }
+ return {update,start,near:p=>p.z<=2.4&&Math.hypot(p.x-X,p.z-2.2)<3.75,
+  counter:[X,-1.28,1.59,PI,.05,'stand'],shore:fire=>[center,1.45,1.59,0,fire?.35:-.36,'stand'],
+  garden:i=>[35.98+i*1.06,8.56,1.59,0,-.32,'stand']}
+}

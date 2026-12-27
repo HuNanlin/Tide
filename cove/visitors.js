@@ -1,5 +1,6 @@
 // All peers use metres in the same scene. One open EventSource owns one seat.
 export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clock,onGreet,onSupport,onClub,solo=false}){
+ const bySeat=new Map(beachClub.seats.map(s=>[s.id,s]));
  const peers=new Map(),clamp=T.MathUtils.clamp;
  let channel,id='',token='',previous=0,sent='',last=-99,pending=false,first=true;
  let tableUser=null,restoring=false;
@@ -82,7 +83,7 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
   if(!id)return;
   const dt=clamp(t-previous,0,.12),k=1-Math.exp(-dt*15);previous=t;
   for(const [key,g] of peers){
-   const p=g.p,spot=beachClub.seats[p.seat],x=g.x,z=g.z;
+   const p=g.p,spot=bySeat.get(p.seat),x=g.x,z=g.z;
    g.x+=(p.x-g.x)*k;g.z+=(p.z-g.z)*k;
    const d=p.angle-g.yaw;g.yaw+=Math.atan2(Math.sin(d),Math.cos(d))*k;
    const moved=Math.hypot(g.x-x,g.z-z),h=surface(g.x,g.z);

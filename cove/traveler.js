@@ -611,12 +611,14 @@ export function traveler(T,scene,path,house,nature){
     sectors.get(cell).push(b);
    }
  }
+ const clubFloor=path.clubFloor??1.30;
  const fixtures=house.colliders.filter(a=>a[3]-a[2]<.36||a[1]-a[0]<.36||a[2]>16.63);
  function obstruction(x,y,z,door){
   if(y<path.surface(x,z)+.16)return true;
+  if(x>36.44&&x<40.96&&z>2.28&&z<5.53&&y<5.25)return true;
   // Keep the shoulder boom below the club's lintels and out of its eaves.
-  if(x>11.28&&x<41.72&&z>11.79&&z<29.21&&y>7.26)return true;
-  if(x>11.8&&x<41.2&&(Math.abs(z-18.26)<.18||Math.abs(z-22.74)<.18)&&y>6.46)return true;
+  if(x>11.28&&x<41.72&&z>11.79&&z<29.21&&y>clubFloor+3.05)return true;
+  if(x>11.8&&x<41.2&&(Math.abs(z-18.26)<.18||Math.abs(z-22.74)<.18)&&y>clubFloor+2.25)return true;
   if(y>17.9&&y<19.26&&(x+41)**2+(z+3)**2<2.23**2)return true;
   if(z>6.27&&z<17.9&&x> -5.26&&x<5.77&&y>4.28)return true;
   if(z>6.16&&y>1.77&&y<5.3){
@@ -700,7 +702,7 @@ export function traveler(T,scene,path,house,nature){
     target.x=lerp(target.x,base.x,aperture);
    }
   }
-  if(clubbed)dest.y=Math.min(6.95,dest.y);
+  if(clubbed)dest.y=Math.min(clubFloor+2.74,dest.y);
   // Hold a gentle downhill view when the ground rises behind the player.
   // Sampling the complete sightline handles the convex shoulder of the hill.
   if(x< -23&&x> -35.8){

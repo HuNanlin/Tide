@@ -745,6 +745,54 @@ export function headland(T,scene,ocean,register){
   instance('花径 · 青叶',nearLeaf,leaves,simpleLeaf);
   instance('花径 · 郁金香',nearBloom,petals,simpleBloom);
  }
+
+ // Hover over the actual flower heads. Keep a local seed so the rest of
+ // the garden remains unchanged when the sampling density changes.
+ const motes=[],phases=[];
+ seed=9321;
+ function scatter(rows){
+  for(let i=0;i<rows.length;i+=9){
+   const [x,y,z,,h]=rows[i];
+   motes.push(x,y+.64*h+.06+rand()*.53,z);
+   phases.push(tau*rand(),.63+.73*rand(),rand());
+  }
+ }
+ scatter(blooms);
+ for(const {petals} of beds.values())scatter(petals);
+ const swarm=new T.BufferGeometry();
+ swarm.setAttribute('position',new T.Float32BufferAttribute(motes,3));
+ swarm.setAttribute('phase',new T.Float32BufferAttribute(phases,3));
+ const fireflies=new T.Points(swarm,new T.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  uniforms:{seconds,night:lampLevel},
+  vertexShader:`
+   uniform float seconds,night;
+   attribute vec3 phase;
+   varying float glow;
+   varying vec3 tint;
+   void main(){
+    float u=seconds*phase.y+phase.x;
+    vec3 p=position+vec3(.29*sin(u),.092*sin(1.43*u)+.064*cos(.69*u),.22*cos(.87*u+phase.z));
+    vec4 view=modelViewMatrix*vec4(p,1.);
+    float d=max(.1,-view.z);
+    gl_Position=projectionMatrix*view;
+    float pulse=.5+.5*cos(1.91*u+.47*sin(.47*u));
+    glow=night*(.135+.865*pulse*pulse)*(1.-smoothstep(12.,34.,d))*smoothstep(.24,1.,d);
+    tint=mix(vec3(.58,1.,.29),vec3(1.,.78,.27),phase.z);
+    gl_PointSize=clamp(109./d,7.,50.);
+   }
+  `,
+  fragmentShader:`
+   varying float glow;varying vec3 tint;
+   void main(){
+    vec2 uv=gl_PointCoord-.5;
+    float r=dot(uv,uv);
+    float core=exp(-389.*r);
+    gl_FragColor=vec4(mix(tint,vec3(1.,1.,.79),core),glow*(1.3*core+.37*exp(-30.*r)));
+   }
+  `
+ }));
+ fireflies.name='花间流萤';fireflies.visible=false;world.add(fireflies);
  seed=gardenSeed;
  const blade=ribbons();
  for(let i=0;i<6;i++){
@@ -830,7 +878,7 @@ export function headland(T,scene,ocean,register){
   seconds.value=t;wind.value=env.wind||.5;
   const dark=max(0,min(1,(env.night-.055)/.75));
   glass.emissiveIntensity=dark*2.12;
-  lampLevel.value=dark;
+  lampLevel.value=dark;fireflies.visible=dark>.035;
   lanternMat.color.setRGB(.91+dark*1.96,.92+dark*.27,.90-dark*.44);
   halo.visible=dark>.02&&!env.low;halo.material.uniforms.dim.value=dark;
   picnicMat.emissiveIntensity=dark*.211;

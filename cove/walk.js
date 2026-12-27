@@ -202,5 +202,5 @@ export function shorelinePaths(ocean,house,nature,state,resort,marina,cape){
  function sand(x,z,t){
   return !(x< -7.4&&z>Math.min(-1.1,ocean.coast(x)+3.75))&&z<6.6&&z>ocean.shore(x,t)+.018&&!ocean.inPool(x,z)&&!deck(x,z)&&!stairs(x,z)&&!pier(x,z)&&allowed(x,z);
  }
- return {step,allowed,surface,route,intersect,deck,pier,stairs,sand};
+ return {clubFloor:cape?.clubFloor,step,allowed,surface,route,intersect,deck,pier,stairs,sand};
 }

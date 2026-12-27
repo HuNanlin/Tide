@@ -119,7 +119,7 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
  const ranks=['3','4','5','6','7','8','9','10','J','Q','K','A','2','小王','大王'];
  const tile=i=>i<27?'一二三四五六七八九'[i%9]+'万筒条'[Math.floor(i/9)]:'东南西北中发白'[i-27];
  let live=true,ac,voice=!!gameCalls(),sound=true,drawer='',heard='',lastCue=0;
- let recording,loading,playing;
+ let recording,loading,playing,deferred;
  function unlock(){
   if(!sound||!globalThis.AudioContext)return;
   try{
@@ -127,12 +127,13 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
    if(!loading&&gameCalls()){
     loading=true;
     const bytes=Uint8Array.from(atob(gameCalls()),x=>x.charCodeAt(0));
-    ac.decodeAudioData(bytes.buffer).then(b=>{recording=b}).catch(()=>{voice=false;feedback='语音包暂不可用';refresh()})
+    ac.decodeAudioData(bytes.buffer).then(b=>{recording=b;if(deferred&&now()-deferred.at<1200)speak(deferred.index,deferred.side);deferred=null}).catch(()=>{voice=false;feedback='语音包暂不可用';refresh()})
    }
   }catch{}
  }
  function speak(index,side){
-  if(!voice||!recording||index==null||!ac)return;
+  if(!voice||!sound||index==null||!ac)return;
+  if(!recording){deferred={index,side,at:now()};return}
   const src=ac.createBufferSource(),gain=ac.createGain(),t=ac.currentTime+.045;
   const pan=ac.createStereoPanner?.();if(pan){pan.pan.value=[0,.36,0,-.36][side];pan.connect(ac.destination)}
   if(playing){playing.gain.gain.setTargetAtTime(0,t-.035,.009);playing.src.stop(t)}
@@ -173,6 +174,10 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
   if(playing&&(!prev?.round||prev.round!==r.round||prev.serial!==r.serial||r.members.some((m,i)=>m.id!==prev.members[i]?.id)))seatPlayers(r);
   const g=r?.game,e=g?.events?.at(-1);
   if(!playing||prev?.round!==r.round){drawer='';heard='';lastCue=0}
+  if(g?.kind==='mahjong'&&r.status==='playing'){
+   if(g.phase==='exchange'&&(prev?.round!==r.round||!prev?.game))speak(35,0);
+   if(g.phase==='lack'&&prev?.game?.phase==='exchange')speak(36,0)
+  }
   if(!e)return;
   const id=[r.serial,r.round,e.step,e.action].join('/');
   if(id!==heard){
@@ -409,7 +414,7 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
     if(!selected.length)feedback='建议不出'
    }
    if(k==='offer')return act(g.options[i]);
-   if(k==='pass')return act({op:'pass'});
+   if(k==='pass'){if(g.kind==='mahjong')speak(34,0);return act({op:'pass'})}
    if(k==='play')return act({op:'play',cards:selected.map(j=>g.hand[j])});
    if(k==='exchange')return act({op:'exchange',tiles:selected.map(j=>g.hand[j])});
    if(k==='discard')return act({op:'discard',tile:g.hand[selected[0]]})

@@ -319,7 +319,7 @@ export function createNature(T, scene, ocean, register) {
   // Noise in world space makes neighbouring basalt fragments feel related,
   // while large shapes, angles and surface strata vary from stone to stone.
   const poolRim=[];
-  const beachStrip=(x,z)=>x>9.38&&x<31.8&&z>-3.65&&z<6.54;
+  const beachStrip=(x,z)=>x>9.38&&x<43.3&&z>-4.1&&z<6.54;
   function rocks(){
     seed=4077780695;
     // Bake one seamless relief atlas for all three world-space projections.
@@ -524,7 +524,7 @@ export function createNature(T, scene, ocean, register) {
         const px=x+cos(a)*d;
         // The west beach trail passes just inland of the outcrop.
         const pz=z+sin(a)*d*(x===-10.4?.51:.79);
-        if(beachStrip(px,pz)||px>9&&px<32&&pz>-4.5&&pz<6.8)continue;
+        if(beachStrip(px,pz)||px>9&&px<43&&pz>-4.5&&pz<6.8)continue;
         const radius=size*(i===0?1:i<=2?r(.50,.79):r(.11,.56));
         const sx=radius*r(.91,1.58),sz=radius*r(.47,.82);
         const lip=i%5===1||i%6===0;
@@ -913,23 +913,7 @@ export function createNature(T, scene, ocean, register) {
           c.clone().lerp(color(0x96a467),.23*(1-ds)).multiplyScalar(1.27)]);
       }
     }
-    // Stagger small evergreen stands along the curved edge of the sand.
-    // No root or overhanging spray enters the aisle or a mat's exit point.
-    seed=926131;
-    for(let i=0;i<138;i++){
-      const x=r(31.58,37.6),z=r(-4.5,10.55),y=ground(x,z);
-      if(y<.21||x<32.1+.46*cos(1.66*z)&&z<5.5)continue;
-      const extent=r(.63,1.41)*(.58+.42*smooth(31.3,34.5,x));
-      const hue=mixColor(0x334f40,0x97a05b,r(.04,.87));
-      for(let j=0;j<11;j++){
-        const angle=j*2.4,ds=Math.sqrt(rnd()),u=x+cos(angle)*ds*extent,v=z+.78*sin(angle)*ds*extent;
-        const h=extent*r(.66,1.06),w=h*r(.93,1.67);
-        if(u-.6*w<31.1&&v<6.5)continue;
-        const b=ground(u,v);
-        thickets.push([u,b+.29*h,v,w,h,w,tilt(r(-.44,.44),angle,r(-.64,.64)),
-          hue.clone().multiplyScalar((.68+.49*smooth(.71,3,b))*r(.87,1.2))]);
-      }
-    }
+    // Leave the extended lounger aisle and seaward shop façade clear.
     // Clusters of rosemary and sea buckthorn trace the contour instead of
     // dotting the bluff with evenly spaced, identical tussocks.
     seed=29105;
@@ -956,7 +940,7 @@ export function createNature(T, scene, ocean, register) {
     }
     seed=beforeScrub;
     const shrub=foliageMotion(new T.MeshLambertMaterial({map:leafMap,alphaTest:.42,side:T.DoubleSide}),false);
-    batchInstances('Olive thickets',new T.PlaneGeometry(1,1),shrub,thickets.filter(([x,y,z])=>x< -15||x>45||z<.5),false);
+    batchInstances('Olive thickets',new T.PlaneGeometry(1,1),shrub,thickets.filter(([x,y,z])=>x< -15||x>45||x<9.38&&z<.5),false);
     const frond=foliageMotion(new T.MeshLambertMaterial({map:pineSpray(),alphaTest:.26,side:T.DoubleSide}),false);
     batchInstances('Black pine needles',new T.PlaneGeometry(1,1),frond,sprays,true);
     seed=3094279301;

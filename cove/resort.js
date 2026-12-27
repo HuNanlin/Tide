@@ -169,7 +169,7 @@ export function resort(T,scene,ocean,register){
  function restingPlace(x,z,mat,side,scheme){
   const [ink,edge]=scheme,seatY=mat?.035:.37,recline=mat?.07:.56;
   const y=ground(x,z),bed=new Batch();
-  const seat={id:seats.length,kind:mat?'mat':'chair',x,z,seatY,height:seatY,recline,
+  const seat={id:seats.length<18?seats.length:seats.length+26,kind:mat?'mat':'chair',x,z,seatY,height:seatY,recline,
    approach:{x:x+side*(mat?.94:.86),z:z-.09}};
   seats.push(seat);
   const half=mat?.478:.37;
@@ -235,6 +235,110 @@ export function resort(T,scene,ocean,register){
   restingPlace(x+3.88,z,true,1,schemes[(k+1)%4]);
   parasol(x+.95,z+.39,...schemes[k],row*3+column);
  }
+ // 18–43 belong to the pier, cottage and headland. Keep those ids stable.
+ for(let row=0;row<2;row++){
+  const x=31.7+row*.46,z=.75+row*3.9,k=row?0:3;
+  restingPlace(x,z,false,-1,schemes[k]);
+  restingPlace(x+1.90,z,false,1,schemes[k]);
+  parasol(x+.95,z+.39,...schemes[k],6+row);
+ }
+ // Open kiosk faces the sea. Leave room between the last chair and counter.
+ colliders.push([36.55,40.85,2.33,5.45]);
+
+ // Sea glass lanterns. Cables stop short of the projection cone and the
+ // shop entrance. The lower lamps cast coloured light along the sand.
+ const glass=new Batch(),spill=new Batch(),centres=[],hues=[];
+ const palette=[0xff446c,0xffb756,0xffe8a8,0x2ef6c1,0x44b9ff,0xbc82ff,0xff6492,0xffca74];
+ const enamel=0x16444a,globe=new T.SphereGeometry(1,8,5);
+ function lantern(x,y,z,c,r){
+  const h=r*1.22,tint=C(c);
+  glass.shape(globe,tint,x,y,z,r,h,r);
+  for(const side of [-1,1])wood.shape(post,brass,x,y+side*h*.91,z,r*.48,r*.29,r*.48);
+  centres.push(x,y,z);hues.push(tint.r,tint.g,tint.b);
+ }
+ function wash(x,z,c,r){
+  let last;
+  for(const f of [0,.25,.53,.8,1]){
+   const start=spill.pos.length/3,tint=C(c,(1-f*f)**3);
+   for(let j=0;j<18;j++){
+    const a=PI*j/9,u=x+r*f*cos(a),w=z+r*f*sin(a);
+    spill.add(V(u,ground(u,w)+.019,w),tint);
+    if(!f)continue;
+    const k=(j+1)%18;
+    spill.idx.push(start+j,last+j,start+k,last+j,last+k,start+k);
+   }
+   last=start;
+  }
+ }
+ let index=0;
+ function pole(x,z){
+  const y=ground(x,z),tip=4.72;
+  colliders.push([x-.059,x+.059,z-.059,z+.059]);
+  wood.shape(post,oak,x,(tip+y)/2,z,.049,tip-y+.1,.049);
+  wood.shape(post,enamel,x,y+.34,z,.083,.75,.083);
+  for(const h of [y+.076,y+.66,tip-.11,tip+.072])wood.shape(post,brass,x,h,z,.089,.053,.089);
+  const c=palette[(3*index++)%palette.length];
+  glass.shape(post,c,x,y+.49,z,.086,.27,.086);
+  lantern(x,tip+.218,z,0xffd794,.111);
+  wash(x,z,c,1.71);
+  return V(x,tip,z);
+ }
+ function cord(a,b){
+  const count=Math.ceil(a.distanceTo(b)/.445),dip=.36;
+  let prev=a;
+  for(let j=1;j<=count;j++){
+   const t=j/count,pt=a.clone().lerp(b,t);
+   pt.y-=4*dip*t*(1-t);
+   wood.bar(prev,pt,.01,enamel);prev=pt;
+   if(j===count)break;
+   const {x,y,z}=pt,middle=j===Math.ceil(count/2);
+   const drop=middle?.23:.094,r=middle?.119:.057;
+   wood.shape(pin,enamel,x,y-drop/2,z,.011,drop,.011);
+   lantern(x,y-drop-r,z,palette[index++%palette.length],r);
+  }
+ }
+ const rear=[10.41,15.74,21.11,26.96,31.24,35.57].map(x=>pole(x,6.23));
+ for(let j=1;j<rear.length;j++)cord(rear[j-1],rear[j]);
+ const left=pole(10.41,-.87),mid=pole(15.74,-.87),right=pole(35.57,-.87);
+ cord(left,rear[0]);cord(left,mid);cord(mid,pole(21.11,-.87));
+ cord(right,rear.at(-1));cord(right,pole(30.46,-.87));
+ // A small night light sits beside each pair, visible from a reclined seat.
+ for(let i=0;i<canopies.length;i++){
+  const {x,z}=canopies[i].position,y=ground(x,z);
+  const c=palette[(i*3+1)%palette.length];
+  wood.shape(post,enamel,x,y+.544,z+.173,.076,.062,.076);
+  lantern(x,y+.65,z+.173,c,.076);
+  wash(x,z,c,2.44);
+  // The two removable parasols face the screen and have no pendants.
+  if(i%3===2)continue;
+  for(let j=0;j<6;j++){
+   const a=j*PI/3+.17*i,u=x+1.605*cos(a),w=z+1.605*sin(a),h=canopies[i].position.y-.62;
+   wood.shape(pin,bronze,u,h-.096,w,.012,.201,.012);
+   lantern(u,h-.219,w,palette[(i*2+j+2)%palette.length],.039);
+  }
+ }
+ const jewels=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
+ const spillMat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide});
+ const reflections=spill.mesh('Lantern light on sand',spillMat);
+ reflections.castShadow=reflections.receiveShadow=false;
+ glass.mesh('Sea glass lanterns',jewels).castShadow=false;
+ const glowGeo=new T.BufferGeometry();
+ glowGeo.setAttribute('position',new T.Float32BufferAttribute(centres,3));
+ glowGeo.setAttribute('color',new T.Float32BufferAttribute(hues,3));
+ const halo=new T.Points(glowGeo,new T.ShaderMaterial({
+  uniforms:{dim:{value:0}},transparent:true,depthWrite:false,vertexColors:true,blending:T.AdditiveBlending,
+  vertexShader:`varying vec3 tint; void main(){
+   vec4 p=modelViewMatrix*vec4(position,1.);
+   gl_Position=projectionMatrix*p;
+   gl_PointSize=clamp(470./max(-p.z,.01),5.,150.);
+   tint=color;
+  }`,
+  fragmentShader:`uniform float dim; varying vec3 tint; void main(){
+   vec2 q=gl_PointCoord-.5; float d=dot(q,q);
+   gl_FragColor=vec4(tint,dim*(.57*exp(-67.*d)+.24*exp(-18.*d)));
+  }`
+ }));
+ halo.name='Lantern glow';group.add(halo);
  wood.mesh('Teak frames, brass hardware and beach tables',timber);
  const shadeGeo=new T.BufferGeometry();
  shadeGeo.setAttribute('position',new T.Float32BufferAttribute(shadePos,3));
@@ -250,7 +354,14 @@ export function resort(T,scene,ocean,register){
   }
   return match;
  }
- function update(t,screening=false){
+ function update(t,screening=false,env={}){
+  const night=Math.min(1,(env.night||0)*1.5+(env.dusk||0)*.28);
+  halo.visible=reflections.visible=night>.025;
+  halo.material.uniforms.dim.value=night;
+  spillMat.opacity=night*.29;
+  jewels.color.setScalar(.38+night*1.13);
+  cotton.emissive.setRGB(night*.033,night*.019,night*.011);
+  timber.emissive.setRGB(night*.017,night*.007,night*.002);
   for(let i=0;i<canopies.length;i++){
    const o=canopies[i];o.visible=o.userData.frame.visible=!(screening&&i%3===2);o.rotation.z=.006*sin(.93*t+i)+.002*cos(t*1.63);
   }

@@ -248,15 +248,15 @@ nav{width:min(95vw,375px);justify-content:space-around;padding:4px 8px}nav butto
 #chest:hover,#returnClub.turn{background:#f6dfaa;color:#20453f}
 #ui:has(#panel:not([hidden])) :is(#returnClub,#chest){display:none}
 #toast{z-index:9}
-#panel:is([data-page=chest],[data-page=club]){
+#panel:is([data-page=chest],[data-page=shop],[data-page=club]){
  --paper:#fff6df;--sea:#183e3f;--honey:#ffdfa6;--pine:#24534e;
  z-index:6;top:50%;bottom:auto;left:50%;right:auto;transform:translate(-50%,-50%);
  max-height:calc(100dvh - 40px);width:min(620px,95vw);max-width:calc(100% - 20px);padding:0;
  background:radial-gradient(ellipse at 32% 0,#345957,#133536 60%,#102b30);box-shadow:0 22px 80px #041c2066;
  scrollbar-width:thin;overscroll-behavior:contain;animation:none;touch-action:pan-y;
 }
-#panel[data-page=chest]{width:415px;background:linear-gradient(122deg,#fff9eb,#f2e3c7);color:#284e49}
-#panel:is([data-page=chest],[data-page=club]) #close{z-index:3;top:9px;right:10px;background:#81988825}
+#panel:is([data-page=chest],[data-page=shop]){width:448px;background:linear-gradient(122deg,#fff9eb,#f2e3c7);color:#284e49}
+#panel:is([data-page=chest],[data-page=shop],[data-page=club]) #close{z-index:3;top:9px;right:10px;background:#81988825}
 .chestPaper,.clubPaper{padding:22px 25px;letter-spacing:.03em}
 :is(.chestPaper,.clubPaper)>small{font:11px/1.7 Georgia,"Microsoft YaHei",serif;letter-spacing:.16em;opacity:.75}
 #panel :is(.chestPaper,.clubPaper) h2{margin:5px 30px 15px 0;font:600 clamp(16px,3.4vw,21px)/1.45 "STSong","SimSun",serif;letter-spacing:.08em}
@@ -454,3 +454,34 @@ nav{width:min(95vw,375px);justify-content:space-around;padding:4px 8px}nav butto
  .mjRoom.live .mjSeat.d0{bottom:-1%;left:1%}.mjRoom.live .mjSets{font-size:10px;gap:1px}.mjRoom.live .mjMini{--pip:13px}
  .mjRoom.live .mjLatest{right:3%;bottom:-1%}
 }
+
+.bayPaper .bayMoney{display:flex;gap:6px;align-items:center;font-weight:700;color:#8b4719;font-variant-numeric:tabular-nums}
+.bayMoney i{font:700 13px/24px serif;text-align:center;border-radius:50%;width:24px;color:#86481a;background:#ffce65;box-shadow:inset 0 0 0 2px #d28c36}
+.bayPaper button{min-width:0;padding:0}
+.bayPaper button:disabled{opacity:.57;cursor:default}
+.bayPaper .pale,.shopTabs button{background:#24574f13!important;color:#24574f!important}
+.bayStock,.shopTabs{display:flex;gap:6px;margin:14px 0}
+.bayStock button,.shopTabs button{flex:1;color:#24574f;background:#fff9e9;border-radius:12px;font-size:12px;padding:9px 2px}
+.bayStock button{display:flex;align-items:center;flex-direction:column;gap:5px;border:1px solid #d8b98a66}
+.bayStock b{white-space:nowrap}
+.bayStock svg{width:31px;height:31px}
+.shopTabs .here,.bayLine button,.bayCode button{background:#1b5750!important;color:#fff5dd!important}
+.shopTabs button,.bayLine button,.bayCode button{border-radius:21px;padding:9px 12px;min-height:41px;font-size:13px}
+.bayLine,.bayCode{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #a6885d44}
+.bayLine button,.bayCode button{flex:none;margin-left:auto}
+.bayLine svg{width:43px;flex:none;color:#b25f37}
+.bayLine div{min-width:0}
+.bayLine small,.bayPaper .saveHint{display:block;line-height:1.6;color:#557166;letter-spacing:0;font:12px/1.6 sans-serif}
+.bayPaper .saveHint{margin-top:12px}
+.grade{display:inline-block;padding:1px 5px;margin-left:6px;font:11px/1.4 sans-serif;border-radius:10px;background:#617c7214;color:#507367}
+.grade.g1{background:#d4e6fa;color:#225e89}.grade.g2{background:#ffe18c;color:#7f440e}
+.storageGrid button.g2{border-color:#edba5c;background:#ffefbb}.storageGrid button.g1{border-color:#7cadd6;background:#eaf6ff}
+.bayPaper .storageGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.storageGrid .grade{margin:0;font-size:10px;letter-spacing:0;padding:0 2px}
+.bayPaper .storageGrid svg{width:52%}
+.bayPaper .storageGrid button{aspect-ratio:auto;min-height:64px;padding:3px 0}
+.bayPaper .bar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.bayConfirm{margin:22px 0}.bayConfirm strong{display:block;margin-top:6px}
+.bayReceipt{background:#d7e7cd;padding:10px;font-size:13px;border-radius:8px;margin:9px 0}
+.bayPaper button:enabled:is(:hover,:focus-visible){box-shadow:0 0 0 2px #d79643}
+@media(max-width:430px){.bayStock button,.bayCode code{font-size:11px}.bayCode button,.bayLine button{font-size:12px;padding:8px}.bayLine svg{width:32px}.bayPaper section{padding:9px 0}.bayPaper .bar button{padding:8px 10px}.bayPaper .storageGrid small{font-size:9px;letter-spacing:0}}

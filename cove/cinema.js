@@ -1,5 +1,5 @@
 // East beach outdoor screening. The same Beijing-time slot is used on every client.
-export function beachCinema(T,scene,ocean,avatar,register){
+export function beachCinema(T,scene,ocean,avatar,register,renderer){
  const films=[
   ['鲁布和曼迪游康尼岛','01831480','00694289',1903],
   ['火车大劫案','00000765','00694220',1903],
@@ -43,18 +43,29 @@ export function beachCinema(T,scene,ocean,avatar,register){
  const screen=item(drape,new T.PlaneGeometry(6,4),new T.MeshBasicMaterial({map,toneMapped:false}),0,-2.1,.04);
  register(screen,'cinema');
  const light=new T.PointLight(0xffbd78,8,7,2);light.position.set(0,3.6,1);lights.add(light);
+ // The screen is permanent. A telescoping lighting bridge is installed at dusk.
+ const bridge=new T.Group();root.add(bridge);
+ for(const side of [-1,1]){
+  beam(bridge,side*3.49,2.73,.45,.096,5.46,.096,gold);
+  beam(bridge,side*3.49,.09,.45,.52,.18,.52,ink);
+  beam(bridge,side*3.49,5.21,.45,.11,.84,.11,ink).rotation.z=side*.81
+ }
+ beam(bridge,0,5.47,.45,7.46,.12,.12,gold);
+ for(let i=-3;i<=3;i++){
+  beam(bridge,i,5.33,.45,.24,.21,.22,ink);
+  item(bridge,bulb,lit,i,5.28,.58).scale.setScalar(1.55)
+ }
  const crew=[];
  function stage(t,dt,p){
-  if(!crew.length)for(const [a,b] of [['otter','阿澜'],['bunny','月白']])crew.push(avatar.createGuest(a,b));
+  if(!crew.length)for(const [a,b] of [['otter','阿澜'],['bunny','月白'],['panda','阿竹']])crew.push(avatar.createGuest(a,b));
   for(const [j,v] of crew.entries()){
    const side=j?1:-1,walk=smooth((p-.04*j)/.28),leave=smooth((p-.78-.03*j)/.18);
-   const x=X+side*(3.18+(1-walk+leave)*4.5),z=Z+.42+1.1*(1-walk+leave);
+   const x=j===2?X-6*(1-walk)+5*leave+1.77+sin(p*PI*4)*.33:X+side*(3.48+(1-walk+leave)*4.5),z=Z+(j===2?1.35:.89)+1.1*(1-walk+leave);
    const moving=walk<1||leave>0;
-   v.root.visible=leave<1;v.update(x,ocean.ground(x,z),z,moving?side*(leave>0?1.7:-1.42):0,'stand',moving?dt*.5:0,t,dt,
+   v.root.visible=leave<1;v.update(x,ocean.ground(x,z),z,moving?(j===2?1.57:side*(leave>0?1.7:-1.42)):0,'stand',moving?dt*.5:0,t,dt,
     moving?{}:{rigging:true,yaw:0});
   }
-  rig.scale.y=.065+.935*smooth((p-.29)/.29);
-  drape.scale.y=Math.max(.001,smooth((p-.56)/.2));drape.visible=p>.56;
+  bridge.position.z=-.79*(1-smooth((p-.73)/.055));bridge.visible=p>.24;bridge.scale.y=.12+.88*smooth((p-.27)/.48);
   lights.visible=p>.76
  }
  function label(txt,x,y,size,color='#fff0c2'){
@@ -100,6 +111,52 @@ export function beachCinema(T,scene,ocean,avatar,register){
   label(u<10?'浅湾原创默片':u<31?'天黑之前，小船丢了回家的航线。':u<57?'每隔几秒，海面就亮起一道光。':'循着那束光，它终于找到了港湾。',450,517,26);
   label(reason,450,570,19,'#bfdcdb')
  }
+ const lens=new T.PerspectiveCamera(51,1.5,.15,2350);
+ let target=null,lastShot=-1;
+ function views(sec,low){
+  if(!target){
+   target=new T.WebGLRenderTarget(low?384:600,low?256:400,{stencilBuffer:false});
+   target.texture.colorSpace=T.SRGBColorSpace
+  }
+  if(sec-lastShot<(low?.22:.12)&&sec>=lastShot&&screen.material.map===target.texture)return;
+  lastShot=sec;
+  const shot=Math.floor(sec/12)%4,p=smooth(sec%12/12);
+  if(shot===1){lens.position.set(-13+17*p,6.5-2*p,-23);lens.lookAt(-1,1.7,8)}
+  if(shot===2){lens.position.set(-24-4*p,9+5*p,-16+7*p);lens.lookAt(-41,7,-2)}
+  if(shot===3){lens.position.set(8+16*p,6.8,-7);lens.lookAt(19+10*p,1.4,9)}
+  const old=renderer.getRenderTarget(),shadow=renderer.shadowMap.needsUpdate;
+  try{
+   root.visible=false;renderer.shadowMap.needsUpdate=false;
+   renderer.setRenderTarget(target);renderer.render(scene,lens)
+  }finally{
+   renderer.setRenderTarget(old);root.visible=true;renderer.shadowMap.needsUpdate=shadow
+  }
+  screen.material.map=target.texture
+ }
+ function poster(sec,setup,progress){
+  const sky=c.createLinearGradient(0,0,0,400);
+  sky.addColorStop(0,setup?'#432859':'#78cdd0');sky.addColorStop(.9,setup?'#ff9376':'#ffedbd');
+  c.fillStyle=sky;c.fillRect(0,0,900,600);
+  disc(686,239+16*sin(sec*.21),111,'#fff3c1');
+  for(let k=0;k<5;k++){
+   c.fillStyle=['#61b4b9','#389899','#287987','#185a70','#113e56'][k];
+   c.beginPath();c.moveTo(0,600);
+   for(let x=0;x<=906;x+=6)c.lineTo(x,325+k*42+sin(x*.018+sec*.83+k)*13+cos(x*.007-sec*.6)*19);
+   c.lineTo(900,600);c.fill()
+  }
+  c.save();c.translate(580+sin(sec*.22)*148,380+8*cos(sec*1.4));c.rotate(.08*sin(sec*1.4));
+  c.fillStyle='#183951';c.beginPath();c.moveTo(-64,0);c.lineTo(59,0);c.lineTo(42,20);c.lineTo(-47,20);c.fill();
+  for(const s of [-1,1]){c.fillStyle=s<0?'#fffce4':'#ef6740';c.beginPath();c.moveTo(s*4,-8);c.lineTo(s*4,s<0?-137:-110);c.lineTo(s*59,-8);c.fill()}
+  c.restore();
+  for(let i=0;i<5;i++){
+   const x=870-(sec*34+72*i)%970,y=59+31*cos(i+sec*.5),a=10*sin(sec*4+i);
+   c.strokeStyle='#fffdf0';c.lineWidth=4;c.beginPath();c.moveTo(x-19,y-a);c.lineTo(x,y);c.lineTo(x+19,y-a);c.stroke()
+  }
+  label('T I D E    /    O P E N   A I R',290,104,21,setup?'#fff7d4':'#174757');
+  label(setup?'夜 场 将 启':'等 潮 海 湾',290,193,74,setup?'#fff7d4':'#174757');
+  label(setup?'放映队正在搭灯架':'拾贝  ·  喂海鸥  ·  逛小铺',290,249,30,'#154259');
+  label(setup?'距开场 '+Math.ceil((1-progress)*120)+' 秒':'每晚 19:00   海边免费放映',450,545,35)
+ }
  const video=document.createElement('video');
  video.muted=true;video.defaultMuted=true;video.playsInline=true;video.crossOrigin='anonymous';video.preload='auto';
  let id=-1,failed=false,lastPaint=-1,lastCheck=-1,lastSource=-1,showing=false,attempt=0;
@@ -132,25 +189,25 @@ export function beachCinema(T,scene,ocean,avatar,register){
   };
   video.src='https://tile.loc.gov/streaming-services/iiif/service:mbrs:ntscrm:'+no+':'+no+'/full/,240/0/full/default.mp4'
  }
- function update(now,t,dt,player){
-  const {open,setup,slot,seek,progress,age}=clock(now);
-  root.visible=setup||open;
+ function update(now,t,dt,player,low=false){
+  const {open,setup,slot,seek,progress,age}=clock(now),sec=now/1000;
+  root.visible=true;
   if(setup)stage(t,dt,progress);
   else{
    if(crew.length)for(const actor of crew.splice(0))actor.dispose();
-   rig.scale.y=drape.scale.y=1;drape.visible=lights.visible=true
-  }
-  if(setup){
-   if(id!==-1)release();
-   if(Math.floor(now/1000)!==lastPaint){
-    lastPaint=Math.floor(now/1000);c.fillStyle='#ede0c2';c.fillRect(0,0,900,600);
-    if(progress>.8){label('海 边 放 映 社',450,263,62,'#15364a');label('距开场 '+Math.ceil((1-progress)*120)+' 秒',450,377,31,'#8f4737')}
-    map.needsUpdate=true
-   }
-   return
+   bridge.position.z=0;bridge.scale.y=1;bridge.visible=lights.visible=open
   }
   const near=Math.hypot(player.x-X,player.z-Z)<17;
-  if(!open||!near){if(id!==-1)release();if(open){
+  if(!open){
+   if(id!==-1)release();
+   if(!setup&&near&&renderer&&sec%48>=12){views(sec,low);return}
+   screen.material.map=map;
+   const stamp=Math.floor(sec*(near?12:1));
+   if(stamp!==lastPaint){lastPaint=stamp;poster(sec,setup,progress);map.needsUpdate=true}
+   return
+  }
+  screen.material.map=map;
+  if(!near){if(id!==-1)release();if(open){
     if(Math.floor(now/1000)!==lastPaint){lastPaint=Math.floor(now/1000);short(now/1000,'海岸露天影院 · 免费入场');map.needsUpdate=true}
    }return}
   if(id!==-1&&!failed&&!showing&&age-lastSource>24&&video.readyState<2)failed=true;
@@ -172,7 +229,7 @@ export function beachCinema(T,scene,ocean,avatar,register){
  }
  function title(now){
   const s=clock(now);
-  return s.setup?'放映队搭台中':!s.open?'19:00 至次日 06:00':showing?films[s.slot][0]:'《归帆》 · 今晚连映三部公版片'
+  return s.setup?'放映队搭台中':!s.open?'海湾短片 · 经典机位巡游':showing?films[s.slot][0]:'《归帆》 · 今晚连映三部公版片'
  }
  return {update,title,clock,films,active:()=>root.visible,center:[X,Z]}
 }
