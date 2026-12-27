@@ -47,7 +47,7 @@ function broadcast(obj, exceptId){
 }
 
 /* ---------------- SSE ---------------- */
-const tickets=new Map();
+const tickets=new Map(),heldSeats=new Map();
 let cardRoom;
 const readyClub=Promise.all([import('./cove/games.mjs'),import('./cove/tables.mjs')]).then(([g,h])=>{
  const {randomInt}=require('node:crypto');
@@ -70,6 +70,13 @@ async function handleClub(req,res){
  }catch{return reply(400,{})}
  await readyClub;
  if(!tickets.has(m?.id)||tickets.get(m.id)!==m.token)return reply(403,{error:'请等待重新连线'});
+ if(m.op==='restore'){
+  const held=heldSeats.get(m.previous);
+  if(!held&&!tickets.has(m.previous))return reply(409,{error:'原座位已失效'});
+  if(!held||held.until<Date.now()||held.token!==m.proof||!cardRoom.restore(m.previous,m.id))return reply(409,{error:'原座位暂不可用'});
+  clearTimeout(held.timer);heldSeats.delete(m.previous);
+  return reply(200,cardRoom.snapshot(m.id))
+ }
  const p=players.get(m.id),t=Date.now();
  if(!p.clubRate||t-p.clubRate.at>1000)Object.defineProperty(p,'clubRate',{value:{at:t,n:0},configurable:true});
  if(++p.clubRate.n>16)return reply(429,{error:'操作太快了'});
@@ -183,8 +190,12 @@ function handleEvents(req, res,cove){
   const bye = () => {
     if(!players.has(id))return;
     if(table?.id===id)releaseTable();
+    if(cove&&cardRoom?.has(id)){
+      const timer=setTimeout(()=>{heldSeats.delete(id);cardRoom.leave(id)},90000);
+      timer.unref();heldSeats.set(id,{timer,until:Date.now()+90000,token:tickets.get(id)})
+    }else if(cove)cardRoom?.leave(id);
     clearInterval(beat);tickets.delete(id);recent.delete(id);
-    players.delete(id);if(cove)cardRoom?.leave(id);
+    players.delete(id);
     for (const c of clients) if (c.id === id) clients.delete(c);
     broadcast({type:'leave',id,scene:player.scene});
   };

@@ -2,7 +2,29 @@
 export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clock,onGreet,onSupport,onClub,solo=false}){
  const peers=new Map(),clamp=T.MathUtils.clamp;
  let channel,id='',token='',previous=0,sent='',last=-99,pending=false,first=true;
- let tableUser=null;
+ let tableUser=null,restoring=false;
+ const seatKey='tide.seat.resume';
+ let previousSeat;
+ try{previousSeat=JSON.parse(sessionStorage.getItem(seatKey))}catch{}
+ function rememberSeat(s){
+  if(!id||restoring)return;
+  previousSeat=s?.table?{previous:id,proof:token}:null;
+  try{if(previousSeat)sessionStorage.setItem(seatKey,JSON.stringify(previousSeat));else sessionStorage.removeItem(seatKey)}catch{}
+ }
+ async function resume(owner){
+  if(!previousSeat||previousSeat.previous===id){onClub?.(null);return}
+  restoring=true;
+  for(const delay of [0,500,1600,2800,...Array(17).fill(4900)]){
+   if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+   if(owner!==id)return;
+   try{
+    const snap=await update.club({op:'restore',...previousSeat});
+    if(owner!==id)return;
+    restoring=false;rememberSeat(snap);onClub?.({...snap,resumed:true});return
+   }catch(e){if(e.message==='原座位已失效')break}
+  }
+  if(owner===id){restoring=false;onClub?.(null)}
+ }
  const label=(name,id)=>name+' · '+(id?id.slice(-4).toUpperCase():'我');
  const local=()=>{avatar.setIdentity(options.kind,label(options.nickname,id));onPresence(id?peers.size+1:0,id)};
  function remove(key){
@@ -31,7 +53,7 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
     if(m.type==='clock')return;
     clock.refresh();
    }
-   if(m.type==='club'){onClub?.(m);return}
+   if(m.type==='club'){if(!restoring){rememberSeat(m);onClub?.(m)}return}
    if(m.type==='support'){onSupport?.(m);return}
    if(m.type==='table'){tableUser=m;return}
    if(m.type==='greet'){
@@ -49,7 +71,7 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
     const self=m.players?.find(p=>p.id===id);
     if(!first)onSupport?.();
     if(first&&self)onPresence(peers.size+1,id,self);
-    first=false;local();onClub?.(null);
+    first=false;local();restoring=false;resume(id);
    }else if(m.type==='leave'){remove(m.id);onPresence(peers.size+1,id)}
    else receive(m.player||m);
   };
@@ -120,13 +142,14 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
  update.identity=local;
  update.online=()=>!!id;
  update.club=async m=>{
+  if(restoring&&m.op!=='restore')throw Error('正在恢复原座位，请稍候');
   const me=id;if(!me)throw Error('等待连接海湾');
   const r=await fetch('/api/v1/club',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...m,id,token}),signal:globalThis.AbortSignal?.timeout?.(8000)});
   const reply=await r.json();
   if(me!==id)throw Error('已重新连接');
   if(reply.state)onClub?.(reply.state);
   if(!r.ok)throw Error(reply.error||'牌桌暂不可用');
-  return reply
+  rememberSeat(reply);return reply
  };
  update.busy=()=>!!(tableUser?.id&&tableUser.id!==id&&tableUser.until>clock.now());
  update.reserve=async(ticket,release=false)=>{

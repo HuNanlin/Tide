@@ -117,5 +117,12 @@ export function tableHouse(rules,users,send,now=Date.now){
   }
   return snapshot(id)
  }
- return {request,snapshot,tick,leave}
+ // A verified replacement connection keeps the seat, host role and score.
+ function restore(old,id){
+  const r=owns(old);if(!r||owns(id)||!users.has(id))return false;
+  r.members.find(m=>m.id===old).id=id;
+  if(r.host===old)r.host=id;
+  mail.delete(old);lastInvite.delete(old);update(r,true);return true
+ }
+ return {request,snapshot,tick,leave,restore,has:id=>!!owns(id)}
 }

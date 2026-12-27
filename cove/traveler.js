@@ -500,7 +500,10 @@ export function traveler(T,scene,path,house,nature){
     let swing=lerp(-.53*s*gait-.081+.078*sin(phase*1.32+s),folded?.52:lie?.33:.54,rest);
     let elbow=lerp(.25+.24*weight+.4*lift,folded?.97:lie?.19:.66,rest);
     let spread=s*(.157+.062*weight+.03*sin(phase*1.7+s)),toward=0;
-    if(stone){
+    if(detail.rigging){
+     const lift=.5+.5*sin(t*3.8+s*1.65);
+     swing=1.12+.85*lift;elbow=.63-.39*lift;toward=.15*s;spread=.06*s;
+    }else if(stone){
      swing+=left?.81*curl-.48*toss:-.64*curl+1.67*toss;
      elbow+=left?.09*curl:.6*curl-.23*toss;
      spread+=s*(left?.12*curl+.48*toss:1.22*curl+.54*toss);

@@ -1,3 +1,5 @@
+import {beachCinema} from './cinema.js';
+import {gameCalls} from './calls.js';
 import {villa} from './villa.js';
 import {seaChest} from './storage.js';
 import {bayGames} from './games.mjs';
@@ -86,6 +88,7 @@ function start(){
  const path=shorelinePaths(ocean,house,nature,state,beachClub,pier,cape);
  const fx=activities(T,scene,ocean,pier,path);
  const avatar=traveler(T,scene,path,house,nature);
+ const cinema=beachCinema(T,scene,ocean,avatar,register);
  const festivalArea=festival(T,scene,ocean,avatar,register,coastShows);
  const relics=keepsakes({T,scene,hotspot:register,path,ocean,cape,player});
  const extensions=createExtensions({
@@ -218,7 +221,7 @@ function start(){
   if(seat!==p){stop();held.clear();setPose([p.x,p.z,1.32,p.yaw,p.pitch,'chair']);seat=p}
   ui.perspective('first')
  }
- lounge=teaLounge({seatPlayers,ui,others,clock,solo,club,options,rules:bayGames(),tableHouse,near:nearClub,ready:atRest,
+ lounge=teaLounge({gameCalls,seatPlayers,ui,others,clock,solo,club,options,rules:bayGames(),tableHouse,near:nearClub,ready:atRest,
   enter(n,slot){
    const target=n?club.rooms[n-1]:club.lobby;
    const p=target.spots?.[slot]||target;
@@ -242,6 +245,9 @@ function start(){
     else data.items[1]=item;
     data.menu.unshift(item);break;
    }
+  }
+  if(player.x>20&&player.x<32&&player.z<6&&player.z> -5&&cinema.clock(clock.now()).open){
+   const film=['cinema','海边观影'];data.menu.unshift(film);if(data.items.length<2)data.items.push(film)
   }
   return data;
  }
@@ -315,6 +321,7 @@ function start(){
    if(!item||!visible)continue;
    const tag=item.userData.hotspot;
    if(Object.hasOwn(relicNames,tag)&&(!atRest()||!relics.near(tag)))continue;
+   if(tag==='cinema'&&cinema.active())return {tag,item};
    if(tag==='club'&&(!atRest()||nearClub()<0))continue;
    if(!local.can(tag,item,t))continue;
    if(tag!=='tower'&&tag!=='board'&&player.distanceTo(hit.point)>3.8)continue;
@@ -624,6 +631,14 @@ function start(){
   if(travelTo({x:-2,z:16.27},start))arrival.title='走到床边';
  }
  function tap(a,item){
+  if(a==='cinema'){
+   const {open,setup}=cinema.clock(clock.now());
+   const here=seat?.kind==='chair'&&player.x>20&&player.z<6;
+   if(!here)teleport([25.88,camera.aspect<.85?3.23:2.91,1.59,0,.15,'stand']);
+   else {yawGoal=Math.atan2(cinema.center[0]-player.x,player.z-cinema.center[1]);pitchGoal=.19}
+   if(open||setup){if(options.perspective!=='first'){options.perspective='first';ui.perspective('first')}}
+   ui.note('海边放映 · '+cinema.title(clock.now()));return
+  }
   if(a==='chestHtml')return chest.html();
   if(a==='chestCmd')return chest.handle(item);
   if(a==='clubHtml')return lounge.html();
@@ -810,7 +825,7 @@ function start(){
  canvas.addEventListener('pointerdown',e=>{
   if(quiet){leaveQuiet();return}
   if(e.button!==0&&!(mode==='draw'&&e.button===2))return;
-  ui.dismiss();lastSeen=performance.now();if(ui.page){ui.open('');return}
+  ui.dismiss();lastSeen=performance.now();if(ui.page){if(ui.page!=='club'||!lounge.atTable())ui.open('');return}
   canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,drag:false,look:e.button===2});
   if(touches.size>=2){
    pinch=distance();pinchZoom=zoom;for(const p of touches.values()){p.drag=true;p.multi=true}
@@ -1159,7 +1174,7 @@ function start(){
   state.ritual=mode==='ritual'?motion:null;
   state.deskOccupied=!!deskSpot()||others.occupied(37);
   state.teaStart=tasks.tea?.start||0;state.incense=!!tasks.incense&&tasks.incense.end>now;
-  ocean.update(t,env);house.update(t,env,state);pier.update(t,env,state);beachClub.update(t);
+  cinema.update(roomNow,t,dt,player);ocean.update(t,env);house.update(t,env,state);pier.update(t,env,state);beachClub.update(t,cinema.active());
   const desk=deskSpot();
   for(let i=1;i<desks.length;i++){
    const d=desks[i];d.chair.visible=d===desk||others.occupied(d.id);

@@ -10,6 +10,8 @@ function basin(x,z){
   const u=x-5.54, v=z+4.28;
   return Math.hypot((u+.21*v)*.93,v*1.44)+.094*sin(9*u+4*v)+.077*sin(7*v-6*u)+.038*sin(17*v-15*u);
 }
+const frontWalk=x=>8.68+.28*sin((x-12)*.56)*fade(2.5,5,abs(x-24));
+const sideWalk=z=>9.44+.48*sin(.46*z);
 function ground(x,z) {
   const edge = coast(x), d = z-edge;
   const detail = .027*sin(x*1.54 + .56*sin(z*1.3))*sin(z*2.2+x*.31) + .045*sin(x*.38+z)*sin(x*.95);
@@ -25,7 +27,7 @@ function ground(x,z) {
   else if(z<6.6) y=1.15+(z-4.2)*(.09/2.4);
   else y=1.24 + Math.pow(max(0,z-12),1.45)*.036;
   // The east beach grades gently into two rows of chairs and a dune ridge.
-  const beach=fade(7.7,10,x)*(1-fade(31.3,36,x))*(1-fade(6.4,11,z));
+  const beach=fade(7.7,10,x)*(1-fade(42,55,x))*(1-fade(6.4,11,z));
   if(beach && d>1 && z<.8){
     const f=fade(1,.8-edge,d);
     y+=beach*(.15+.75*(d-1)/(-.2-edge)+detail*.25*(1-f)-y)*fade(1,1.8,d);
@@ -36,6 +38,22 @@ function ground(x,z) {
     const bed=-.128+.035*q+.63*detail+.189*fade(.59,1.04,q);
     y+=(bed-y)*(1-fade(1.03,1.39,q));
   }
+  // A low, continuous terrace keeps both façades in view from the sand.
+  // Grade to the picnic deck and club floor without cutting the lighthouse bluff.
+  const garden=fade(-22,-12,x)*(1-fade(43,58,x))*fade(1.5,5.6,z)*(1-fade(33,63,z));
+  const lawn=1.24+1.12*fade(17.49,22.05,z);
+  let level=z,cross=x;
+  if(z>6.2&&z<11.9&&x>7){
+    const center=frontWalk(x);
+    level+=(center-z)*.79*(1-fade(.38,1.97,abs(z-center)))*fade(1.76,5.5,abs(x-24));
+  }
+  if(x>7&&x<11.76&&z>6){
+    const center=sideWalk(z);
+    cross+=(center-x)*.56*(1-fade(16,19,z))*(1-fade(.44,1.73,abs(x-center)));
+  }
+  const apron=1.24+2.91*fade(6.4,11.9,level);
+  const terrace=lawn+(apron-lawn)*fade(7,11.76,cross);
+  if(garden===1)return terrace;
   if(x< -8){
     // A gentle meadow leads to the windward bluff. Keep the lighthouse footprint level.
     const radius=Math.hypot(x+41,z+3),rise=fade(9,40,-x);
@@ -44,20 +62,12 @@ function ground(x,z) {
     const height=y+swell+inland+2.37*(1-fade(4.8,12.5,radius));
     // A terrace above the flower field preserves the bluff's outline.
     const bench=(1-fade(3.49,7.31,abs(x+32)))*(1-fade(5.85,9.7,abs(z-15.6)));
-    return height+(8.35-height)*(1-fade(4.65,8.7,radius))+(6.01-height)*bench;
+    const bluff=height+(8.35-height)*(1-fade(4.65,8.7,radius))+(6.01-height)*bench;
+    return bluff+garden*(terrace-bluff);
   }
   const inlandY=y + hill*(4.2 + .89*sin(x*.21+z*.14)+.65*sin(z*.6-x*.2) +.23*sin(x*1.25+z*.38))
     + fade(17,29,z)*(.6*sin(.34*x+.2*z)+.22*sin(.75*x-.23*z));
-  // Grade a broad dune below the games house. The apron reaches the
-  // shoreline without stairs. The west and north banks remain continuous.
-  if(x>5.85&&x<50&&z>6.4&&z<40){
-    const terrace=fade(5.85,11.7,x)*(1-fade(42,50,x))*(1-fade(30.3,40,z));
-    const apron=z<11.9?1.24+2.91*fade(6.4,11.9,z):4.15;
-    return inlandY+terrace*(apron-inlandY);
-  }
-  // Small level terrace beneath the table. Blend into the forest floor.
-  if(z<19.7||z>29.7||abs(x)>5.6)return inlandY;
-  return 2.36+(inlandY-2.36)*fade(1,2,max(abs(x)/2.8,abs(z-24.7)/2.49));
+  return inlandY+garden*(terrace-inlandY);
 }
 
 const swash = (x,t) => .6*sin(.926*t+ .15*x+.55*sin(.42*x)) + .22*sin(1.363*t-.31*x) + .13*sin(.534*t+.77*x);
@@ -302,14 +312,42 @@ function duneAtlas(T){
   return tex;
 }
 
-function sandMaterial(T,uniforms) {
+// A single metre-space distance mask grades both the paths and their flower margins.
+// The small CPU copy also keeps the lamp positions and foot clearance deterministic.
+function promenade(T){
+  const scale=20,w=1200,h=720,mask=new Uint8Array(w*h);
+  const walks=[
+    [-8,9.8,x=>[x,3.10+.30*sin((x+8)*.42)]],
+    [3.1,30.2,z=>[sideWalk(z),z]],
+    [2,30.2,z=>[-11.69+.71*sin(.41*z),z]],
+    [8.96,42,x=>[x,frontWalk(x)]],
+    [-11.9,42,x=>[x,30.16+.25*sin(.55*x)]],
+    [-11.25,-5.18,x=>[x,19.43+.17*sin(x)]],
+    [5.18,9.96,x=>[x,19.17+.32*sin(x)]]
+  ];
+  const index=(x,z)=>Math.floor((z+1)*scale)*w+Math.floor((x+15)*scale);
+  const offPath=(x,z)=>x< -14.99||x>=44.99||z<-.99||z>=34.99||mask[index(x,z)]<113;
+  for(const [a,b,point] of walks)for(let s=a;s<=b;s+=.07){
+    const [x,z]=point(s),u=(x+15)*scale-.5,v=(z+1)*scale-.5;
+    for(let j=Math.ceil(v-31);j<=v+31;j++)for(let i=Math.ceil(u-31);i<=u+31;i++){
+      const level=255-8*Math.sqrt((i-u)**2+(j-v)**2),k=i+j*w;
+      if(level>mask[k])mask[k]=level;
+    }
+  }
+  const texture=new T.DataTexture(mask,w,h,T.RedFormat);
+  texture.minFilter=T.LinearMipmapLinearFilter;texture.magFilter=T.LinearFilter;
+  texture.generateMipmaps=true;texture.needsUpdate=true;
+  return {texture,offPath,walks};
+}
+
+function sandMaterial(T,uniforms,paths) {
   const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.91});
   const sediment=duneAtlas(T);
   mat.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,uniforms,{uSediment:{value:sediment}});
+    Object.assign(shader.uniforms,uniforms,{uWalk:{value:paths.texture},uSediment:{value:sediment}});
     shader.vertexShader='varying vec3 vSand;\n'+shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\n vSand = position;');
-    shader.fragmentShader=common+'\nvarying vec3 vSand; uniform sampler2D uSediment;\n'+shader.fragmentShader
+    shader.fragmentShader=common+'\nvarying vec3 vSand; uniform sampler2D uWalk,uSediment;\n'+shader.fragmentShader
       .replace('#include <map_fragment>', `
         vec2 p=vSand.xz;
         float d=p.y-bankZ(p.x);
@@ -352,7 +390,7 @@ function sandMaterial(T,uniforms) {
         meadow=max(meadow,smoothstep(5.55,9.8,p.y+tufts));
         float moss=smoothstep(.25,.8,macro.b*.34+.16*sandB.b+.23*chips.b+.16*grit.b+stone.a*.11);
         vec3 earth=mix(vec3(.038,.036,.021),vec3(.18,.151,.065),moss);
-        meadow*=1.-smoothstep(7.7,10.,p.x)*(1.-smoothstep(31.3,36.,p.x))*(1.-smoothstep(6.4,9.,p.y+.5*tufts));
+        meadow*=1.-smoothstep(7.7,10.,p.x)*(1.-smoothstep(42.,55.,p.x))*(1.-smoothstep(6.4,9.,p.y+.5*tufts));
         // A worn path between tulips, narrowing as it rounds the bluff.
         float west=smoothstep(6.5,10.,-p.x);
         float trail=mix(3.1+1.25*sin((p.x+8.)*.32),-3.0,smoothstep(23.,37.,-p.x));
@@ -403,7 +441,19 @@ function sandMaterial(T,uniforms) {
           track=max(track,ascent*smoothstep(5.8,7.2,p.y)*(1.-smoothstep(12.5,13.,p.y)));
         }
         earth=mix(earth,vec3(.43,.315,.167)+.16*grit.b,track*.86);
+        float pathDist=1.594*(1.-texture2D(uWalk,(p+vec2(15.,1.))/vec2(60.,36.)).r);
+        float inGarden=smoothstep(-14.,-11.,p.x)*(1.-smoothstep(42.,46.,p.x))*smoothstep(2.,4.,p.y);
+        float verge=smoothstep(6.16,6.93,p.y+.23*tufts);
+        float planted=max(verge,1.-smoothstep(6.4,8.6,abs(p.x)))*inGarden;
+        float gritEdge=pathDist+.06*(fine.b-.5)+.09*(grit.b-.5);
+        float borderLine=1.-smoothstep(.021,.052,abs(pathDist-.66));
+        float paving=1.-smoothstep(.62,.79,gritEdge);
         vec3 albedo=mix(pale,earth,meadow)*tint;
+        vec3 field=mix(vec3(.031,.074,.021),vec3(.175,.293,.085),moss)*tint;
+        albedo=mix(albedo,field,planted*(1.-track)*.92);
+        vec3 limestone=vec3(.56,.417,.284)*(.64+.51*grit.b+.22*chips.b);
+        albedo=mix(albedo,limestone*tint,paving);
+        albedo=mix(albedo,vec3(.55,.38,.20),borderLine);
         albedo*=mix(vec3(1.),vec3(.394,.377,.346),.74*wet+.26*damp);
         // Soft indirect shadow below the planks, plus contact at every pile.
         vec2 pier=vec2(abs(p.x+2.),p.y-.45);
@@ -431,6 +481,7 @@ function sandMaterial(T,uniforms) {
         normal=normalize(normal+mat3(viewMatrix)*vec3(slopeS.x,0.,slopeS.y));
       `)
       .replace('#include <opaque_fragment>',`
+        outgoingLight+=uNight*(vec3(1.,.49,.128)*borderLine*1.82+vec3(.54,.29,.118)*albedo*exp(-4.*abs(pathDist-.66)));
         if(uNight>.01&&abs(p.x)<6.&&p.y>18.&&p.y<31.){
           vec2 center=vec2(abs(p.x),abs(p.y-24.7));
           vec2 light=max(vec2(0.),center-vec2(2.9,2.1));
@@ -806,9 +857,10 @@ export function createOcean(THREE,scene) {
     const s=2*u-1;
     return s*core+(edge-core)*s**7;
   };
+  const gardenPaths=promenade(T);
   const beach = new T.Mesh(
     grid(T,332,160,u=>signed(u,35,80),u=>signed(u,17,u<.5?31:80),true),
-    sandMaterial(T,uniforms)
+    sandMaterial(T,uniforms,gardenPaths)
   );
   beach.name='Tidal sand';
   beach.receiveShadow=true;
@@ -911,7 +963,7 @@ export function createOcean(THREE,scene) {
     while(n&&t-rings[n-1].z>3.75)n--;
     uniforms.uRingCount.value=n;
   }
-  return {update,ground,waterHeight,ripple,shore,sea,beach,inPool,waterAt,setTide,coast,
+  return {update,gardenPaths,ground,waterHeight,ripple,shore,sea,beach,inPool,waterAt,setTide,coast,
     get tide(){return tide},
     get phase(){return tide<-.86?'低潮':tide>.72?'高潮':direction<0?'退潮':direction>0?'涨潮':'变潮'}};
 }

@@ -456,7 +456,7 @@ export function headland(T,scene,ocean,register){
   }
   strand(prev,a,.256,.32,1);
   for(const [i,z] of [6.57,10.13,13.64,17.21,19.74,22.43,25.05,27.38].entries()){
-   const x=i<4?side*7.055+shift:i===4?side*4.95:side*3.81;
+   const x=i<4?side*7.055+shift:i===4?side*4.39:side*3.81;
    const b=mast(x,z,.58,.051);
    lanterns.add(rod,0xffd681,x,b.y+.12,b.z,.078,.182,.078);
    picnic.add(rod,teal,x,b.y+.23,b.z,.119,.037,.119);
@@ -466,6 +466,23 @@ export function headland(T,scene,ocean,register){
  }
  strand(toLocal(-4.16,28.18,3.6),toLocal(4.16,28.18,3.6),.318,.297,2);
  strand(toLocal(-4.16,21.28,3.3),toLocal(4.16,21.28,3.3),.46,.401,1);
+ // Cross the apron with suspended strings, leaving the central approach open.
+ // Side posts belong to the obstacle map for both walkers and cameras.
+ function festive(points){
+  let previous=null;
+  for(const [x,z,h] of points){
+   const tip=mast(x,z,h,.039);
+   furniture.push([x-.08,x+.08,z-.08,z+.08]);
+   if(previous)strand(previous,tip,.31,.322,1);
+   jewel(tip,.068,0xffcf87,.13);
+   previous=tip;
+  }
+ }
+ const apronPosts=[10.4,13.75,17.51,20.24,27.83,31.25,35.1,38.57,41.12];
+ const line=apronPosts.map(x=>[x,ocean.gardenPaths.walks[3][2](x)[1]+1.05,2.37+.12*sin(x)]);
+ festive(line.slice(0,4));festive(line.slice(4));
+ festive([[-10.76,12.77,2.5],[-10.6,16.46,2.65],[-10.08,18.08,2.6]]);
+ festive([[8.45,11.51,2.7],[8.48,14.81,2.78],[8.22,17.61,2.59]]);
  const glowGeo=new T.BufferGeometry();
  glowGeo.setAttribute('position',new T.Float32BufferAttribute(bulbs,3));
  const halo=new T.Points(glowGeo,new T.ShaderMaterial({
@@ -566,10 +583,12 @@ export function headland(T,scene,ocean,register){
  const vines=ivy.mesh(world,'垂吊花篮与蔷薇',new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),false);
  seed=oldSeed;
  // Flower beds follow a walking path up the meadow, their colours in loose, curved drifts.
- const wind={value:0},seconds={value:0},plants=[];
+ const wind={value:0},seconds={value:0},lampLevel={value:0},plants=[];
  function plantMaterial(){
   const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   mat.onBeforeCompile=shader=>{
+   shader.uniforms.headGlow=lampLevel;
+   shader.fragmentShader='uniform float headGlow;\n'+shader.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=headGlow*diffuseColor.rgb*vec3(.18,.135,.09);\n#include <opaque_fragment>');
    shader.uniforms.headWind=wind;shader.uniforms.headTime=seconds;
    shader.vertexShader='uniform float headWind,headTime;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
     #include <begin_vertex>
@@ -610,20 +629,34 @@ export function headland(T,scene,ocean,register){
   const b=polar(a,x*s,y),c=polar(a+PI/2,w,0);return [b.clone().sub(c),b.clone().add(c)];
  }
  const bud=ribbons(),leaf=ribbons();
+ // Three strips per tepal curve around the cup. Alternate inner and outer
+ // whorls so tiny gaps let sunlight into the bowl without revealing the stem.
  for(let j=0;j<6;j++){
-  const a=j*tau/6,s=j%2?.89:1,delta=.006*cos(4.34*j);
-  bud.add(...petal(a,s,.009,.46,.011),rgb(0xae6355),true);
-  bud.add(...petal(a,s,.054,.494,.038),rgb(0xffc6af));
-  bud.add(...petal(a,s,.059,.554,.041),rgb(0xfff0d8));
-  bud.add(...petal(a,s,.048,.607+delta,.026),rgb(0xfff2ec,1.28));
-  bud.add(...petal(a,s,.044,.624+delta,.003),rgb(0xfffafa,1.42));
+  const a=j*tau/6,s=j%2?.83:1,delta=.009*cos(4.34*j)+(j%2?.009:0);
+  const profile=[
+   [.008,.455,.64,0x984638,.83],[.046,.482,.753,0xffad83,.92],
+   [.063,.526,.726,0xffded1,1.13],[.061,.579,.688,0xffefe7,1.20],
+   [.061,.607+delta,.508,0xfff2ed,1.31],[.067,.624+delta,.174,0xfffafa,1.45]
+  ];
+  for(let part=0;part<3;part++)for(let k=0;k<profile.length;k++){
+   const [rad,h,w,col,light]=profile[k],t=k/(profile.length-1);
+   const point=u=>polar(a+w*u+.095*sin(2*t+j),rad*s*(1-.054*u*u),h-.009*t*u*u);
+   bud.add(point(2*part/3-1),point(2*(part+1)/3-1),rgb(col,light*(part===1?1:.93)),!k);
+  }
  }
- for(let j=0;j<3;j++){
-  const a=j*tau/3,s=j===0?.72:1,h=j*.057;
-  leaf.add(...petal(a,s,.01,-.028,.013),rgb(0x1d4728),true);
-  leaf.add(...petal(a,s,.059,.163+h,.049),rgb(0x427439));
-  leaf.add(...petal(a,s,.119,.275+h,.029),rgb(0x86af51));
-  leaf.add(...petal(a,s,.179,.297+h,.001),rgb(0xb9ce6b));
+ for(let j=0;j<4;j++){
+  const a=j*tau/4,s=j===0?.72:1,h=j*.032;
+  for(const side of [-1,1]){
+   const curve=(x,y,w,c,first=false)=>{
+    const vein=polar(a,x*s,y),rim=polar(a,x*s*.86,y+.052*w).add(polar(a+PI/2,w*side,0));
+    leaf.add(...(side<0?[rim,vein]:[vein,rim]),rgb(c,side<0?.88:1),first);
+   };
+   curve(.01,-.028,.013,0x1d4728,true);
+   curve(.058,.163+h,.044,0x427439);
+   curve(.089,.26+h,.036,0x639746);
+   curve(.132,.304+h,.021,0x93b85c);
+   curve(.178,.31+h,.001,0xb9ce6b);
+  }
  }
  for(const a of [0,PI/2]){
   leaf.add(...petal(a,1,0,0,.008),rgb(0x284120),true);
@@ -642,7 +675,7 @@ export function headland(T,scene,ocean,register){
    const high=10.73+.58*cos(.72*x)-3.95*ease((-x-20)/10);
    const reach=ease((-x-22.3)/7.3);
    const drift=.46*cos(.91*x+.33*z)+.19*sin(2.14*z-.52*x);
-   if(abs(z-path)<.98+.45*reach||z<low+rand()*.27||z>high-rand()*.3||
+   if(!ocean.gardenPaths.offPath(x,z)||abs(z-path)<.98+.45*reach||z<low+rand()*.27||z>high-rand()*.3||
       i<3+2.2*sin(.71*z)+rand()||i>73+3.2*sin(.85*z)+rand()||
       rand()<.058+reach*reach*.13||reach>.2&&drift+.62<.85*reach)continue;
    const f=x+.176*(rand()-.5),y=ocean.ground(f,z)-.028,h=.75+rand()*.4+.16*drift;
@@ -677,6 +710,42 @@ export function headland(T,scene,ocean,register){
   instance('Tulips · folded leaves',nearLeaf,greens.filter(within),simpleLeaf);
   instance('Tulips · six cupped petals',nearBloom,blooms.filter(within),simpleBloom);
  }
+ // Follow the same distance field used for the limestone ribbons.
+ // Irregular sweeps of single cultivars bend into the grade at the two houses.
+ const gardenSeed=seed;seed=831055;
+ const beds=new Map(),cultivars=[0xf72f4e,0xff8c79,0xffd165,0xfff5d8,0xffb9cc,0xe84979,0xc2366d,0xff6536];
+ for(let j=0;j<102;j++)for(let i=0;i<179;i++){
+  const x=-14.17+.315*(i+.5*(j%2))+.15*(rand()-.5);
+  const z=1.33+.308*j+.15*(rand()-.5);
+  if(!ocean.gardenPaths.offPath(x,z))continue;
+  if(x< -8&&z<10.74+.65*cos(.72*x)||x< -13.54+.76*sin(.63*z))continue;
+  if(x> -5.25&&x<5.75&&z>6.28&&z<17.95||x> -2.55&&x<1.31&&z<6.7)continue;
+  if(z<1.92+.47*cos(1.22*x)||x>6.84&&z<6.57+.14*cos(x*.7))continue;
+  if(z>=11.72&&z<28.82&&x>11.45||z>6.32&&z<=11.72&&abs(x-24)<2.05)continue;
+  if(abs(x)<4.4&&z>=20.23&&z<=28.53||abs(x)<3.26&&z>17.52&&z<21)continue;
+  if(abs(abs(x)-6.31)<.83&&z<19.1||z<4.11&&abs(x)<5.77)continue;
+  const drift=.45*sin(x*.74+z*.42)+.36*cos(z*1.14-x*.18);
+  const band=.42*z+.27*x+.61*sin(.62*x+.36*z)+.34*cos(.76*z-.32*x);
+  const f=(Math.floor(band+.153*rand())+(rand()<.048?1:0)+32)%cultivars.length;
+  const edge=z>28.9?.78:1;
+  const h=edge*(.88+.31*rand()+.18*drift),a=rand()*tau;
+  if(rand()<.041+max(0,drift)*.052)continue;
+  const y=ocean.ground(x,z)-.04,wide=h*1.31,pose=[x,y,z,wide,h,wide,a];
+  const id=Math.floor(x/9)+':'+Math.floor(z/9);
+  if(!beds.has(id))beds.set(id,{leaves:[],petals:[]});
+  const bed=beds.get(id);
+  bed.leaves.push([...pose,rgb(0xe0ffee,.76+.51*rand())]);
+  bed.petals.push([...pose,rgb(cultivars[f],.98+.47*rand())]);
+ }
+ for(const {leaves,petals} of beds.values()){
+  for(let i=leaves.length-1;i>0;i--){
+   const j=Math.floor(rand()*(i+1));
+   for(const rows of [leaves,petals])[rows[i],rows[j]]=[rows[j],rows[i]];
+  }
+  instance('花径 · 青叶',nearLeaf,leaves,simpleLeaf);
+  instance('花径 · 郁金香',nearBloom,petals,simpleBloom);
+ }
+ seed=gardenSeed;
  const blade=ribbons();
  for(let i=0;i<6;i++){
   const a=i*2.4,h=rand()*.26+.13;
@@ -761,6 +830,7 @@ export function headland(T,scene,ocean,register){
   seconds.value=t;wind.value=env.wind||.5;
   const dark=max(0,min(1,(env.night-.055)/.75));
   glass.emissiveIntensity=dark*2.12;
+  lampLevel.value=dark;
   lanternMat.color.setRGB(.91+dark*1.96,.92+dark*.27,.90-dark*.44);
   halo.visible=dark>.02&&!env.low;halo.material.uniforms.dim.value=dark;
   picnicMat.emissiveIntensity=dark*.211;
@@ -772,7 +842,8 @@ export function headland(T,scene,ocean,register){
    if(far){
     const p=mesh.boundingSphere.center;
     const d=hypot(player.x-p.x,player.z-p.z);
-    mesh.geometry=d>(env.low?8:13)+(mesh.geometry===geom?1:0)?far:geom;
+    mesh.visible=d<(env.low?36:51);
+    mesh.geometry=d>(env.low?7:11)+(mesh.geometry===geom?1:0)?far:geom;
    }
    mesh.count=env.low?Math.ceil(size*.63):size;
   }

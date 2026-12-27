@@ -93,6 +93,7 @@ export function resort(T,scene,ocean,register){
  }
  function parasol(x,z,ink,edge,style){
   const y=ground(x,z),cap=y+2.76+.058*sin(style*3),canopy=new Batch();
+  const struts=new Batch();
   const radius=1.64,panels=12;
   const point=(i,u,r,h=0)=>{
    const a=(i+u)*2*PI/panels+.17*style,fold=sin(PI*u);
@@ -112,16 +113,17 @@ export function resort(T,scene,ocean,register){
     canopy.patch(flap(u,.89),flap(v,.89),flap(v,1),flap(u,1),cream,.86);
    }
    const rib=r=>point(i,0,r,-.018).add(V(x,cap,z));
-   wood.bar(V(x,cap-.66,z),rib(.56),.011,bronze);
-   for(let j=0;j<4;j++)wood.bar(rib(.04+j*.24),rib(.28+j*.24),.013,teak);
+   struts.bar(V(x,cap-.66,z),rib(.56),.011,bronze);
+   for(let j=0;j<4;j++)struts.bar(rib(.04+j*.24),rib(.28+j*.24),.013,teak);
    const tip=rib(1);
-   wood.shape(post,brass,tip.x,tip.y-.044,tip.z,.015,.115,.015);
+   struts.shape(post,brass,tip.x,tip.y-.044,tip.z,.015,.115,.015);
   }
   const top=canopy.mesh('Scalloped canvas',cotton);top.position.set(x,cap,z);
   canopies.push(top);
-  wood.shape(post,teak,x,(y+cap)/2-.04,z,.039,cap-y+.23,.039);
-  for(const h of [.3,1.45,cap-y-.69,cap-y])wood.shape(post,bronze,x,y+h,z,.052,.076,.052);
-  wood.shape(sphere,brass,x,cap+.083,z,.062,.09,.062);
+  struts.shape(post,teak,x,(y+cap)/2-.04,z,.039,cap-y+.23,.039);
+  for(const h of [.3,1.45,cap-y-.69,cap-y])struts.shape(post,bronze,x,y+h,z,.052,.076,.052);
+  struts.shape(sphere,brass,x,cap+.083,z,.062,.09,.062);
+  top.userData.frame=struts.mesh('Removable parasol frame',timber);
   // A table on the central pole keeps the landing side of each chair clear.
   wood.shape(disc,oak,x,y+.47,z,.307,.061,.307);
   wood.shape(disc,teak,x,y+.503,z,.305,.018,.305);
@@ -248,9 +250,9 @@ export function resort(T,scene,ocean,register){
   }
   return match;
  }
- function update(t){
+ function update(t,screening=false){
   for(let i=0;i<canopies.length;i++){
-   const o=canopies[i];o.rotation.z=.006*sin(.93*t+i)+.002*cos(t*1.63);
+   const o=canopies[i];o.visible=o.userData.frame.visible=!(screening&&i%3===2);o.rotation.z=.006*sin(.93*t+i)+.002*cos(t*1.63);
   }
  }
  return {seats,colliders,nearest,update};

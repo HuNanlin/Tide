@@ -287,7 +287,7 @@ export function createNature(T, scene, ocean, register) {
     for(let i=0;i<2310;i++){
       const x=r(-62,76),z=r(33.5,75.5);
       const patch=.61+.21*sin(.26*x+.09*z)+.16*cos(.36*z-.13*x)+r(-.12,.12);
-      if(patch<.43)continue;
+      if(patch<.43||x> -18&&x<48&&z<48)continue;
       const y=ground(x,z),size=r(1.85,4.1)*patch+r(.3,1),head=Math.atan2(-x,-z);
       const conifer=smooth(.06,1.1,sin(x*.18-z*.28)+.46*cos(x*.94+z*.41));
       const height=size*(.87+.49*conifer),width=size*(1.48-.59*conifer);
@@ -549,7 +549,7 @@ export function createNature(T, scene, ocean, register) {
     }
     // Bare sand on both sides of the jetty. Retain small ledges at the
     // tidal pool and a single weathered outcrop under the distant bluff.
-    for(const pars of [[8.12,-6.62,.74,5,1.08],[-31,-13.5,1.45,7,1.92],[9.2,14,1.06,6,1.42],[-15,20,1.14,5,1.35],[45.6,17.9,1.34,7,2.2]])cluster(...pars);
+    for(const pars of [[8.12,-6.62,.74,5,1.08],[-31,-13.5,1.45,7,1.92],[-15,20,1.14,5,1.35],[45.6,17.9,1.34,7,2.2]])cluster(...pars);
     // Low broken sills share the grain, strata and contact shadows of the headland.
     const previousSeed=seed;
     for(const [cx,cz,n,scale] of [[4.64,-4.56,11,.21],[5.12,-4.92,8,.12],[5.93,-4.88,10,.21],[6.55,-4.43,16,.27],[6.47,-3.88,6,.11],[5.92,-3.69,6,.067],[4.98,-3.79,9,.073]]){
@@ -776,14 +776,9 @@ export function createNature(T, scene, ocean, register) {
       }
     }
     function tree(x,z,h,bend,near=true) {
-      // Preserve a clear ring for the picnic seats and both camera arms.
-      if(!near&&z>20&&z<30&&Math.abs(x)<6.2){
-        x=Math.sign(x||1)*(6.5+.56*sin(z));z+=3.3;
-      }
-      // Preserve the procedural grove's other trees and random sequence.
-      // Move only those in the new club or orchard to their outer shelter belts.
-      if(x>9.8&&x<43&&z>9.2&&z<31.6)z=32.4+.28*(z-9);
-      if(x>20&&x<28&&z>5.6&&z<9.3)x=18.4+.45*sin(z);
+      // Keep the cottage, games house and their view corridors free of pine crowns.
+      if(x> -17.5&&x<46&&z> -2.5&&z<44)return;
+      // Keep the orchard clearing open too.
       if(x> -36.6&&x< -27.7&&z>8.75&&z<22.48)z=23.4+.29*(z-8);
       const foot=v(x,ground(x,z)-.16,z),phase=r(0,6.28),bark=pick([0x675d50,0x584a3f,0x705b49,0x584d43]);
       const tint=pick([0x445634,0x405a46,0x4c603e,0x3e553e,0x344d38]);
@@ -848,27 +843,18 @@ export function createNature(T, scene, ocean, register) {
       }
       crown(path(1),h*.215,tint,phase,near);
     }
-    // The two closest trees lean over the frame, not over the central view.
-    for(const a of [[7.79,2.62,5.25,-.28],[-20.85,13.12,4.96,.02],[16,7.96,5.49,-.12],[-13.42,12.54,6.3,.12],[10.5,7,7.7,-.2],[-8.5,13,5.3,-.17],[8.6,16.8,5.4,.07],[-4.8,22.7,8.42,.03],[4.92,21.83,7.84,-.06],[1.8,29.75,7.15,.06]])tree(...a);
+    tree(-20.85,13.12,4.96,.02);
     for(let i=0;i<48;i++){
       const side=i%2?1:-1,x=i<32?r(12.6,33)*side:r(-24,24),z=i<32?r(2,25):r(25.5,38);
       if(x>=-6.1||z>15.8)tree(x,beachStrip(x,z)?z+6.4:z,r(3.44,8.3),r(-.15,.16),false);
     }
-    // The dunes turn inland east of the last parasol. Keep the downwind
-    // silhouettes low at the foreshore and graduate to the inland pines.
     const priorGrove=seed;
     seed=86943;
-    tree(35.5,-1.5,3.1,-.17,false);
-    tree(34.93,3.31,4.82,-.16,false);
-    tree(36.32,6.42,4.28,.14,false);
-    tree(32.46,8.6,3.96,-.11,false);
     // Taper the windward pines into broken stands. Keep the path and
     // panorama clear on the seaward side of the lantern gallery.
     for(const a of [[-30.5,7.15,4.6,.08],[-33.38,5.7,6.8,.13],[-35.9,8.54,5.8,.08],[-27.3,10.86,3.73,.12],
       [-45.4,5.8,4.12,.16],[-48.96,3.9,4.5,.17],[-46.45,13.38,4.92,.12],[-48.5,15.1,6.82,.09],
-      [-35.7,16.9,6.5,.1],[-38.7,16.44,5.1,.12],[-23.4,14.7,5.1,.06],[-27.4,18.28,4.53,.11],
-      [-2.98,29.7,7.4,.05],[-5.65,27.47,6.27,.03],[5.95,28.1,7.4,-.17],[4.78,30.3,6.81,-.01],
-      [7.83,29.78,7.3,.04],[-8.8,26.64,6.5,.1],[-7.54,30.08,7.6,.1],[-.4,32.6,8.54,.11]])tree(...a,false);
+      [-35.7,16.9,6.5,.1],[-38.7,16.44,5.1,.12],[-23.4,14.7,5.1,.06],[-27.4,18.28,4.53,.11]])tree(...a,false);
     seed=priorGrove;
     // Scattered glossy understory shrubs under the tree canopies.
     for(let i=0;i<170;i++){
@@ -970,7 +956,7 @@ export function createNature(T, scene, ocean, register) {
     }
     seed=beforeScrub;
     const shrub=foliageMotion(new T.MeshLambertMaterial({map:leafMap,alphaTest:.42,side:T.DoubleSide}),false);
-    batchInstances('Olive thickets',new T.PlaneGeometry(1,1),shrub,thickets,false);
+    batchInstances('Olive thickets',new T.PlaneGeometry(1,1),shrub,thickets.filter(([x,y,z])=>x< -15||x>45||z<.5),false);
     const frond=foliageMotion(new T.MeshLambertMaterial({map:pineSpray(),alphaTest:.26,side:T.DoubleSide}),false);
     batchInstances('Black pine needles',new T.PlaneGeometry(1,1),frond,sprays,true);
     seed=3094279301;
@@ -1001,6 +987,7 @@ export function createNature(T, scene, ocean, register) {
     }
     blooms.part(pebble,0xffb833,.053,.643,.027,.015,.013,.016);
     function tuft(x,z,h,flowersProb){
+      if(x> -14&&x<43&&z>1.5&&(!ocean.gardenPaths.offPath(x,z)||Math.abs(x)<9&&z<6.64||z>6.6))return;
       if(x>11.05&&z>11.46||Math.abs(x-24)<2.12&&z>6||Math.abs(x+32)<3.46&&z>8.45&&z<21.55)return;
       if(beachStrip(x,z)||x>7.6&&z>-.95&&z<.72||x< -7.16&&z<11.3) return;
       if(Math.abs(x)<4.55&&z>19.8&&z<28.4||Math.abs(x)<6.76&&z>17.7&&z<20.9||Math.abs(Math.abs(x)-6.31)<.56&&z>4&&z<19.3)return;

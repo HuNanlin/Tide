@@ -378,7 +378,7 @@ export function villa(T,scene,ocean,register,cape){
  }
  // Reuse a single public tabletop texture for the occupied room.
  let board,feltCanvas,backs,current;
- function showGame(r){
+ function showGame(r,artwork){
   const target=r?.kind==='mahjong'&&r.round?rooms[r.room-1]:null;
   if(current&&target!==current){current.decor.visible=true;board.visible=backs.visible=false}
   current=target;if(!target)return;
@@ -398,9 +398,8 @@ export function villa(T,scene,ocean,register,cape){
   let count=0;
   const dummy=new T.Object3D();
   function stamp(v,a,b){
-   c.fillStyle='#fff7df';c.fillRect(a,b,40,54);
-   c.fillStyle=['#bb3020','#154c91','#056445'][Math.floor(v/9)];
-   c.font='900 24px sans-serif';c.fillText(v%9+1,a+20,b+14);c.fillText('万筒条'[Math.floor(v/9)],a+20,b+40)
+   c.fillStyle='#fff7ef';c.beginPath();c.roundRect(a,b,41,56,4);c.fill();
+   c.drawImage(artwork(v),a,b,41,56)
   }
   r.members.forEach((m,j)=>{
    const theta=m.spot*PI/2;c.save();c.translate(512,512);c.rotate(-theta);
