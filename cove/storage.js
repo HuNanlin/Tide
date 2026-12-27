@@ -1,5 +1,5 @@
 // Each local guest keeps a private collection, separate from room and sponsorship state.
-export function seaChest({ui,read,write,journal,save,shells,clock,remote=null,canUse=()=>true,effect=()=>false,nearShop=()=>false,canVisit=()=>true}){
+export function seaChest({ui,read,write,journal,save,shells,clock,offlineGift=false,remote=null,canUse=()=>true,effect=()=>false,nearShop=()=>false,canVisit=()=>true}){
  const key='tide.chest.1',limit=20;
  const letters=[
   ['潮水来信','你好，捡到瓶子的人。\n\n写这封信时，潮水刚好退到栈桥的第三根木桩。猫睡在桌边，茶还差一分钟。\n\n愿你也有这样的一分钟，什么都不用做。','等潮的建造者'],
@@ -53,7 +53,7 @@ export function seaChest({ui,read,write,journal,save,shells,clock,remote=null,ca
   });
   const trees=Array.isArray(doc.trees)?doc.trees.filter(v=>codeOK(v?.code)&&Number.isFinite(v.at)).slice(0,6):[];
   const codes=[...new Set(Array.isArray(doc.codes)?doc.codes.filter(codeOK):[])].filter(k=>!trees.some(v=>v.code===k)).slice(0,6-trees.length);
-  account={rev:num(doc.rev),coins:num(doc.coins),food:num(doc.food,3),fire:num(doc.fire),codes,trees,sold:{},fed:num(doc.fed)};
+  account={rev:num(doc.rev),...(offlineGift?{welcome:true}:{}),coins:num(doc.coins)+(offlineGift&&!doc.welcome?1000:0),food:num(doc.food,3),fire:num(doc.fire),codes,trees,sold:{},fed:num(doc.fed)};
   for(let i=0;i<shells.length;i++)if(doc.sold?.[i]===day())account.sold[i]=day();
   selected=-1;confirm=false;quote=null;syncBeach()
  }
@@ -63,14 +63,17 @@ export function seaChest({ui,read,write,journal,save,shells,clock,remote=null,ca
   account.rev++;memory=!write(key,{...account,slots});syncBeach();save();
   if(ui.page==='chest'||ui.page==='shop')ui.open(ui.page)
  }
- if(!raw||Array.isArray(raw))persist();
+ if(!raw||Array.isArray(raw)||offlineGift&&!raw.welcome)persist();
  let pending=false;
  function applyRemote(){
   restore(remote.player.bag);
   journal.fish=remote.player.fish;journal.released=remote.player.released;
   if(['chest','shop'].includes(ui.page))ui.open(ui.page)
  }
- if(remote)remote.onTrees=applyRemote;
+ if(remote){
+  remote.onTrees=applyRemote;
+  remote.onCredit=amount=>{applyRemote();ui.note('收到奖励 · +'+amount+' 潮币',4500)}
+ }
  async function submit(cmd,arg,success=''){
   if(pending){ui.note('正在同步仓库，请稍候');return false}
   pending=true;

@@ -68,7 +68,8 @@ const accounts=require('./player-store.cjs').accounts({
    }else if(type==='profile'){
     const p=players.get(id);
     if(p){p.nickname=data.nickname;p.kind=data.prefs.kind;cardRoom?.rename(id);broadcast({type:'move',...p},id)}
-   }else if(type==='stats')send(s.res,{type:'accountStats',stats:data})
+   }else if(type==='credit')send(s.res,{type:'coinCredit',...data});
+   else if(type==='stats')send(s.res,{type:'accountStats',stats:data})
   }
  }
 });

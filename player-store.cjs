@@ -6,7 +6,7 @@ const hash=text=>createHash('sha256').update(text).digest('hex');
 const derive=promisify(scrypt),random=n=>randomBytes(n).toString('hex');
 const fail=(status,message)=>{throw Object.assign(Error(message),{status})};
 const collision=()=>fail(409,'昵称或邮箱已被使用，请更换后重试');
-const columns=new Set(['player_id','email_key']);
+const columns=new Set(['player_id','nick_key','email_key']);
 function database(env,request=fetch){
  const base=(env.SUPABASE_URL||'').replace(/\/$/,'');
  const secret=env.SUPABASE_SECRET_KEY;
@@ -82,12 +82,23 @@ function bookmark(v){
  if(!Array.isArray(a)||a.length!==6||!a.slice(0,5).every(Number.isFinite)||a[0]<-51||a[0]>42||a[1]<-20||a[1]>31||a[2]<.4||a[2]>2.5||!['sit','stand','chair','bed','seat','lounger'].includes(a[5])||!['first','third'].includes(v.perspective)||!Number.isFinite(v.zoom))fail(400,'机位数据无效');
  return {pose:a,perspective:v.perspective,zoom:Math.min(30,Math.max(-6,v.zoom))}
 }
-const fresh=()=>({bag:{rev:0,slots:Array(20).fill(null),coins:0,food:3,fire:0,codes:[],trees:[],sold:{},fed:0},
+const welcomeAmount=1000;
+function welcome(row,now){
+ const s=row.state;
+ if(s.welcomeAt!=null)return false;
+ s.welcomeAt=now;s.bag.coins+=welcomeAmount;s.bag.rev++;
+ return true
+}
+const fresh=now=>({welcomeAt:now,bag:{rev:0,slots:Array(20).fill(null),coins:welcomeAmount,food:3,fire:0,codes:[],trees:[],sold:{},fed:0},
  prefs:{kind:'otter',volume:'normal',perspective:'third'},view:null,fish:0,released:0,mahjong:{rounds:0,hu:0,points:0,recent:[]}});
-const project=row=>({id:row.player_id,nickname:row.nickname,email:row.email,registered:row.registered_at,
+const snapshot=row=>({id:row.player_id,nickname:row.nickname,email:row.email,registered:row.registered_at,
  bag:row.state.bag,prefs:row.state.prefs,view:row.state.view,fish:row.state.fish,released:row.state.released,mahjong:row.state.mahjong});
 const ttl=30*86400000;
 function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},position=()=>null}={}){
+ const adminID=(env.TIDE_ADMIN_ID||'').trim().toUpperCase();
+ const project=row=>({...snapshot(row),admin:row.player_id===adminID,
+  credits:(row.state.coinGrants||[]).slice(0,10).map(({at,amount,reason})=>({at,amount,reason}))});
+ const grants=new Map();
  const emailEnabled=!!db?.send&&env.TIDE_EMAIL_OTP==='1';
  const queue=new Map(),limits=new Map(),pending=new Map(),casts=new Map();
  const serial=(id,fn)=>{
@@ -99,7 +110,7 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
   if(!cell||cell.until<=t){cell={n:0,until:t+ms};limits.set(key,cell)}
   if(++cell.n>max)fail(429,'尝试次数过多，请稍后再试')
  }
- const sweep=setInterval(()=>{for(const map of [limits,pending,casts])for(const [key,v] of map)if(v.until<=time())map.delete(key)},60000);sweep.unref();
+ const sweep=setInterval(()=>{for(const map of [limits,pending,casts,grants])for(const [key,v] of map)if(v.until<=time())map.delete(key)},60000);sweep.unref();
  let work=0;
  async function password(p,salt=random(16)){
   if(typeof p!=='string'||p.length<8||p.length>128)fail(400,'密码长度为 8 至 128 位');
@@ -123,6 +134,7 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
   if(!/^TIDE-[0-9A-F]{12}\.[0-9a-f]{64}$/.test(token))return null;
   const [id,key]=token.split('.'),r=await db.find('player_id',id);
   if(!r||r.session_until<=time()||r.session_hash!==hash(key))return null;
+  if(welcome(r,time()))await save(r);
   return r
  }
  async function save(r){
@@ -168,6 +180,44 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
   await save(row);if(cmd==='fish')casts.delete(row.player_id);
   return {player:project(row),notice}
  }
+ // The preview pins the recipient to a permanent identity. Never re-resolve a nickname on confirmation.
+ async function grant(admin,m){
+  if(admin.player_id!==adminID)fail(403,'仅管理员可发放潮币');
+  limit('grant:'+adminID,60,60000);
+  if(m.op==='grantPreview'){
+   const text=String(m.target||'').trim(),byId=/^TIDE-[0-9A-F]{12}$/i.test(text);
+   if(!Number.isSafeInteger(m.amount)||m.amount<=0||m.amount>1000000)fail(400,'每次请输入 1 至 1000000 的整数');
+   const reason=String(m.reason||'').trim()||'海湾奖励';
+   if(reason.length>40||/[<>\p{C}]/u.test(reason))fail(400,'请填写 40 字以内的奖励说明');
+   const target=await db.find(byId?'player_id':'nick_key',byId?text.toUpperCase():clean(text).toLowerCase());
+   if(!target)fail(404,'没有找到这位玩家，请核对当前昵称或完整 ID');
+   welcome(target,time());
+   const before=target.state.bag.coins,after=before+m.amount;
+   if(!Number.isSafeInteger(after))fail(409,'余额超出范围');
+   const ticket=random(18);
+   const preview={ticket,id:target.player_id,nickname:target.nickname,amount:m.amount,reason,before,after};
+   grants.set(adminID,{...preview,until:time()+120000,session:admin.session_hash});
+   return {preview}
+  }
+  const q=grants.get(adminID);
+  if(!q||q.ticket!==m.ticket||q.until<=time()||q.session!==admin.session_hash)fail(409,'确认已失效，请核对发放记录后重新查询');
+  grants.delete(adminID);
+  async function credit(){
+   const target=await db.find('player_id',q.id);
+   if(!target||target.nickname!==q.nickname)fail(409,'玩家资料有变动，请重新查询');
+   welcome(target,time());
+   const state=target.state;
+   if(state.bag.coins!==q.before)fail(409,'玩家余额有变动，请重新查询');
+   const entry={at:time(),amount:q.amount,reason:q.reason,by:adminID,after:q.after,receipt:q.ticket};
+   state.coinGrants=[entry,...(state.coinGrants||[])].slice(0,50);
+   state.bag.coins=q.after;state.bag.rev++;
+   await save(target);
+   const updated=project(target);
+   notify(q.id,'credit',{bag:updated.bag,credits:updated.credits});
+   return {receipt:{id:q.id,nickname:q.nickname,amount:q.amount,after:q.after},...(q.id===adminID?{player:updated}:{})}
+  }
+  return q.id===adminID?credit():serial(q.id,credit)
+ }
  async function execute(m,token,ip,res){
   if(!db)fail(503,'账号存储未配置');
   const op=m.op;
@@ -181,23 +231,24 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
     limit('register:'+ip,8,3600000);
     const name=clean(m.nickname);
     const row={player_id:'TIDE-'+random(6).toUpperCase(),nickname:name,nick_key:name.toLowerCase(),email:null,email_key:null,
-     password_hash:await password(m.password),registered_at:new Date(time()).toISOString(),rev:0,state:fresh()};
+     password_hash:await password(m.password),registered_at:new Date(time()).toISOString(),rev:0,state:fresh(time())};
     const value=issue(row);await db.put(row,null);setCookie(res,value);return {player:project(row)}
    }
    const login=String(m.login||'').trim(),isMail=login.includes('@');
-   const lookup=isMail?hash(mail(login)):login.toUpperCase();
-   if(!isMail&&!/^TIDE-[0-9A-F]{12}$/.test(lookup))fail(400,'请输入完整的 TIDE- 玩家 ID 或已绑定的邮箱');
+   if(!isMail&&/^TIDE-[0-9A-F]{12}$/i.test(login))fail(400,'请使用当前昵称或已绑定邮箱登录');
+   const lookup=isMail?hash(mail(login)):clean(login).toLowerCase();
    limit('login:'+lookup,12,600000);
-   const row=await db.find(isMail?'email_key':'player_id',lookup);
+   const row=await db.find(isMail?'email_key':'nick_key',lookup);
    const actual=await password(m.password,row?.password_hash.split(':')[0]);
    if(!row||!timingSafeEqual(Buffer.from(row.password_hash),Buffer.from(actual)))fail(401,'账号或密码不正确');
-   const value=issue(row);await save(row);notify(row.player_id,'replace');setCookie(res,value);
+   welcome(row,time());const value=issue(row);await save(row);notify(row.player_id,'replace');setCookie(res,value);
    return {player:project(row)}
   }
   return serial(token.split('.')[0],async()=>{
    const row=await resolve(token);
    if(!row||row.player_id!==m.id)fail(401,'登录已失效，请重新登录');
    const id=row.player_id;
+   if(op==='grantPreview'||op==='grantConfirm')return grant(row,m);
    if(op==='logout'){
     row.session_hash=null;row.session_until=0;await save(row);setCookie(res,'');notify(id,'replace');return {}
    }

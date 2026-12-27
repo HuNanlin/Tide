@@ -225,7 +225,7 @@ function start(){
   if(!market.start(cmd,t)){ui.note('等这次活动结束再使用吧');return false}
   frameVisit(market.shore(cmd==='fire'));ui.note(cmd==='fire'?'海岸烟花 · 抬头看海面':'口粮撒好了，海鸥正在飞来');return true
  }
- const chest=seaChest({ui,read,write,journal,save,shells:pier.shells,clock,remote:account,canUse:()=>canVisit()&&market.available(),canVisit,effect:marketAction,nearShop:()=>market.near(player)});
+ const chest=seaChest({ui,read,write,journal,save,shells:pier.shells,clock,offlineGift:!account,remote:account,canUse:()=>canVisit()&&market.available(),canVisit,effect:marketAction,nearShop:()=>market.near(player)});
  let lounge;
  const gifts=patronCabinet({chest,solo,ui,relics,options,read,write,atRest,
   walk:(p,title)=>{

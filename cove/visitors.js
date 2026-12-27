@@ -50,6 +50,7 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
   channel.onmessage=e=>{
    let m;try{m=JSON.parse(e.data)}catch{return}
    if(m.type==='signedOut'){channel.close();id='';account?.expired();return}
+   if(m.type==='coinCredit'){account?.credit(m);return}
    if(m.type==='accountStats'){account?.stats(m.stats);return}
    if(m.type==='clock'||m.type==='init'){
     clock.sync(m.serverNow);
