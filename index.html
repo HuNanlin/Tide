@@ -494,6 +494,41 @@ nav{width:min(95vw,375px);justify-content:space-around;padding:4px 8px}nav butto
 .bayReceipt{background:#d7e7cd;padding:10px;font-size:13px;border-radius:8px;margin:9px 0}
 .bayPaper button:enabled:is(:hover,:focus-visible){box-shadow:0 0 0 2px #d79643}
 @media(max-width:430px){.bayStock button,.bayCode code{font-size:11px}.bayCode button,.bayLine button{font-size:12px;padding:8px}.bayLine svg{width:32px}.bayPaper section{padding:9px 0}.bayPaper .bar button{padding:8px 10px}.bayPaper .storageGrid small{font-size:9px;letter-spacing:0}}
+
+/* Player registration and private passport */
+#passport{color-scheme:light;background:#fffaec;color:#1b4542;border:0;border-radius:24px;width:min(404px,94vw);max-width:94vw;padding:0;max-height:92dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 28px 80px #061e2777;touch-action:pan-y}
+#passport::backdrop{background:#06262b96;backdrop-filter:blur(6px)}
+.tideBanner{position:relative;background:radial-gradient(circle at 82% 110%,#ffd38b 0 40px,transparent 41px),linear-gradient(155deg,#216965,#153b44);padding:24px 26px 20px;color:#ffefcc}
+#passport h1{font:600 23px/1.4 STSong,SimSun,serif;margin:7px 0 0}
+#passport .tideBanner small{letter-spacing:.23em;color:#bde1ca}
+#passport form{padding:18px clamp(15px,6vw,26px) 20px}
+#passport label{display:block;margin-top:12px;font-size:13px;font-weight:600}
+#passport input{display:block;width:100%;background:#fffef8;border:1px solid #acc4b8;font:16px/1.35 system-ui;margin-top:6px;padding:11px;border-radius:12px;color:#163834;user-select:text}
+#passport :is(button,input):focus-visible{outline:3px solid #e99744;outline-offset:2px}
+#passport p,#passport small{color:#4c7069;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+#passport p{margin:14px 0}
+#passport button{width:100%;min-height:42px;border-radius:13px;background:#e5eee2;font-weight:600;font-size:14px}
+#passport .dismiss{position:absolute;right:12px;top:10px;width:54px;background:#ffffff1c;color:white}
+#passport .go,#passport .selected{background:#175952;color:#fffae4}
+#passport .go{margin:14px 0 6px}
+#passport button:disabled{opacity:.5}
+#passport button:hover{filter:brightness(.94)}
+#passport .secondary{background:#f5e6d4;color:#94442d}
+#passport output:not(:empty){display:block;margin-top:12px;text-align:center;font-weight:500;color:#934322;font-size:13px}
+.userTabs,.accountPair,.sapling{display:flex;align-items:center;gap:8px}
+.playerID{display:grid;gap:5px;margin-bottom:12px}
+.playerID code{font-size:17px;user-select:all;letter-spacing:.06em;color:#9d5626;overflow-wrap:anywhere}
+.userCounts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.userCounts div{display:grid;background:#f5eedb;text-align:center;padding:9px 3px;border-radius:11px;overflow-wrap:anywhere}
+#passport h2{font-size:16px;margin:18px 0 10px}
+#passport .sapling{padding:10px 0;border-top:1px solid #17373120;justify-content:space-between}
+#passport .sapling small{display:block}
+#passport .sapling button{width:76px;flex:none}
+#passport summary{cursor:pointer}
+#passport .playerID b{font-size:18px}
+#panel .accountLink{display:block;padding:12px;border-radius:12px;background:#f8dc9b;color:#163f38;font-size:13px;text-align:left;width:100%;margin:12px 0}
+.accountLink small{display:block;margin-top:4px}
+@media(max-height:530px){#passport{max-height:96dvh}.tideBanner{padding:12px 19px}#passport form{padding:14px}}
 </style>
 </head>
 <body>
@@ -55143,6 +55178,142 @@ if ( typeof window !== 'undefined' ) {
 return { ACESFilmicToneMapping, AddEquation, AddOperation, AdditiveAnimationBlendMode, AdditiveBlending, AgXToneMapping, AlphaFormat, AlwaysCompare, AlwaysDepth, AlwaysStencilFunc, AmbientLight, AnimationAction, AnimationClip, AnimationLoader, AnimationMixer, AnimationObjectGroup, AnimationUtils, ArcCurve, ArrayCamera, ArrowHelper, AttachedBindMode, Audio, AudioAnalyser, AudioContext, AudioListener, AudioLoader, AxesHelper, BackSide, BasicDepthPacking, BasicShadowMap, BatchedMesh, Bone, BooleanKeyframeTrack, Box2, Box3, Box3Helper, BoxGeometry, BoxHelper, BufferAttribute, BufferGeometry, BufferGeometryLoader, ByteType, Cache, Camera, CameraHelper, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, CineonToneMapping, CircleGeometry, ClampToEdgeWrapping, Clock, Color, ColorKeyframeTrack, ColorManagement, CompressedArrayTexture, CompressedCubeTexture, CompressedTexture, CompressedTextureLoader, ConeGeometry, ConstantAlphaFactor, ConstantColorFactor, Controls, CubeCamera, CubeReflectionMapping, CubeRefractionMapping, CubeTexture, CubeTextureLoader, CubeUVReflectionMapping, CubicBezierCurve, CubicBezierCurve3, CubicInterpolant, CullFaceBack, CullFaceFront, CullFaceFrontBack, CullFaceNone, Curve, CurvePath, CustomBlending, CustomToneMapping, CylinderGeometry, Cylindrical, Data3DTexture, DataArrayTexture, DataTexture, DataTextureLoader, DataUtils, DecrementStencilOp, DecrementWrapStencilOp, DefaultLoadingManager, DepthFormat, DepthStencilFormat, DepthTexture, DetachedBindMode, DirectionalLight, DirectionalLightHelper, DiscreteInterpolant, DodecahedronGeometry, DoubleSide, DstAlphaFactor, DstColorFactor, DynamicCopyUsage, DynamicDrawUsage, DynamicReadUsage, EdgesGeometry, EllipseCurve, EqualCompare, EqualDepth, EqualStencilFunc, EquirectangularReflectionMapping, EquirectangularRefractionMapping, Euler, EventDispatcher, ExtrudeGeometry, FileLoader, Float16BufferAttribute, Float32BufferAttribute, FloatType, Fog, FogExp2, FramebufferTexture, FrontSide, Frustum, GLBufferAttribute, GLSL1, GLSL3, GreaterCompare, GreaterDepth, GreaterEqualCompare, GreaterEqualDepth, GreaterEqualStencilFunc, GreaterStencilFunc, GridHelper, Group, HalfFloatType, HemisphereLight, HemisphereLightHelper, IcosahedronGeometry, ImageBitmapLoader, ImageLoader, ImageUtils, IncrementStencilOp, IncrementWrapStencilOp, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InstancedMesh, Int16BufferAttribute, Int32BufferAttribute, Int8BufferAttribute, IntType, InterleavedBuffer, InterleavedBufferAttribute, Interpolant, InterpolateDiscrete, InterpolateLinear, InterpolateSmooth, InvertStencilOp, KeepStencilOp, KeyframeTrack, LOD, LatheGeometry, Layers, LessCompare, LessDepth, LessEqualCompare, LessEqualDepth, LessEqualStencilFunc, LessStencilFunc, Light, LightProbe, Line, Line3, LineBasicMaterial, LineCurve, LineCurve3, LineDashedMaterial, LineLoop, LineSegments, LinearFilter, LinearInterpolant, LinearMipMapLinearFilter, LinearMipMapNearestFilter, LinearMipmapLinearFilter, LinearMipmapNearestFilter, LinearSRGBColorSpace, LinearToneMapping, LinearTransfer, Loader, LoaderUtils, LoadingManager, LoopOnce, LoopPingPong, LoopRepeat, LuminanceAlphaFormat, LuminanceFormat, MOUSE, Material, MaterialLoader, MathUtils, Matrix2, Matrix3, Matrix4, MaxEquation, Mesh, MeshBasicMaterial, MeshDepthMaterial, MeshDistanceMaterial, MeshLambertMaterial, MeshMatcapMaterial, MeshNormalMaterial, MeshPhongMaterial, MeshPhysicalMaterial, MeshStandardMaterial, MeshToonMaterial, MinEquation, MirroredRepeatWrapping, MixOperation, MultiplyBlending, MultiplyOperation, NearestFilter, NearestMipMapLinearFilter, NearestMipMapNearestFilter, NearestMipmapLinearFilter, NearestMipmapNearestFilter, NeutralToneMapping, NeverCompare, NeverDepth, NeverStencilFunc, NoBlending, NoColorSpace, NoToneMapping, NormalAnimationBlendMode, NormalBlending, NotEqualCompare, NotEqualDepth, NotEqualStencilFunc, NumberKeyframeTrack, Object3D, ObjectLoader, ObjectSpaceNormalMap, OctahedronGeometry, OneFactor, OneMinusConstantAlphaFactor, OneMinusConstantColorFactor, OneMinusDstAlphaFactor, OneMinusDstColorFactor, OneMinusSrcAlphaFactor, OneMinusSrcColorFactor, OrthographicCamera, PCFShadowMap, PCFSoftShadowMap, PMREMGenerator, Path, PerspectiveCamera, Plane, PlaneGeometry, PlaneHelper, PointLight, PointLightHelper, Points, PointsMaterial, PolarGridHelper, PolyhedronGeometry, PositionalAudio, PropertyBinding, PropertyMixer, QuadraticBezierCurve, QuadraticBezierCurve3, Quaternion, QuaternionKeyframeTrack, QuaternionLinearInterpolant, RED_GREEN_RGTC2_Format, RED_RGTC1_Format, REVISION, RGBADepthPacking, RGBAFormat, RGBAIntegerFormat, RGBA_ASTC_10x10_Format, RGBA_ASTC_10x5_Format, RGBA_ASTC_10x6_Format, RGBA_ASTC_10x8_Format, RGBA_ASTC_12x10_Format, RGBA_ASTC_12x12_Format, RGBA_ASTC_4x4_Format, RGBA_ASTC_5x4_Format, RGBA_ASTC_5x5_Format, RGBA_ASTC_6x5_Format, RGBA_ASTC_6x6_Format, RGBA_ASTC_8x5_Format, RGBA_ASTC_8x6_Format, RGBA_ASTC_8x8_Format, RGBA_BPTC_Format, RGBA_ETC2_EAC_Format, RGBA_PVRTC_2BPPV1_Format, RGBA_PVRTC_4BPPV1_Format, RGBA_S3TC_DXT1_Format, RGBA_S3TC_DXT3_Format, RGBA_S3TC_DXT5_Format, RGBDepthPacking, RGBFormat, RGBIntegerFormat, RGB_BPTC_SIGNED_Format, RGB_BPTC_UNSIGNED_Format, RGB_ETC1_Format, RGB_ETC2_Format, RGB_PVRTC_2BPPV1_Format, RGB_PVRTC_4BPPV1_Format, RGB_S3TC_DXT1_Format, RGDepthPacking, RGFormat, RGIntegerFormat, RawShaderMaterial, Ray, Raycaster, RectAreaLight, RedFormat, RedIntegerFormat, ReinhardToneMapping, RenderTarget, RepeatWrapping, ReplaceStencilOp, ReverseSubtractEquation, RingGeometry, SIGNED_RED_GREEN_RGTC2_Format, SIGNED_RED_RGTC1_Format, SRGBColorSpace, SRGBTransfer, Scene, ShaderChunk, ShaderLib, ShaderMaterial, ShadowMaterial, Shape, ShapeGeometry, ShapePath, ShapeUtils, ShortType, Skeleton, SkeletonHelper, SkinnedMesh, Source, Sphere, SphereGeometry, Spherical, SphericalHarmonics3, SplineCurve, SpotLight, SpotLightHelper, Sprite, SpriteMaterial, SrcAlphaFactor, SrcAlphaSaturateFactor, SrcColorFactor, StaticCopyUsage, StaticDrawUsage, StaticReadUsage, StereoCamera, StreamCopyUsage, StreamDrawUsage, StreamReadUsage, StringKeyframeTrack, SubtractEquation, SubtractiveBlending, TOUCH, TangentSpaceNormalMap, TetrahedronGeometry, Texture, TextureLoader, TextureUtils, TorusGeometry, TorusKnotGeometry, Triangle, TriangleFanDrawMode, TriangleStripDrawMode, TrianglesDrawMode, TubeGeometry, UVMapping, Uint16BufferAttribute, Uint32BufferAttribute, Uint8BufferAttribute, Uint8ClampedBufferAttribute, Uniform, UniformsGroup, UniformsLib, UniformsUtils, UnsignedByteType, UnsignedInt248Type, UnsignedInt5999Type, UnsignedIntType, UnsignedShort4444Type, UnsignedShort5551Type, UnsignedShortType, VSMShadowMap, Vector2, Vector3, Vector4, VectorKeyframeTrack, VideoTexture, WebGL3DRenderTarget, WebGLArrayRenderTarget, WebGLCoordinateSystem, WebGLCubeRenderTarget, WebGLMultipleRenderTargets, WebGLRenderTarget, WebGLRenderer, WebGLUtils, WebGPUCoordinateSystem, WireframeGeometry, WrapAroundEnding, ZeroCurvatureEnding, ZeroFactor, ZeroSlopeEnding, ZeroStencilOp, createCanvasElement };
 
 })();
+const playerAccess=(()=>{
+// In the multiplayer build only the game server talks to Supabase.
+async function playerAccess(ready){
+ let player,local=false,emailEnabled=false,api,chain=Promise.resolve(),locked=false;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+ const box=document.createElement('dialog');box.id='passport';
+ document.body.append(box);
+ const id=k=>box.querySelector('#'+k);
+ const format=t=>new Date(new Date(t).getTime()+28800000).toISOString().slice(0,10);
+ const field=(title,key,attrs='')=>'<label>'+title+'<input required name="'+key+'" '+attrs+'></label>';
+ const button=(label,op,style='')=>'<button type="button" data-user="'+op+'" class="'+style+'">'+label+'</button>';
+ const submit=label=>'<button type="submit" class="go">'+label+'</button>';
+ function display(title,html,op='',close=false){
+  box.innerHTML='<div class="tideBanner"><small>等 潮　 /　 T I D E</small><h1>'+title+'</h1>'+(close?button('关闭','close','dismiss'):'')+'</div><form data-op="'+op+'">'+html+'<output role="status"></output></form>';
+  if(!box.open)box.showModal();
+  box.scrollTop=0
+ }
+ function message(msg){const out=box.querySelector('output');if(out)out.textContent=msg}
+ const expired=()=>{
+  if(locked)return;locked=true;
+  display('登录已结束','<p>账号已在其他页面打开，或本次登录已到期。重新进入会从服务器读取最新存档。</p>'+button('重新进入','reload','go'))
+ };
+ async function call(op,payload={}){
+  let r,data;
+  try{
+   r=await fetch('/api/v1/account',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-Tide':'1'},
+    body:JSON.stringify({...payload,op,id:player?.id}),signal:AbortSignal.timeout(20000)});
+   data=await r.json()
+  }catch{throw Error('连接中断，操作尚未确认，请刷新核对')}
+  if(!r.ok){
+   if(r.status===401&&player)expired();
+   throw Error(data.error||'连接暂不可用')
+  }
+  if(op==='session'&&player&&!data.player){expired();throw Error('请重新登录')}
+  if(player&&data.offline)throw Error('服务器未连接云存档');
+  if(data.player){
+   if(player&&data.player.id!==player.id){expired();throw Error('登录已变更')}
+   if(player&&data.player.mahjong.rounds<player.mahjong.rounds)data.player.mahjong=player.mahjong;
+   player=data.player
+  }
+  return data
+ }
+ function request(op,payload){
+  const next=chain.then(()=>{if(locked)throw Error('请重新登录');return call(op,payload)});
+  chain=next.catch(()=>{});return next
+ }
+ function gate(newUser){
+  const pwd=field('密码','password','type="password" minlength="8" maxlength="128" autocomplete="'+(newUser?'new':'current')+'-password" placeholder="至少 8 位"');
+  display(newUser?'给自己取个名字':'欢迎回到海湾',
+   '<div class="userTabs">'+button('新玩家','new',newUser?'selected':'')+button('已有账号','login',newUser?'':'selected')+'</div>'+
+   (newUser?field('全服唯一昵称','nickname','maxlength="10" autocomplete="nickname" placeholder="1 至 10 个字，以后可以更改"'):
+    field('玩家 ID 或已绑定邮箱','login','autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="TIDE-… 或邮箱"'))+
+    pwd+(newUser?field('确认密码','repeat','type="password" autocomplete="new-password"'):'')+
+    '<p>'+(newUser?'注册后会获得永久 ID。邮箱可稍后在个人资料中绑定。':'请使用注册时的密码。新设备登录会结束上一台设备的会话。')+'</p>'+
+    submit(newUser?'领取我的 ID':'登录海湾')+
+    (local?'<p>本机测试服务 · 存档保存在这台服务器</p>':''),newUser?'register':'login')
+ }
+ function card(){
+  const m=player.mahjong;
+  const trees=player.bag.trees.map((v,i)=>'<div class="sapling"><div><b>第 '+v.number+' 棵 · '+esc(v.name)+'</b><small>'+format(v.at)+' 认领</small></div>'+button('改树名','tree'+i)+'</div>').join('');
+  display('我的海湾通行证',
+   '<div class="playerID"><b>'+esc(player.nickname)+'</b><code>'+player.id+'</code><small>'+format(player.registered)+' 加入</small></div>'+
+   '<div class="accountPair">'+button('修改昵称','rename')+button('复制 ID','copy')+'</div>'+
+   '<p>'+(player.email?'已绑定 '+esc(player.email):emailEnabled?'可选绑定邮箱，以后也能用邮箱和原密码登录。':'尚未开放邮箱验证，请保存好 ID 和密码。')+'</p>'+
+   (!player.email&&emailEnabled?button('绑定邮箱','bind'):'')+
+   '<h2>海湾足迹</h2><div class="userCounts">'+[['潮币',player.bag.coins],['钓获',player.fish],['喂海鸥',player.bag.fed],['麻将局数',m.rounds],['胡牌局数',m.hu],['麻将净分',m.points]].map(([k,v])=>'<div><strong>'+v+'</strong><small>'+k+'</small></div>').join('')+'</div>'+
+   (m.recent.length?'<details><summary>近期麻将战绩</summary>'+m.recent.map(a=>'<p>'+format(a.at)+'　'+(a.hu?'已胡':'未胡')+'　'+(a.points>0?'+':'')+a.points+' 分</p>').join('')+'</details>':'')+
+   '<h2>我的树苗</h2>'+(trees||'<p>可在潮汐小铺购买认领码，去仓库种下第一棵小树。</p>')+
+   '<p>'+(local?'本机测试存档':'云端存档 · 日期按北京时间显示')+'</p>'+button('退出账号','leave','secondary'),'',true)
+ }
+ function editName(i){
+  const tree=i!==undefined;
+  display(tree?'给小树取名':'修改昵称',field(tree?'树木名称':'全服唯一昵称','newName','maxlength="10" value="'+esc(tree?player.bag.trees[i].name:player.nickname)+'"')+
+    '<p>'+(tree?'编号与认领日期保持不变。':'更改昵称后，原昵称可以被其他人使用。玩家 ID 保持不变。')+'</p>'+submit('保存')+button('返回','card'),tree?'tree'+i:'rename',true)
+ }
+ function bind(email){
+  display('绑定邮箱',field('电子邮箱','email','type="email" autocomplete="email" value="'+esc(email)+'" '+(email?'readonly':''))+
+   (email?field('邮件验证码','code','inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}"')+'<p>验证码在 10 分钟内有效，请检查垃圾邮件。</p>':'<p>验证后，可用邮箱和同一密码登录。</p>')+
+   submit(email?'确认绑定':'发送验证码')+button(email?'换邮箱或重发':'返回',email?'bind':'card'),email?'verify':'send',true)
+ }
+ function enter(){
+  box.close();api={get player(){return player},local,request,expired,card,editName,stats(value){player.mahjong=value}};
+  ready(api)
+ }
+ box.addEventListener('cancel',e=>{if(!api||locked||busy)e.preventDefault()});
+ for(const k of ['keydown','keyup','pointerdown','pointermove','pointerup','wheel'])box.addEventListener(k,e=>e.stopPropagation());
+ box.addEventListener('click',async e=>{
+  e.stopPropagation();const op=e.target.closest('button')?.dataset.user;
+  if(!op||busy)return;
+  if(op==='reload')location.reload();
+  if(op==='close')box.close();
+  if(op==='new'||op==='login')gate(op==='new');
+  if(op==='card')card();
+  if(op==='bind')bind('');
+  if(op==='rename')editName();
+  if(op.startsWith('tree'))editName(+op.slice(4));
+  if(op==='copy'){
+   try{await navigator.clipboard.writeText(player.id);message('已复制玩家 ID')}catch{message('请长按或选中 ID 复制')}
+  }
+  if(op==='enter')enter();
+  if(op==='leave')display('退出当前账号','<p>请记好 '+player.id+' 和密码，下次可在任何设备登录。</p>'+submit('确认退出')+button('取消','card'),'logout',true)
+ });
+ let busy=false;
+ box.addEventListener('submit',async e=>{
+  e.preventDefault();e.stopPropagation();if(busy)return;
+  const f=e.target,op=f.dataset.op,data=Object.fromEntries(new FormData(f));
+  if(!op)return;
+  busy=true;f.querySelector('[type=submit]').disabled=true;message('正在处理…');
+  try{
+   if(op==='register'){
+    if(data.password!==data.repeat)throw Error('两次输入的密码不一致');
+    await request(op,{nickname:data.nickname,password:data.password});
+    display('请保存玩家 ID','<div class="playerID"><b>'+esc(player.nickname)+'</b><code>'+player.id+'</code></div><p>换设备后用 ID 和密码登录。请妥善保存，昵称无法用来登录。</p>'+button('复制 ID','copy')+button('进入海湾','enter','go'))
+   }else if(op==='login'){await request(op,data);enter()}
+   else if(op==='logout'){await request(op);location.reload()}
+   else if(op==='send'){await request(op,data);bind(data.email)}
+   else if(op==='verify'){await request(op,data);card();message('邮箱已验证')}
+   else if(op==='rename'){await request('nickname',{nickname:data.newName});api.onName?.(player.nickname);card();message('昵称已保存')}
+   else if(op.startsWith('tree')){
+    await request('inventory',{cmd:'tree',arg:+op.slice(4),rev:player.bag.rev,name:data.newName});
+    api.onTrees?.();card();message('树名已保存')
+   }
+  }catch(err){if(!locked)message(err.message)}
+  finally{busy=false;f.querySelector('[type=submit]').disabled=false}
+ });
+ try{
+  const s=await call('session');
+  if(!s.player&&typeof s.local!=='boolean')throw Error('请检查多人版账号配置');
+  local=s.local;emailEnabled=s.emailEnabled;
+  if(player)enter();else gate(true)
+ }catch(e){
+  display('暂时无法读取存档','<p>'+esc(e.message)+'</p>'+button('重新连接','reload','go'))
+ }
+}
+
+return playerAccess;})();
 const beachMarket=(()=>{
 // A walk-up counter on the east terrace. Goods and effects stay local to the collector.
 function beachMarket(T,scene,ocean,avatar,register,hotspots){
@@ -55210,7 +55381,7 @@ function beachMarket(T,scene,ocean,avatar,register,hotspots){
   c.fillText(title,384,board.height*.53,702);
   const map=new T.CanvasTexture(board);map.colorSpace=T.SRGBColorSpace;
   const a=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,toneMapped:false}));
-  a.rotation.y=front?PI:0;a.position.set(x,y,z);parent.add(a)
+  a.rotation.y=front?PI:0;a.position.set(x,y,z);parent.add(a);return a
  }
  sign(shop,'✦  潮 汐 小 铺  ✦',3.02,.58,0,2.82,-2.04);
  sign(shop,'渔获回收  ·  口粮  ·  树苗  ·  烟花',2.8,.38,0,.55,-1.64);
@@ -55232,7 +55403,7 @@ function beachMarket(T,scene,ocean,avatar,register,hotspots){
    temp.scale.setScalar(.036+.01*sin(j));temp.updateMatrix();fruit.setMatrixAt(j,temp.matrix)
   }
   tree.add(fruit);
-  sign(tree,'小树 0'+(i+1),.57,.18,0,.65,.13,false);trees.push(tree)
+  trees.push(tree)
  }
  const flock=hotspots.filter(o=>o.userData.hotspot==='bird'&&o.name==='Black-tailed gull').slice(0,3).map(src=>{
   const a=new T.Group();for(const c of src.children)a.add(c.clone());a.visible=false;scene.add(a);return a
@@ -55317,6 +55488,12 @@ function beachMarket(T,scene,ocean,avatar,register,hotspots){
   while(trees.length<owned.length)plant(trees.length);
   trees.forEach((a,i)=>{
    a.visible=i<owned.length;if(!a.visible)return;
+   const label=owned[i].name||'小树 0'+(i+1);
+   if(a.name!==label){
+    const old=a.userData.plaque;
+    if(old){a.remove(old);old.material.map.dispose();old.material.dispose();old.geometry.dispose()}
+    a.name=label;a.userData.plaque=sign(a,label,label.length>5?.9:.57,.18,0,.65,.13,false)
+   }
    a.position.y=ocean.ground(a.position.x,a.position.z);
    a.scale.setScalar(.15+.85*ease((now-owned[i].at)/1400))
   });
@@ -55325,7 +55502,7 @@ function beachMarket(T,scene,ocean,avatar,register,hotspots){
    if(u>(food?11.6:6.3))active=''
   }
  }
- return {update,start,near:p=>p.z<=2.4&&Math.hypot(p.x-X,p.z-2.2)<3.75,
+ return {update,start,available:()=>!active,near:p=>p.z<=2.4&&Math.hypot(p.x-X,p.z-2.2)<3.75,
   counter:[X,-1.28,1.59,PI,.05,'stand'],shore:fire=>[center,1.45,1.59,0,fire?.35:-.36,'stand'],
   garden:i=>[35.98+i*1.06,8.56,1.59,0,-.32,'stand']}
 }
@@ -56019,7 +56196,7 @@ function villa(T,scene,ocean,register,cape){
 return villa;})();
 const seaChest=(()=>{
 // Each local guest keeps a private collection, separate from room and sponsorship state.
-function seaChest({ui,read,write,journal,save,shells,clock,effect=()=>false,nearShop=()=>false,canVisit=()=>true}){
+function seaChest({ui,read,write,journal,save,shells,clock,remote=null,canUse=()=>true,effect=()=>false,nearShop=()=>false,canVisit=()=>true}){
  const key='tide.chest.1',limit=20;
  const letters=[
   ['潮水来信','你好，捡到瓶子的人。\n\n写这封信时，潮水刚好退到栈桥的第三根木桩。猫睡在桌边，茶还差一分钟。\n\n愿你也有这样的一分钟，什么都不用做。','等潮的建造者'],
@@ -56084,7 +56261,30 @@ function seaChest({ui,read,write,journal,save,shells,clock,effect=()=>false,near
   if(ui.page==='chest'||ui.page==='shop')ui.open(ui.page)
  }
  if(!raw||Array.isArray(raw))persist();
+ let pending=false;
+ function applyRemote(){
+  restore(remote.player.bag);
+  journal.fish=remote.player.fish;journal.released=remote.player.released;
+  if(['chest','shop'].includes(ui.page))ui.open(ui.page)
+ }
+ if(remote)remote.onTrees=applyRemote;
+ async function submit(cmd,arg,success=''){
+  if(pending){ui.note('正在同步仓库，请稍候');return false}
+  pending=true;
+  try{
+   const answer=await remote.request('inventory',{cmd,arg,rev:account.rev});
+   receipt=success;applyRemote();
+   if(cmd==='use'||cmd==='redeem'){
+    ui.open('');effect(cmd==='use'?arg:'planted',account.trees.length-1)
+   }else if(answer.notice||success)ui.note(answer.notice||success);
+   return true
+  }catch(e){
+   try{await remote.request('session');applyRemote()}catch{}
+   ui.note(e.message,4800);return false
+  }finally{pending=false}
+ }
  function current(){
+  if(remote)return !pending;
   if(memory)return true;
   const doc=read(key,null);
   if(doc&&doc.rev===account.rev)return true;
@@ -56093,6 +56293,7 @@ function seaChest({ui,read,write,journal,save,shells,clock,effect=()=>false,near
  function tick(){if(lastDay!==day()){lastDay=day();syncBeach()}}
  const count=()=>slots.filter(Boolean).length;
  function add(type,ref){
+  if(remote)return submit(type,ref);
   if(!current()||!Object.hasOwn(kinds,type))return false;
   const issue=ref??today();
   if(type==='shell'&&(!shells[ref]||account.sold[ref]===day()||slots.some(v=>v?.type===type&&v.ref===ref)))return false;
@@ -56118,7 +56319,7 @@ function seaChest({ui,read,write,journal,save,shells,clock,effect=()=>false,near
  const itemArt=k=>'<svg class="bayArt" viewBox="0 0 64 64" fill="none" stroke-width="3"><path stroke="currentColor" d="'+products[k][3]+'"/></svg>';
  const supply=k=>k==='seed'?account.codes.length:account[k];
  const stock=()=>Object.keys(products).map(k=>btn('use:'+k,itemArt(k)+'<span>'+products[k][0]+' <b>×'+supply(k)+'</b></span>','supply',!supply(k))).join('');
- const localHint=()=>'<small class="saveHint">'+(memory?'浏览器存储不可用，变更只在本次有效':'此浏览器的私人仓库 · 北京时间')+'</small>';
+ const localHint=()=>remote?'<small class="saveHint">'+(remote.local?'本机测试存档':'云端仓库')+' · '+remote.player.id+'</small>':'<small class="saveHint">'+(memory?'浏览器存储不可用，变更只在本次有效':'此浏览器的私人仓库 · 北京时间')+'</small>';
  function openShop(){
   selected=-1;confirm=false;quote=null;receipt='';tab='buy';ui.open('shop')
  }
@@ -56160,6 +56361,7 @@ function seaChest({ui,read,write,journal,save,shells,clock,effect=()=>false,near
   if(cmd==='commit'&&quote){
    const q=quote;quote=null;
    if(q.rev!==account.rev||account.coins+q.delta<0){receipt='仓库有变动，请重新选择';return showShop()}
+   if(remote)return submit(q.kind,q.arg,(q.kind==='sell'?'已售出 ':'已入仓 ')+q.name+'　'+(q.delta>0?'+':'')+q.delta+' 潮币');
    if(q.kind==='sell'){
     const v=slots[q.arg];if(!v||price(v)!==q.delta)return;
     if(v.type==='shell')account.sold[v.ref]=day();
@@ -56184,6 +56386,7 @@ function seaChest({ui,read,write,journal,save,shells,clock,effect=()=>false,near
   if(cmd==='use'){
    if(!Object.hasOwn(products,arg)||!supply(arg))return;
    if(arg==='seed'){selected=-2;confirm=false;return ui.open('chest')}
+   if(remote){if(!canUse()){ui.note('请先完成当前活动');return}return submit('use',arg)}
    if(!effect(arg))return;
    account[arg]--;if(arg==='food')account.fed++;
    persist();return ui.open('')
@@ -56191,6 +56394,7 @@ function seaChest({ui,read,write,journal,save,shells,clock,effect=()=>false,near
   if(cmd==='redeem'){
    const i=account.codes.indexOf(arg);
    if(i<0||account.trees.length>=6||!canVisit())return;
+   if(remote)return submit('redeem',arg);
    account.codes.splice(i,1);account.trees.push({code:arg,at:clock.now()});
    selected=-1;persist();effect('planted',account.trees.length-1);return
   }
@@ -56200,6 +56404,7 @@ function seaChest({ui,read,write,journal,save,shells,clock,effect=()=>false,near
   const v=slots[selected];
   if(c==='remove'&&v)confirm=true;
   if(c==='discard'&&v&&confirm){
+   if(remote)return submit('discard',selected,'已从仓库移出');
    if(v.type==='fish')journal.released++;
    slots[selected]=null;selected=-1;confirm=false;persist()
   }
@@ -56211,13 +56416,13 @@ function seaChest({ui,read,write,journal,save,shells,clock,effect=()=>false,near
   const remove=v?.type==='fish'?'放生':v?.type==='shell'?'放回海滩':'移除信件';
   return '<div class="chestPaper bayPaper"><small>COASTAL COLLECTION</small><h2>小仓库　'+count()+' / 20</h2>'+money()+
    '<div class="bayStock">'+stock()+'</div>'+
-   (selected===-2?'<section><b>潮汐小铺 · 树苗认领</b><p>每张码可在本机小铺旁种下一棵树。与赞助纪念林分开。</p>'+account.codes.map(k=>'<div class="bayCode"><code>'+k+'</code>'+btn('redeem:'+k,'兑换种下')+'</div>').join('')+'</section>':'')+
+   (selected===-2?'<section><b>潮汐小铺 · 树苗认领</b><p>每张码可在小铺旁种下一棵树。与赞助纪念林分开。</p>'+account.codes.map(k=>'<div class="bayCode"><code>'+k+'</code>'+btn('redeem:'+k,'兑换种下')+'</div>').join('')+'</section>':'')+
    (v?'<section><strong>'+title(v)+'</strong>'+gradeTag(v)+'<small>'+date(v.at)+'</small>'+(v.type==='letter'?renderLetter(v.n):'<p>小铺收购价 '+price(v)+' 潮币</p>')+
     '<div class="bar">'+btn('reset',confirm?'取消':'收起')+btn(confirm?'discard':'remove',(confirm?'确认':'')+remove,'pale')+'</div></section>':'')+
    '<div class="storageGrid">'+grid+'</div><div class="bar">'+btn('shop','去潮汐小铺')+(account.trees.length?btn('trees','我的树苗 ×'+account.trees.length,'pale'):'')+'</div>'+
    '<p>点口粮喂海鸥，点烟花燃放。已喂 '+account.fed+' 次。售出的贝壳次日刷新。</p>'+localHint()+'</div>'
  }
- addEventListener('storage',e=>{if(e.key===key||e.key===null){restore(read(key,null));receipt='';if(['chest','shop'].includes(ui.page))ui.open(ui.page)}});
+ if(!remote)globalThis.addEventListener?.('storage',e=>{if(e.key===key||e.key===null){restore(read(key,null));receipt='';if(['chest','shop'].includes(ui.page))ui.open(ui.page)}});
  return {add,handle,html,letter,count,tick,openShop,shop,trees:()=>account.trees,food:()=>account.food,openLetter(){openDay=today()},keepLetter(){return add('letter',openDay??today())}}
 }
 
@@ -56607,11 +56812,11 @@ function bayGames(random=Math.random){
 return bayGames;})();
 const tableHouse=(()=>{
 // One controller per bay. Browser practice supplies a single local user, the server uses live SSE identities.
-function tableHouse(rules,users,send,now=Date.now){
+function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
  const all=new Map(),mail=new Map(),lastInvite=new Map(),slots=Array.from({length:10},(_,i)=>i+1);
  const owns=id=>[...all.values()].find(r=>r.members.some(p=>p.id===id));
  const guard=(x,msg='牌桌已变化，请重试')=>{if(!x)throw Error(msg)};
- const name=id=>(users.get(id)?.nickname||'潮客')+' · '+id.slice(-4).toUpperCase();
+ const name=id=>(users.get(id)?.nickname||'潮客')+' · '+(users.get(id)?.badge||id).slice(-4).toUpperCase();
  // Logical sides alternate. Physical arrival spots stay assigned until the guest leaves.
  const human=(id,members=[])=>({id,name:name(id),points:0,bot:false,
   spot:[0,1,2,3].find(i=>!members.some(p=>p.spot===i))});
@@ -56666,6 +56871,7 @@ function tableHouse(rules,users,send,now=Date.now){
   const g=r.g;rules.act(g,g.turn,move);
   if(g.win===null){deadline(r);update(r);return}
   r.delta=rules.points(g);r.members.forEach((p,i)=>p.points+=r.delta[i]);
+  if(r.kind==='mahjong')onResult(r.members.map((p,i)=>({id:p.id,bot:p.bot,points:r.delta[i],hu:g.winners.includes(i)})));
   r.history.push({round:r.round,reason:g.reason,who:g.win<0?'':r.members[g.win].name,score:r.members.map(p=>({name:p.name,total:p.points}))});
   r.status=r.round===r.rounds?'final':'break';r.until=now()+(r.status==='final'?300000:45000);update(r,true)
  }
@@ -56728,11 +56934,16 @@ function tableHouse(rules,users,send,now=Date.now){
  // A verified replacement connection keeps the seat, host role and score.
  function restore(old,id){
   const r=owns(old);if(!r||owns(id)||!users.has(id))return false;
-  r.members.find(m=>m.id===old).id=id;
+  Object.assign(r.members.find(m=>m.id===old),{id,name:name(id)});
   if(r.host===old)r.host=id;
   mail.delete(old);lastInvite.delete(old);update(r,true);return true
  }
- return {request,snapshot,tick,leave,restore,has:id=>!!owns(id)}
+ function rename(id){
+  const r=owns(id);if(!r)return;
+  const member=r.members.find(m=>m.id===id),next=name(id);
+  if(member.name!==next){member.name=next;update(r)}
+ }
+ return {request,snapshot,tick,leave,restore,rename,has:id=>!!owns(id)}
 }
 
 return tableHouse;})();
@@ -65051,8 +65262,8 @@ function hud(options,action,solo=false){
   if(p==='profile'){
    html='<h2>海边的我</h2><div class="profiles">'+[['otter','海獭'],['bunny','垂耳兔'],['panda','小熊猫'],['cat','橘猫']].map(([key,name])=>
     '<button class="identity" data-action="kind-'+key+'" aria-pressed="'+(options.kind===key)+'"><i class="portrait '+key+'"></i>'+name+'</button>').join('')+'</div>'+
-    '<h3><label for="nickname">头顶昵称</label></h3><div class="editName"><input id="nickname" autocomplete="off" maxlength="10" placeholder="取一个名字"><button class="choice" data-action="rename">保存</button></div>'+
-    '<p>昵称公开，请勿填写个人信息。</p>'+
+    (options.accountID?'<button class="accountLink" data-action="passport">我的账号 · '+options.accountID+'<small>改昵称、绑定邮箱、树苗和战绩　›</small></button>':'<h3><label for="nickname">头顶昵称</label></h3><div class="editName"><input id="nickname" autocomplete="off" maxlength="10" placeholder="取一个名字"><button class="choice" data-action="rename">保存</button></div>'+
+    '<p>昵称公开，请勿填写个人信息。</p>')+
     grid([['first','第一人称'],['third','第三人称']],'perspective',true)+'<button data-gift="book" class="choice bookLink">海湾纪念册　›</button>';
   }
   if(p==='activity')html=activity();
@@ -65108,7 +65319,7 @@ function hud(options,action,solo=false){
   presence(count,id){
    $('face').className='portrait '+options.kind;
    set('myName',options.nickname);
-   set('online',count?count+' 人 · '+id.slice(-4).toUpperCase():(solo||location.protocol==='file:')?'单人漫步':'本地漫步');
+   set('online',count?count+' 人 · '+(options.accountID||id).slice(-4).toUpperCase():(solo||location.protocol==='file:')?'单人漫步':'本地漫步');
    $('profile').title='形象与昵称  C'+(count?' · '+count+' 人在线':' · 单人');
   },
   perspective(v){
@@ -65135,12 +65346,12 @@ set('clock',time);set('clockType','北京时间');set('where',area);set('weather
 return hud;})();
 const visitors=(()=>{
 // All peers use metres in the same scene. One open EventSource owns one seat.
-function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clock,onGreet,onSupport,onClub,solo=false}){
+function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clock,onGreet,onSupport,onClub,account,solo=false}){
  const bySeat=new Map(beachClub.seats.map(s=>[s.id,s]));
  const peers=new Map(),clamp=T.MathUtils.clamp;
  let channel,id='',token='',previous=0,sent='',last=-99,pending=false,first=true;
  let tableUser=null,restoring=false;
- const seatKey='tide.seat.resume';
+ const seatKey='tide.seat.resume'+(account?'.'+account.player.id:'');
  let previousSeat;
  try{previousSeat=JSON.parse(sessionStorage.getItem(seatKey))}catch{}
  function rememberSeat(s){
@@ -65163,14 +65374,14 @@ function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clo
   if(owner===id){restoring=false;onClub?.(null)}
  }
  const label=(name,id)=>name+' · '+(id?id.slice(-4).toUpperCase():'我');
- const local=()=>{avatar.setIdentity(options.kind,label(options.nickname,id));onPresence(id?peers.size+1:0,id)};
+ const local=()=>{avatar.setIdentity(options.kind,label(options.nickname,options.accountID||id));onPresence(id?peers.size+1:0,id)};
  function remove(key){
   const g=peers.get(key);if(!g)return;
   g.a.dispose();fx.drop(key);peers.delete(key);
  }
  function receive(p){
   if(!p?.id||p.id===id||p.scene!=='cove5'||!Number.isFinite(p.x)||!Number.isFinite(p.z))return;
-  let g=peers.get(p.id),name=label(p.nickname,p.id);
+  let g=peers.get(p.id),name=label(p.nickname,p.badge||p.id);
   if(!g){
    g={a:avatar.createGuest(p.kind,name),x:p.x,z:p.z,yaw:p.angle||0,kind:p.kind,name};
    peers.set(p.id,g);onPresence(peers.size+1,id);
@@ -65185,6 +65396,8 @@ function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clo
   try{channel=new EventSource('/events?scene=cove5')}catch{return}
   channel.onmessage=e=>{
    let m;try{m=JSON.parse(e.data)}catch{return}
+   if(m.type==='signedOut'){channel.close();id='';account?.expired();return}
+   if(m.type==='accountStats'){account?.stats(m.stats);return}
    if(m.type==='clock'||m.type==='init'){
     clock.sync(m.serverNow);
     if(m.type==='clock')return;
@@ -66479,11 +66692,31 @@ return traveler;})();
 
 
 
+
 const solo=globalThis.document?.documentElement?.hasAttribute?.('data-solo')===true;
+if(solo||!/^https?:$/.test(location.protocol))enterBay(null);else playerAccess(enterBay);
+function enterBay(account){
 const program=createProgram(solo),clock=program.clock();
 const T=THREE, canvas=document.getElementById('world');
-const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
-const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+const localKey=k=>account?account.player.id+'.'+k:k;
+const read=(k,f)=>{
+ if(account){
+  if(k==='cove.prefs')return {...account.player.prefs,nickname:account.player.nickname};
+  if(k==='cove.view')return structuredClone(account.player.view);
+  if(k==='tide.chest.1')return account.player.bag
+ }
+ try{return JSON.parse(localStorage.getItem(localKey(k)))??f}catch{return f}
+};
+const write=(k,v)=>{
+ if(account&&(k==='cove.view'||k==='cove.prefs')){
+  const view=k==='cove.view';
+  account.request(view?'view':'prefs',view?{view:v}:{prefs:{...v}}).then(()=>{
+   if(view)ui.note(v?'机位已保存到账号':'收藏已取消')
+  }).catch(e=>ui.note(e.message,4800));
+  return true
+ }
+ try{localStorage.setItem(localKey(k),JSON.stringify(v));return true}catch{return false}
+};
 const clamp=T.MathUtils.clamp, V=T.Vector3;
 const options={time:'live',weather:'auto',tide:'auto',motion:matchMedia('(prefers-reduced-motion: reduce)').matches?'still':'normal',quality:'auto',perspective:'third'};
 const prefs=read('cove.prefs',{});
@@ -66499,7 +66732,7 @@ for(const [key,list] of Object.entries(choices)){
  if(list.includes(prefs[key]))options[key]=prefs[key];
 }
 // Every visit starts on UTC+8, even if a prior session ended in a sunset preset.
-options.weatherVersion=2;options.time='live';write('cove.prefs',options);
+options.weatherVersion=2;options.time='live';if(account)options.accountID=account.player.id;else write('cove.prefs',options);
 const ui=hud(options,action,solo),soundscape=shorelineAudio();
 function failure(e){
  console.error(e);
@@ -66525,6 +66758,7 @@ function start(){
  if(state.tasks.tea)state.tasks.tea.end=state.tasks.tea.start+120000;
  state.fishing=null;
  const oldJournal=read('cove.journal',{}),journal={shells:[]};
+ if(account)Object.assign(oldJournal,{fish:account.player.fish,released:account.player.released,shells:[]});
  for(const key of ['fish','cups','lamps'])journal[key]=Number.isSafeInteger(oldJournal[key])&&oldJournal[key]>=0?oldJournal[key]:0;
  journal.released=Number.isSafeInteger(oldJournal.released)?oldJournal.released:journal.fish;
  function save(){write('tide-tasks',state.tasks);write('cove.fishing',state.fishing);write('cove.journal',journal)}
@@ -66655,7 +66889,7 @@ function start(){
   if(!market.start(cmd,t)){ui.note('等这次活动结束再使用吧');return false}
   frameVisit(market.shore(cmd==='fire'));ui.note(cmd==='fire'?'海岸烟花 · 抬头看海面':'口粮撒好了，海鸥正在飞来');return true
  }
- const chest=seaChest({ui,read,write,journal,save,shells:pier.shells,clock,canVisit,effect:marketAction,nearShop:()=>market.near(player)});
+ const chest=seaChest({ui,read,write,journal,save,shells:pier.shells,clock,remote:account,canUse:()=>canVisit()&&market.available(),canVisit,effect:marketAction,nearShop:()=>market.near(player)});
  let lounge;
  const gifts=patronCabinet({chest,solo,ui,relics,options,read,write,atRest,
   walk:(p,title)=>{
@@ -66675,7 +66909,7 @@ function start(){
   }
   if(seat?.id!==id)return;
   stop();stand();ui.note('座位已被占用');
- },{solo,clock,onClub:m=>lounge?.receive(m),onSupport:gifts.receive,onGreet(name,m,directed){
+ },{solo,account,clock,onClub:m=>lounge?.receive(m),onSupport:gifts.receive,onGreet(name,m,directed){
   ui.incoming(name+(directed?' 向你':' 向大家')+signs[m.gesture],m.id);
  }});
  const nearClub=()=>club.near(player.x,player.z);
@@ -66768,6 +67002,7 @@ function start(){
  function remember(){
   if(seat||shift||route.length||motion||mode||reading){ui.note('请先结束当前动作');return}
   const view={pose:[player.x,player.z,player.y-path.surface(player.x,player.z),yaw,pitch,posture],perspective:options.perspective,zoom};
+  if(account){write('cove.view',view);return}
   ui.note(write('cove.view',view)&&savedView()?'机位已收藏':'无法存档，请检查存储权限');
  }
  function recall(startup=false){
@@ -66777,7 +67012,7 @@ function start(){
   }
   stop();held.clear();
   stand();
-  if(choices.perspective.includes(v.perspective))options.perspective=v.perspective;
+  if(!(startup&&account)&&choices.perspective.includes(v.perspective))options.perspective=v.perspective;
   ui.perspective(options.perspective);
   if(p[5]==='seat'||p[5]==='lounger'||(!path.allowed(p[0],p[1])&&p[5]!=='bed')){p.splice(0,6,...locationPresets.home)}
   setPose(p);if(atDesk()&&others.occupied(deskSpot().id))vacantDesk();zoom=clamp(Number(v.zoom)||0,-6,30);
@@ -66989,7 +67224,7 @@ function start(){
    }
    if(pier.contains(x,z))x=x<-2?-4.45:.45;
    state.holdingRod=true;
-   begin('cast',x,z);ui.note('浮标下沉时收竿');
+   account?.request('cast').catch(e=>ui.note(e.message));begin('cast',x,z);ui.note('浮标下沉时收竿');
   };
   cast();
  }
@@ -67029,7 +67264,7 @@ function start(){
    if(!state.fishing){const start=Date.now();state.fishing={start,end:start+8500+Math.round(Math.random()*13500)};save()}
    begin('fish',m.x,m.z,{freeLook:m.freeLook});
   }else if(a==='reel'){
-   if(m.caught){journal.fish++;chest.add('fish');save();soundscape.ring()}
+   if(m.caught){if(!account)journal.fish++;chest.add('fish');save();soundscape.ring()}
    stop()
   }else{
    if(a==='brew')timer('tea',120000);
@@ -67162,6 +67397,8 @@ function start(){
    selected=item||'';ui.open('social');return;
   }
   if(Object.hasOwn(signs,a)){greet(a);return}
+  if(a==='passport'&&account){account.card();return}
+  if(a==='rename'&&account){account.editName();return}
   if(a==='rename'){
    const name=cleanName(item);if(!name){ui.note('请输入昵称');return}
    options.nickname=name;write('cove.prefs',options);others.identity();ui.note('你好，'+name+'。');return
@@ -67217,7 +67454,7 @@ function start(){
    case 'pool':teleport('pool');break;
    case 'bookmark':if(mode==='draw')ui.note('请先结束写沙');else remember();break;
    case 'recall':recall();break;
-   case 'forget':ui.note(write('cove.view',null)?'已取消收藏':'无法取消收藏，请检查浏览器存储权限。');break;
+   case 'forget':if(account){write('cove.view',null);break}ui.note(write('cove.view',null)?'已取消收藏':'无法取消收藏，请检查浏览器存储权限。');break;
    case 'mount':snapshot='mount';break;
    case 'unmount':photo='';write('cove.photo',null);usePhoto(null);ui.note('已还原挂画');break;
    case 'hasphoto':return !!photo;
@@ -67265,6 +67502,7 @@ function start(){
    case 'notes':return '<p>茶　'+count('tea')+'<br>香　'+count('incense')+'<br>沙堡　'+count('castle')+'<br>钓鱼　'+(state.fishing?state.fishing.end<Date.now()?'咬钩了':'等鱼来':'鱼竿空闲')+'</p><p>拾贝 '+journal.shells.length+' 枚　喝茶 '+journal.cups+' 杯<br>放灯 '+journal.lamps+' 盏　渔获 '+journal.fish+' 条　放生 '+journal.released+' 条</p>';
   }
  }
+ if(account)account.onName=name=>{options.nickname=name;others.identity();avatar.reset()};
  run=tap;
  function click(x,y){
   if(mode==='observe'){stop();return}
@@ -67701,6 +67939,8 @@ function start(){
   if(!document.hidden){clock.refresh();lastT=lastSeen=performance.now();lastUi=-1;frameHandle=requestAnimationFrame(frame)}
  });
  recall(true);frame(lastT+18);
+}
+
 }
 
 </script>
