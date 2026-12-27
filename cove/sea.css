@@ -485,3 +485,38 @@ nav{width:min(95vw,375px);justify-content:space-around;padding:4px 8px}nav butto
 .bayReceipt{background:#d7e7cd;padding:10px;font-size:13px;border-radius:8px;margin:9px 0}
 .bayPaper button:enabled:is(:hover,:focus-visible){box-shadow:0 0 0 2px #d79643}
 @media(max-width:430px){.bayStock button,.bayCode code{font-size:11px}.bayCode button,.bayLine button{font-size:12px;padding:8px}.bayLine svg{width:32px}.bayPaper section{padding:9px 0}.bayPaper .bar button{padding:8px 10px}.bayPaper .storageGrid small{font-size:9px;letter-spacing:0}}
+
+/* Player registration and private passport */
+#passport{color-scheme:light;background:#fffaec;color:#1b4542;border:0;border-radius:24px;width:min(404px,94vw);max-width:94vw;padding:0;max-height:92dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 28px 80px #061e2777;touch-action:pan-y}
+#passport::backdrop{background:#06262b96;backdrop-filter:blur(6px)}
+.tideBanner{position:relative;background:radial-gradient(circle at 82% 110%,#ffd38b 0 40px,transparent 41px),linear-gradient(155deg,#216965,#153b44);padding:24px 26px 20px;color:#ffefcc}
+#passport h1{font:600 23px/1.4 STSong,SimSun,serif;margin:7px 0 0}
+#passport .tideBanner small{letter-spacing:.23em;color:#bde1ca}
+#passport form{padding:18px clamp(15px,6vw,26px) 20px}
+#passport label{display:block;margin-top:12px;font-size:13px;font-weight:600}
+#passport input{display:block;width:100%;background:#fffef8;border:1px solid #acc4b8;font:16px/1.35 system-ui;margin-top:6px;padding:11px;border-radius:12px;color:#163834;user-select:text}
+#passport :is(button,input):focus-visible{outline:3px solid #e99744;outline-offset:2px}
+#passport p,#passport small{color:#4c7069;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+#passport p{margin:14px 0}
+#passport button{width:100%;min-height:42px;border-radius:13px;background:#e5eee2;font-weight:600;font-size:14px}
+#passport .dismiss{position:absolute;right:12px;top:10px;width:54px;background:#ffffff1c;color:white}
+#passport .go,#passport .selected{background:#175952;color:#fffae4}
+#passport .go{margin:14px 0 6px}
+#passport button:disabled{opacity:.5}
+#passport button:hover{filter:brightness(.94)}
+#passport .secondary{background:#f5e6d4;color:#94442d}
+#passport output:not(:empty){display:block;margin-top:12px;text-align:center;font-weight:500;color:#934322;font-size:13px}
+.userTabs,.accountPair,.sapling{display:flex;align-items:center;gap:8px}
+.playerID{display:grid;gap:5px;margin-bottom:12px}
+.playerID code{font-size:17px;user-select:all;letter-spacing:.06em;color:#9d5626;overflow-wrap:anywhere}
+.userCounts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.userCounts div{display:grid;background:#f5eedb;text-align:center;padding:9px 3px;border-radius:11px;overflow-wrap:anywhere}
+#passport h2{font-size:16px;margin:18px 0 10px}
+#passport .sapling{padding:10px 0;border-top:1px solid #17373120;justify-content:space-between}
+#passport .sapling small{display:block}
+#passport .sapling button{width:76px;flex:none}
+#passport summary{cursor:pointer}
+#passport .playerID b{font-size:18px}
+#panel .accountLink{display:block;padding:12px;border-radius:12px;background:#f8dc9b;color:#163f38;font-size:13px;text-align:left;width:100%;margin:12px 0}
+.accountLink small{display:block;margin-top:4px}
+@media(max-height:530px){#passport{max-height:96dvh}.tideBanner{padding:12px 19px}#passport form{padding:14px}}

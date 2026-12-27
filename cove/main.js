@@ -1,3 +1,4 @@
+import {playerAccess} from './account.js';
 import {beachMarket} from './market.js';
 import {beachCinema} from './cinema.js';
 import {gameCalls} from './calls.js';
@@ -29,10 +30,29 @@ import {shorelineAudio} from './ambience.js';
 import {traveler} from './traveler.js';
 
 const solo=globalThis.document?.documentElement?.hasAttribute?.('data-solo')===true;
+if(solo||!/^https?:$/.test(location.protocol))enterBay(null);else playerAccess(enterBay);
+function enterBay(account){
 const program=createProgram(solo),clock=program.clock();
 const T=THREE, canvas=document.getElementById('world');
-const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
-const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+const localKey=k=>account?account.player.id+'.'+k:k;
+const read=(k,f)=>{
+ if(account){
+  if(k==='cove.prefs')return {...account.player.prefs,nickname:account.player.nickname};
+  if(k==='cove.view')return structuredClone(account.player.view);
+  if(k==='tide.chest.1')return account.player.bag
+ }
+ try{return JSON.parse(localStorage.getItem(localKey(k)))??f}catch{return f}
+};
+const write=(k,v)=>{
+ if(account&&(k==='cove.view'||k==='cove.prefs')){
+  const view=k==='cove.view';
+  account.request(view?'view':'prefs',view?{view:v}:{prefs:{...v}}).then(()=>{
+   if(view)ui.note(v?'机位已保存到账号':'收藏已取消')
+  }).catch(e=>ui.note(e.message,4800));
+  return true
+ }
+ try{localStorage.setItem(localKey(k),JSON.stringify(v));return true}catch{return false}
+};
 const clamp=T.MathUtils.clamp, V=T.Vector3;
 const options={time:'live',weather:'auto',tide:'auto',motion:matchMedia('(prefers-reduced-motion: reduce)').matches?'still':'normal',quality:'auto',perspective:'third'};
 const prefs=read('cove.prefs',{});
@@ -48,7 +68,7 @@ for(const [key,list] of Object.entries(choices)){
  if(list.includes(prefs[key]))options[key]=prefs[key];
 }
 // Every visit starts on UTC+8, even if a prior session ended in a sunset preset.
-options.weatherVersion=2;options.time='live';write('cove.prefs',options);
+options.weatherVersion=2;options.time='live';if(account)options.accountID=account.player.id;else write('cove.prefs',options);
 const ui=hud(options,action,solo),soundscape=shorelineAudio();
 function failure(e){
  console.error(e);
@@ -74,6 +94,7 @@ function start(){
  if(state.tasks.tea)state.tasks.tea.end=state.tasks.tea.start+120000;
  state.fishing=null;
  const oldJournal=read('cove.journal',{}),journal={shells:[]};
+ if(account)Object.assign(oldJournal,{fish:account.player.fish,released:account.player.released,shells:[]});
  for(const key of ['fish','cups','lamps'])journal[key]=Number.isSafeInteger(oldJournal[key])&&oldJournal[key]>=0?oldJournal[key]:0;
  journal.released=Number.isSafeInteger(oldJournal.released)?oldJournal.released:journal.fish;
  function save(){write('tide-tasks',state.tasks);write('cove.fishing',state.fishing);write('cove.journal',journal)}
@@ -204,7 +225,7 @@ function start(){
   if(!market.start(cmd,t)){ui.note('等这次活动结束再使用吧');return false}
   frameVisit(market.shore(cmd==='fire'));ui.note(cmd==='fire'?'海岸烟花 · 抬头看海面':'口粮撒好了，海鸥正在飞来');return true
  }
- const chest=seaChest({ui,read,write,journal,save,shells:pier.shells,clock,canVisit,effect:marketAction,nearShop:()=>market.near(player)});
+ const chest=seaChest({ui,read,write,journal,save,shells:pier.shells,clock,remote:account,canUse:()=>canVisit()&&market.available(),canVisit,effect:marketAction,nearShop:()=>market.near(player)});
  let lounge;
  const gifts=patronCabinet({chest,solo,ui,relics,options,read,write,atRest,
   walk:(p,title)=>{
@@ -224,7 +245,7 @@ function start(){
   }
   if(seat?.id!==id)return;
   stop();stand();ui.note('座位已被占用');
- },{solo,clock,onClub:m=>lounge?.receive(m),onSupport:gifts.receive,onGreet(name,m,directed){
+ },{solo,account,clock,onClub:m=>lounge?.receive(m),onSupport:gifts.receive,onGreet(name,m,directed){
   ui.incoming(name+(directed?' 向你':' 向大家')+signs[m.gesture],m.id);
  }});
  const nearClub=()=>club.near(player.x,player.z);
@@ -317,6 +338,7 @@ function start(){
  function remember(){
   if(seat||shift||route.length||motion||mode||reading){ui.note('请先结束当前动作');return}
   const view={pose:[player.x,player.z,player.y-path.surface(player.x,player.z),yaw,pitch,posture],perspective:options.perspective,zoom};
+  if(account){write('cove.view',view);return}
   ui.note(write('cove.view',view)&&savedView()?'机位已收藏':'无法存档，请检查存储权限');
  }
  function recall(startup=false){
@@ -326,7 +348,7 @@ function start(){
   }
   stop();held.clear();
   stand();
-  if(choices.perspective.includes(v.perspective))options.perspective=v.perspective;
+  if(!(startup&&account)&&choices.perspective.includes(v.perspective))options.perspective=v.perspective;
   ui.perspective(options.perspective);
   if(p[5]==='seat'||p[5]==='lounger'||(!path.allowed(p[0],p[1])&&p[5]!=='bed')){p.splice(0,6,...locationPresets.home)}
   setPose(p);if(atDesk()&&others.occupied(deskSpot().id))vacantDesk();zoom=clamp(Number(v.zoom)||0,-6,30);
@@ -538,7 +560,7 @@ function start(){
    }
    if(pier.contains(x,z))x=x<-2?-4.45:.45;
    state.holdingRod=true;
-   begin('cast',x,z);ui.note('浮标下沉时收竿');
+   account?.request('cast').catch(e=>ui.note(e.message));begin('cast',x,z);ui.note('浮标下沉时收竿');
   };
   cast();
  }
@@ -578,7 +600,7 @@ function start(){
    if(!state.fishing){const start=Date.now();state.fishing={start,end:start+8500+Math.round(Math.random()*13500)};save()}
    begin('fish',m.x,m.z,{freeLook:m.freeLook});
   }else if(a==='reel'){
-   if(m.caught){journal.fish++;chest.add('fish');save();soundscape.ring()}
+   if(m.caught){if(!account)journal.fish++;chest.add('fish');save();soundscape.ring()}
    stop()
   }else{
    if(a==='brew')timer('tea',120000);
@@ -711,6 +733,8 @@ function start(){
    selected=item||'';ui.open('social');return;
   }
   if(Object.hasOwn(signs,a)){greet(a);return}
+  if(a==='passport'&&account){account.card();return}
+  if(a==='rename'&&account){account.editName();return}
   if(a==='rename'){
    const name=cleanName(item);if(!name){ui.note('请输入昵称');return}
    options.nickname=name;write('cove.prefs',options);others.identity();ui.note('你好，'+name+'。');return
@@ -766,7 +790,7 @@ function start(){
    case 'pool':teleport('pool');break;
    case 'bookmark':if(mode==='draw')ui.note('请先结束写沙');else remember();break;
    case 'recall':recall();break;
-   case 'forget':ui.note(write('cove.view',null)?'已取消收藏':'无法取消收藏，请检查浏览器存储权限。');break;
+   case 'forget':if(account){write('cove.view',null);break}ui.note(write('cove.view',null)?'已取消收藏':'无法取消收藏，请检查浏览器存储权限。');break;
    case 'mount':snapshot='mount';break;
    case 'unmount':photo='';write('cove.photo',null);usePhoto(null);ui.note('已还原挂画');break;
    case 'hasphoto':return !!photo;
@@ -814,6 +838,7 @@ function start(){
    case 'notes':return '<p>茶　'+count('tea')+'<br>香　'+count('incense')+'<br>沙堡　'+count('castle')+'<br>钓鱼　'+(state.fishing?state.fishing.end<Date.now()?'咬钩了':'等鱼来':'鱼竿空闲')+'</p><p>拾贝 '+journal.shells.length+' 枚　喝茶 '+journal.cups+' 杯<br>放灯 '+journal.lamps+' 盏　渔获 '+journal.fish+' 条　放生 '+journal.released+' 条</p>';
   }
  }
+ if(account)account.onName=name=>{options.nickname=name;others.identity();avatar.reset()};
  run=tap;
  function click(x,y){
   if(mode==='observe'){stop();return}
@@ -1250,4 +1275,6 @@ function start(){
   if(!document.hidden){clock.refresh();lastT=lastSeen=performance.now();lastUi=-1;frameHandle=requestAnimationFrame(frame)}
  });
  recall(true);frame(lastT+18);
+}
+
 }

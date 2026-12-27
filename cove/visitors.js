@@ -1,10 +1,10 @@
 // All peers use metres in the same scene. One open EventSource owns one seat.
-export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clock,onGreet,onSupport,onClub,solo=false}){
+export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clock,onGreet,onSupport,onClub,account,solo=false}){
  const bySeat=new Map(beachClub.seats.map(s=>[s.id,s]));
  const peers=new Map(),clamp=T.MathUtils.clamp;
  let channel,id='',token='',previous=0,sent='',last=-99,pending=false,first=true;
  let tableUser=null,restoring=false;
- const seatKey='tide.seat.resume';
+ const seatKey='tide.seat.resume'+(account?'.'+account.player.id:'');
  let previousSeat;
  try{previousSeat=JSON.parse(sessionStorage.getItem(seatKey))}catch{}
  function rememberSeat(s){
@@ -27,14 +27,14 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
   if(owner===id){restoring=false;onClub?.(null)}
  }
  const label=(name,id)=>name+' · '+(id?id.slice(-4).toUpperCase():'我');
- const local=()=>{avatar.setIdentity(options.kind,label(options.nickname,id));onPresence(id?peers.size+1:0,id)};
+ const local=()=>{avatar.setIdentity(options.kind,label(options.nickname,options.accountID||id));onPresence(id?peers.size+1:0,id)};
  function remove(key){
   const g=peers.get(key);if(!g)return;
   g.a.dispose();fx.drop(key);peers.delete(key);
  }
  function receive(p){
   if(!p?.id||p.id===id||p.scene!=='cove5'||!Number.isFinite(p.x)||!Number.isFinite(p.z))return;
-  let g=peers.get(p.id),name=label(p.nickname,p.id);
+  let g=peers.get(p.id),name=label(p.nickname,p.badge||p.id);
   if(!g){
    g={a:avatar.createGuest(p.kind,name),x:p.x,z:p.z,yaw:p.angle||0,kind:p.kind,name};
    peers.set(p.id,g);onPresence(peers.size+1,id);
@@ -49,6 +49,8 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
   try{channel=new EventSource('/events?scene=cove5')}catch{return}
   channel.onmessage=e=>{
    let m;try{m=JSON.parse(e.data)}catch{return}
+   if(m.type==='signedOut'){channel.close();id='';account?.expired();return}
+   if(m.type==='accountStats'){account?.stats(m.stats);return}
    if(m.type==='clock'||m.type==='init'){
     clock.sync(m.serverNow);
     if(m.type==='clock')return;

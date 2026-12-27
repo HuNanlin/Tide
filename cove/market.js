@@ -64,7 +64,7 @@ export function beachMarket(T,scene,ocean,avatar,register,hotspots){
   c.fillText(title,384,board.height*.53,702);
   const map=new T.CanvasTexture(board);map.colorSpace=T.SRGBColorSpace;
   const a=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,toneMapped:false}));
-  a.rotation.y=front?PI:0;a.position.set(x,y,z);parent.add(a)
+  a.rotation.y=front?PI:0;a.position.set(x,y,z);parent.add(a);return a
  }
  sign(shop,'✦  潮 汐 小 铺  ✦',3.02,.58,0,2.82,-2.04);
  sign(shop,'渔获回收  ·  口粮  ·  树苗  ·  烟花',2.8,.38,0,.55,-1.64);
@@ -86,7 +86,7 @@ export function beachMarket(T,scene,ocean,avatar,register,hotspots){
    temp.scale.setScalar(.036+.01*sin(j));temp.updateMatrix();fruit.setMatrixAt(j,temp.matrix)
   }
   tree.add(fruit);
-  sign(tree,'小树 0'+(i+1),.57,.18,0,.65,.13,false);trees.push(tree)
+  trees.push(tree)
  }
  const flock=hotspots.filter(o=>o.userData.hotspot==='bird'&&o.name==='Black-tailed gull').slice(0,3).map(src=>{
   const a=new T.Group();for(const c of src.children)a.add(c.clone());a.visible=false;scene.add(a);return a
@@ -171,6 +171,12 @@ export function beachMarket(T,scene,ocean,avatar,register,hotspots){
   while(trees.length<owned.length)plant(trees.length);
   trees.forEach((a,i)=>{
    a.visible=i<owned.length;if(!a.visible)return;
+   const label=owned[i].name||'小树 0'+(i+1);
+   if(a.name!==label){
+    const old=a.userData.plaque;
+    if(old){a.remove(old);old.material.map.dispose();old.material.dispose();old.geometry.dispose()}
+    a.name=label;a.userData.plaque=sign(a,label,label.length>5?.9:.57,.18,0,.65,.13,false)
+   }
    a.position.y=ocean.ground(a.position.x,a.position.z);
    a.scale.setScalar(.15+.85*ease((now-owned[i].at)/1400))
   });
@@ -179,7 +185,7 @@ export function beachMarket(T,scene,ocean,avatar,register,hotspots){
    if(u>(food?11.6:6.3))active=''
   }
  }
- return {update,start,near:p=>p.z<=2.4&&Math.hypot(p.x-X,p.z-2.2)<3.75,
+ return {update,start,available:()=>!active,near:p=>p.z<=2.4&&Math.hypot(p.x-X,p.z-2.2)<3.75,
   counter:[X,-1.28,1.59,PI,.05,'stand'],shore:fire=>[center,1.45,1.59,0,fire?.35:-.36,'stand'],
   garden:i=>[35.98+i*1.06,8.56,1.59,0,-.32,'stand']}
 }

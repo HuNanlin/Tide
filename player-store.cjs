@@ -1,0 +1,257 @@
+'use strict';
+// PostgREST is called only by the multiplayer server. No key goes into either web bundle.
+const {createHash,randomBytes,scrypt,timingSafeEqual}=require('node:crypto');
+const {promisify}=require('node:util');
+const hash=text=>createHash('sha256').update(text).digest('hex');
+const derive=promisify(scrypt),random=n=>randomBytes(n).toString('hex');
+const fail=(status,message)=>{throw Object.assign(Error(message),{status})};
+const collision=()=>fail(409,'昵称或邮箱已被使用，请更换后重试');
+const columns=new Set(['player_id','email_key']);
+function database(env,request=fetch){
+ const base=(env.SUPABASE_URL||'').replace(/\/$/,'');
+ const secret=env.SUPABASE_SECRET_KEY;
+ if(!base&&!secret&&!env.RENDER){
+  // Explicit local rehearsal. Never use a temporary file on Render.
+  if(!env.TIDE_LOCAL_DB)throw Error('缺少账号数据库配置');
+  const {DatabaseSync}=require('node:sqlite'),db=new DatabaseSync(env.TIDE_LOCAL_DB);
+  db.exec('CREATE TABLE IF NOT EXISTS tide_players (player_id TEXT PRIMARY KEY,nick_key TEXT UNIQUE,email_key TEXT UNIQUE,rev INTEGER,doc TEXT NOT NULL)');
+  return {local:true,close:()=>db.close(),
+   async find(field,value){
+    if(!columns.has(field))throw Error('field');
+    const row=db.prepare('SELECT doc FROM tide_players WHERE '+field+'=?').get(value);
+    return row?JSON.parse(row.doc):null
+   },
+   async put(row,expected){
+    const args=[row.nick_key,row.email_key,row.rev,JSON.stringify(row),row.player_id];
+    try{
+     if(expected==null)return !!db.prepare('INSERT INTO tide_players (nick_key,email_key,rev,doc,player_id) VALUES(?,?,?,?,?)').run(...args).changes;
+     return !!db.prepare('UPDATE tide_players SET nick_key=?,email_key=?,rev=?,doc=? WHERE player_id=? AND rev=?').run(...args,expected).changes
+    }catch(e){if(/UNIQUE constraint/.test(e.message))collision();throw e}
+   }
+  }
+ }
+ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(base)||!secret?.startsWith('sb_secret_'))throw Error('请先在多人服务配置 SUPABASE_URL 和 SUPABASE_SECRET_KEY');
+ const api=async(path,method,body,auth=false)=>{
+  const response=await request(base+path,{method,redirect:'error',signal:AbortSignal.timeout(10000),
+   headers:{apikey:secret,'Content-Type':'application/json',...(!auth?{Prefer:'return=representation'}:{})},
+   body:body?JSON.stringify(body):undefined});
+  if(response.status===409&&!auth)collision();
+  if(response.status===429)fail(429,'请求过于频繁，请稍后重试');
+  if(!response.ok)fail(auth?400:503,auth?'邮箱验证失败，请检查验证码、邮件模板或发信设置':'云存档暂时不可用，请检查项目与数据表');
+  return response.json()
+ };
+ const table='/rest/v1/tide_players';
+ return {
+  async find(field,value){
+   if(!columns.has(field))throw Error('field');
+   const rows=await api(table+'?'+field+'=eq.'+encodeURIComponent(value)+'&limit=1','GET');
+   return rows[0]||null
+  },
+  async put(row,expected){
+   const create=expected==null;
+   const rows=await api(table+(create?'?select=player_id':'?player_id=eq.'+row.player_id+'&rev=eq.'+expected+'&select=player_id'),create?'POST':'PATCH',row);
+   return rows.length===1
+  },
+  async send(email){await api('/auth/v1/otp','POST',{email,create_user:true},true)},
+  async verify(email,token){
+   const result=await api('/auth/v1/verify','POST',{email,token,type:'email'},true);
+   return result?.user?.email?.toLowerCase()===email&&!!result.user.email_confirmed_at
+  }
+ }
+}
+const shells=[[-4.177,-1.037],[10.661,-2.256],[0.979,-3.488],[-3.442,-0.559],[3.705,0.128],[9.354,-1.252],[-9.938,2.912],[-5.341,1.853],[-4.426,-0.923],[-5.648,-3.144],[-10.888,0.022],[5.986,0.349],[-6.335,1.449],[1.55,2.545],[-10.877,2.11],[-4.799,-2.667],[1.863,0.388],[-10.363,-2.256],[0.348,-0.578],[6.397,2.6],[7.355,-1.51],[-0.554,-0.374],[-6.875,0.124],[-9.56,1.306],[5.921,2.655]];
+function clean(text){
+ const name=typeof text==='string'?text.normalize('NFKC').trim().replace(/ +/g,' '):'';
+ if(!/^[\p{L}\p{N} _·-]{1,10}$/u.test(name)||!/[\p{L}\p{N}]/u.test(name))fail(400,'名称限 1 至 10 个字，可使用文字、数字、空格、点号或短横线');
+ return name
+}
+const mail=s=>{
+ const v=typeof s==='string'?s.trim().toLowerCase():'';
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)||v.length>254)fail(400,'请填写有效邮箱');
+ return v
+};
+function prefs(p){
+ const result={};
+ for(const [k,list] of Object.entries({kind:['cat','otter','bunny','panda'],volume:['soft','normal','full'],perspective:['first','third'],motion:['normal','still'],quality:['auto','high','low']}))
+  if(list.includes(p?.[k]))result[k]=p[k];
+ return result
+}
+function bookmark(v){
+ if(v===null)return null;
+ const a=v?.pose;
+ if(!Array.isArray(a)||a.length!==6||!a.slice(0,5).every(Number.isFinite)||a[0]<-51||a[0]>42||a[1]<-20||a[1]>31||a[2]<.4||a[2]>2.5||!['sit','stand','chair','bed','seat','lounger'].includes(a[5])||!['first','third'].includes(v.perspective)||!Number.isFinite(v.zoom))fail(400,'机位数据无效');
+ return {pose:a,perspective:v.perspective,zoom:Math.min(30,Math.max(-6,v.zoom))}
+}
+const fresh=()=>({bag:{rev:0,slots:Array(20).fill(null),coins:0,food:3,fire:0,codes:[],trees:[],sold:{},fed:0},
+ prefs:{kind:'otter',volume:'normal',perspective:'third'},view:null,fish:0,released:0,mahjong:{rounds:0,hu:0,points:0,recent:[]}});
+const project=row=>({id:row.player_id,nickname:row.nickname,email:row.email,registered:row.registered_at,
+ bag:row.state.bag,prefs:row.state.prefs,view:row.state.view,fish:row.state.fish,released:row.state.released,mahjong:row.state.mahjong});
+const ttl=30*86400000;
+function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},position=()=>null}={}){
+ const emailEnabled=!!db?.send&&env.TIDE_EMAIL_OTP==='1';
+ const queue=new Map(),limits=new Map(),pending=new Map(),casts=new Map();
+ const serial=(id,fn)=>{
+  const next=(queue.get(id)||Promise.resolve()).catch(()=>{}).then(fn);queue.set(id,next);
+  return next.finally(()=>{if(queue.get(id)===next)queue.delete(id)})
+ };
+ function limit(key,max,ms){
+  const t=time();let cell=limits.get(key);
+  if(!cell||cell.until<=t){cell={n:0,until:t+ms};limits.set(key,cell)}
+  if(++cell.n>max)fail(429,'尝试次数过多，请稍后再试')
+ }
+ const sweep=setInterval(()=>{for(const map of [limits,pending,casts])for(const [key,v] of map)if(v.until<=time())map.delete(key)},60000);sweep.unref();
+ let work=0;
+ async function password(p,salt=random(16)){
+  if(typeof p!=='string'||p.length<8||p.length>128)fail(400,'密码长度为 8 至 128 位');
+  if(work>=3)fail(429,'登录繁忙，请稍后再试');
+  work++;
+  try{return salt+':'+(await derive(p,salt,32,{N:32768,r:8,p:3,maxmem:64*1024*1024})).toString('hex')}finally{work--}
+ }
+ function issue(row){
+  const key=random(32);row.session_hash=hash(key);row.session_until=time()+ttl;
+  return row.player_id+'.'+key
+ }
+ function cookie(req){
+  const name=env.RENDER?'__Host-tide':'tide_login';
+  return (req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(name+'='))?.slice(name.length+1)||''
+ }
+ function setCookie(res,value){
+  const secure=!!env.RENDER||!!env.SUPABASE_URL;
+  res.setHeader('Set-Cookie',(env.RENDER?'__Host-tide':'tide_login')+'='+value+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+(value?ttl/1000:0)+(secure?'; Secure':''))
+ }
+ async function resolve(token){
+  if(!/^TIDE-[0-9A-F]{12}\.[0-9a-f]{64}$/.test(token))return null;
+  const [id,key]=token.split('.'),r=await db.find('player_id',id);
+  if(!r||r.session_until<=time()||r.session_hash!==hash(key))return null;
+  return r
+ }
+ async function save(r){
+  const prev=r.rev++;if(!await db.put(r,prev))fail(409,'存档已变化，请刷新后重试')
+ }
+ async function inventory(row,m){
+  const state=row.state,b=state.bag;
+  if(m.rev!==b.rev)fail(409,'仓库已变化，请刷新后重试');
+  const {seaChest}=await import('./cove/storage.js');
+  const journal={shells:[],released:state.released},now=time();
+  let result,notice='';
+  const chest=seaChest({read:()=>b,write:(_,v)=>{result=v;return true},clock:{now:()=>now},shells:shells.map(()=>({})),journal,save(){},ui:{open(){},note(v){notice=v}},effect:()=>true,nearShop:()=>true});
+  const {cmd,arg}=m;
+  const spot=position(row.player_id);
+  if(cmd==='shell'){
+   const point=Number.isInteger(arg)&&shells[arg];
+   if(!spot||!point||Math.hypot(spot.x-point[0],spot.z-point[1])>4.5)fail(409,'请靠近贝壳再拾取');
+   chest.add('shell',arg)
+  }else if(cmd==='fish'){
+   const cast=casts.get(row.player_id);
+   if(!cast||cast.ready>now||cast.until<now||cast.session!==row.session_hash)fail(409,'请先抛竿并等待鱼咬钩');
+   chest.add('fish');state.fish++;
+   if(!result&&journal.released>state.released)result={...b,rev:b.rev+1}
+  }else if(cmd==='letter')chest.add('letter');
+  else if(cmd==='discard'&&Number.isInteger(arg)&&b.slots[arg]){
+   chest.handle('slot:'+arg);chest.handle('remove');chest.handle('discard')
+  }else if(cmd==='buy'||cmd==='sell'){
+   if(!spot||Math.hypot(spot.x-38.7,spot.z-2.2)>4.35||spot.z>2.7)fail(409,'请在柜台前交易');
+   if(cmd==='buy'?!['food','seed','fire'].includes(arg):!Number.isInteger(arg))fail(400,'无效交易');
+   chest.handle(cmd+':'+arg);chest.handle('commit')
+  }else if(cmd==='redeem'&&typeof arg==='string'&&b.codes.includes(arg)){
+   chest.handle('redeem:'+arg);
+   const tree=result?.trees.at(-1);
+   if(tree){tree.number=result.trees.length;tree.name='小树 '+String(tree.number).padStart(2,'0')}
+  }else if(cmd==='use'&&['food','fire'].includes(arg)){
+   if(state.busyUntil>now)fail(409,'请等待上次活动结束');
+   chest.handle('use:'+arg);state.busyUntil=now+(arg==='food'?11600:6300)
+  }else if(cmd==='tree'&&Number.isInteger(arg)&&b.trees[arg]){
+   b.trees[arg].name=clean(m.name);b.rev++;result=b
+  }
+  if(!result)fail(409,notice||'没有可用物品或潮币不足');
+  state.bag=result;state.released=journal.released;
+  await save(row);if(cmd==='fish')casts.delete(row.player_id);
+  return {player:project(row),notice}
+ }
+ async function execute(m,token,ip,res){
+  if(!db)fail(503,'账号存储未配置');
+  const op=m.op;
+  if(op==='session'){
+   const row=await resolve(token);
+   return {player:row?project(row):null,emailEnabled,local:!!db.local}
+  }
+  if(op==='register'||op==='login'){
+   limit('ip:'+ip,25,600000);
+   if(op==='register'){
+    limit('register:'+ip,8,3600000);
+    const name=clean(m.nickname);
+    const row={player_id:'TIDE-'+random(6).toUpperCase(),nickname:name,nick_key:name.toLowerCase(),email:null,email_key:null,
+     password_hash:await password(m.password),registered_at:new Date(time()).toISOString(),rev:0,state:fresh()};
+    const value=issue(row);await db.put(row,null);setCookie(res,value);return {player:project(row)}
+   }
+   const login=String(m.login||'').trim(),isMail=login.includes('@');
+   const lookup=isMail?hash(mail(login)):login.toUpperCase();
+   if(!isMail&&!/^TIDE-[0-9A-F]{12}$/.test(lookup))fail(400,'请输入完整的 TIDE- 玩家 ID 或已绑定的邮箱');
+   limit('login:'+lookup,12,600000);
+   const row=await db.find(isMail?'email_key':'player_id',lookup);
+   const actual=await password(m.password,row?.password_hash.split(':')[0]);
+   if(!row||!timingSafeEqual(Buffer.from(row.password_hash),Buffer.from(actual)))fail(401,'账号或密码不正确');
+   const value=issue(row);await save(row);notify(row.player_id,'replace');setCookie(res,value);
+   return {player:project(row)}
+  }
+  return serial(token.split('.')[0],async()=>{
+   const row=await resolve(token);
+   if(!row||row.player_id!==m.id)fail(401,'登录已失效，请重新登录');
+   const id=row.player_id;
+   if(op==='logout'){
+    row.session_hash=null;row.session_until=0;await save(row);setCookie(res,'');notify(id,'replace');return {}
+   }
+   if(op==='nickname'){
+    row.nickname=clean(m.nickname);row.nick_key=row.nickname.toLowerCase()
+   }else if(op==='prefs')Object.assign(row.state.prefs,prefs(m.prefs));
+   else if(op==='view')row.state.view=bookmark(m.view);
+   else if(op==='cast'){
+    const t=time();casts.set(id,{ready:t+8000,until:t+1800000,session:row.session_hash});return {}
+   }else if(op==='inventory')return inventory(row,m);
+   else if(op==='send'||op==='verify'){
+    if(!emailEnabled||row.email)fail(400,'未启用邮箱验证或已经绑定');
+    const email=mail(m.email),key=hash(email);
+    if(op==='send'){
+     limit('send:'+id,1,60000);limit('to:'+key,3,3600000);limit('smtp:'+ip,10,3600000);
+     await db.send(email);pending.set(id,{email,session:row.session_hash,until:time()+600000});return {}
+    }
+    const q=pending.get(id);
+    if(!q||q.email!==email||q.until<=time()||q.session!==row.session_hash||!/^\d{6,10}$/.test(m.code))fail(400,'请重新获取验证码');
+    limit('verify:'+id,8,600000);
+    if(!await db.verify(email,m.code))fail(400,'验证码无效');
+    pending.delete(id);row.email=email;row.email_key=key
+   }else fail(400,'未知操作');
+   await save(row);if(op==='nickname'||op==='prefs')notify(id,'profile',project(row));return {player:project(row)}
+  })
+ }
+ async function handle(req,res){
+  const reply=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store'});res.end(JSON.stringify(data))};
+  try{
+   if(req.method!=='POST'||req.headers['x-tide']!=='1'||!/^application\/json\b/i.test(req.headers['content-type']||''))fail(403,'无效请求');
+   if(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host)fail(403,'请求来源无效');
+   const ip=env.RENDER?(req.headers['x-forwarded-for']||'').split(',').at(-1).trim()||req.socket.remoteAddress:req.socket.remoteAddress;
+   limit('api:'+ip,180,60000);
+   let raw='';req.setEncoding('utf8');for await(const s of req){raw+=s;if(raw.length>4096)fail(413,'请求过大')}
+   let m;try{m=JSON.parse(raw)}catch{fail(400,'请求格式错误')}
+   if(!m||typeof m.op!=='string')fail(400,'操作无效');
+   reply(200,await execute(m,cookie(req),ip,res))
+  }catch(e){reply(e.status||503,{error:e.status?e.message:'云存档未确认，请刷新核对后重试'})}
+ }
+ async function match(id,event,hu,points){
+  for(let i=0;i<4;i++){
+   try{
+    return await serial(id,async()=>{
+     const row=await db.find('player_id',id);if(!row)return;
+     const stats=row.state.mahjong;
+     if(stats.recent.some(a=>a.event===event))return;
+     stats.rounds++;stats.hu+=Number(hu);stats.points+=points;
+     stats.recent.unshift({event,at:time(),hu,points});stats.recent.length=Math.min(stats.recent.length,20);
+     await save(row);notify(id,'stats',stats)
+    })
+   }catch{await new Promise(r=>setTimeout(r,500*(i+1)))}
+  }
+  console.warn('未能保存麻将战绩',event)
+ }
+ return {enabled:!!db,handle,match,authenticate:req=>resolve(cookie(req)),close(){clearInterval(sweep);db?.close?.()}}
+}
+module.exports={accounts,database,shells};

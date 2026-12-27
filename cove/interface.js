@@ -110,8 +110,8 @@ export function hud(options,action,solo=false){
   if(p==='profile'){
    html='<h2>海边的我</h2><div class="profiles">'+[['otter','海獭'],['bunny','垂耳兔'],['panda','小熊猫'],['cat','橘猫']].map(([key,name])=>
     '<button class="identity" data-action="kind-'+key+'" aria-pressed="'+(options.kind===key)+'"><i class="portrait '+key+'"></i>'+name+'</button>').join('')+'</div>'+
-    '<h3><label for="nickname">头顶昵称</label></h3><div class="editName"><input id="nickname" autocomplete="off" maxlength="10" placeholder="取一个名字"><button class="choice" data-action="rename">保存</button></div>'+
-    '<p>昵称公开，请勿填写个人信息。</p>'+
+    (options.accountID?'<button class="accountLink" data-action="passport">我的账号 · '+options.accountID+'<small>改昵称、绑定邮箱、树苗和战绩　›</small></button>':'<h3><label for="nickname">头顶昵称</label></h3><div class="editName"><input id="nickname" autocomplete="off" maxlength="10" placeholder="取一个名字"><button class="choice" data-action="rename">保存</button></div>'+
+    '<p>昵称公开，请勿填写个人信息。</p>')+
     grid([['first','第一人称'],['third','第三人称']],'perspective',true)+'<button data-gift="book" class="choice bookLink">海湾纪念册　›</button>';
   }
   if(p==='activity')html=activity();
@@ -167,7 +167,7 @@ export function hud(options,action,solo=false){
   presence(count,id){
    $('face').className='portrait '+options.kind;
    set('myName',options.nickname);
-   set('online',count?count+' 人 · '+id.slice(-4).toUpperCase():(solo||location.protocol==='file:')?'单人漫步':'本地漫步');
+   set('online',count?count+' 人 · '+(options.accountID||id).slice(-4).toUpperCase():(solo||location.protocol==='file:')?'单人漫步':'本地漫步');
    $('profile').title='形象与昵称  C'+(count?' · '+count+' 人在线':' · 单人');
   },
   perspective(v){

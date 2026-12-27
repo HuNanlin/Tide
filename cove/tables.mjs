@@ -1,9 +1,9 @@
 // One controller per bay. Browser practice supplies a single local user, the server uses live SSE identities.
-export function tableHouse(rules,users,send,now=Date.now){
+export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
  const all=new Map(),mail=new Map(),lastInvite=new Map(),slots=Array.from({length:10},(_,i)=>i+1);
  const owns=id=>[...all.values()].find(r=>r.members.some(p=>p.id===id));
  const guard=(x,msg='牌桌已变化，请重试')=>{if(!x)throw Error(msg)};
- const name=id=>(users.get(id)?.nickname||'潮客')+' · '+id.slice(-4).toUpperCase();
+ const name=id=>(users.get(id)?.nickname||'潮客')+' · '+(users.get(id)?.badge||id).slice(-4).toUpperCase();
  // Logical sides alternate. Physical arrival spots stay assigned until the guest leaves.
  const human=(id,members=[])=>({id,name:name(id),points:0,bot:false,
   spot:[0,1,2,3].find(i=>!members.some(p=>p.spot===i))});
@@ -58,6 +58,7 @@ export function tableHouse(rules,users,send,now=Date.now){
   const g=r.g;rules.act(g,g.turn,move);
   if(g.win===null){deadline(r);update(r);return}
   r.delta=rules.points(g);r.members.forEach((p,i)=>p.points+=r.delta[i]);
+  if(r.kind==='mahjong')onResult(r.members.map((p,i)=>({id:p.id,bot:p.bot,points:r.delta[i],hu:g.winners.includes(i)})));
   r.history.push({round:r.round,reason:g.reason,who:g.win<0?'':r.members[g.win].name,score:r.members.map(p=>({name:p.name,total:p.points}))});
   r.status=r.round===r.rounds?'final':'break';r.until=now()+(r.status==='final'?300000:45000);update(r,true)
  }
@@ -120,9 +121,14 @@ export function tableHouse(rules,users,send,now=Date.now){
  // A verified replacement connection keeps the seat, host role and score.
  function restore(old,id){
   const r=owns(old);if(!r||owns(id)||!users.has(id))return false;
-  r.members.find(m=>m.id===old).id=id;
+  Object.assign(r.members.find(m=>m.id===old),{id,name:name(id)});
   if(r.host===old)r.host=id;
   mail.delete(old);lastInvite.delete(old);update(r,true);return true
  }
- return {request,snapshot,tick,leave,restore,has:id=>!!owns(id)}
+ function rename(id){
+  const r=owns(id);if(!r)return;
+  const member=r.members.find(m=>m.id===id),next=name(id);
+  if(member.name!==next){member.name=next;update(r)}
+ }
+ return {request,snapshot,tick,leave,restore,rename,has:id=>!!owns(id)}
 }

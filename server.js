@@ -48,11 +48,41 @@ function broadcast(obj, exceptId){
 
 /* ---------------- SSE ---------------- */
 const tickets=new Map(),heldSeats=new Map();
+// Never put private account fields on player objects, which are broadcast to peers.
+const sessions=new Map();
+const playerEnv={...process.env};
+if(!playerEnv.RENDER&&!playerEnv.SUPABASE_URL&&!playerEnv.SUPABASE_SECRET_KEY&&!playerEnv.TIDE_LOCAL_DB){
+ const dir=path.join(os.homedir(),'.tide');
+ fs.mkdirSync(dir,{recursive:true});
+ playerEnv.TIDE_LOCAL_DB=path.join(dir,'players.sqlite');
+ console.log('账号测试模式 · 存档仅保存在本机服务器')
+}
+const accounts=require('./player-store.cjs').accounts({
+ env:playerEnv,
+ position(uid){for(const [id,s] of sessions)if(s.uid===uid&&players.has(id))return players.get(id)},
+ notify(uid,type,data){
+  for(const [id,s] of sessions){
+   if(s.uid!==uid)continue;
+   if(type==='replace'){
+    send(s.res,{type:'signedOut'});s.res.end();s.end()
+   }else if(type==='profile'){
+    const p=players.get(id);
+    if(p){p.nickname=data.nickname;p.kind=data.prefs.kind;cardRoom?.rename(id);broadcast({type:'move',...p},id)}
+   }else if(type==='stats')send(s.res,{type:'accountStats',stats:data})
+  }
+ }
+});
 let cardRoom;
 const readyClub=Promise.all([import('./cove/games.mjs'),import('./cove/tables.mjs')]).then(([g,h])=>{
  const {randomInt}=require('node:crypto');
  cardRoom=h.tableHouse(g.bayGames(()=>randomInt(0x100000000)/0x100000000),players,(id,info)=>{
   for(const c of clients)if(c.id===id)send(c.res,info)
+ },Date.now,results=>{
+  const event=randomUUID();
+  for(const entry of results){
+   const uid=sessions.get(entry.id)?.uid||heldSeats.get(entry.id)?.uid;
+   if(!entry.bot&&uid)void accounts.match(uid,event,entry.hu,entry.points)
+  }
  });
  setInterval(()=>cardRoom.tick(),300).unref()
 });
@@ -73,7 +103,7 @@ async function handleClub(req,res){
  if(m.op==='restore'){
   const held=heldSeats.get(m.previous);
   if(!held&&!tickets.has(m.previous))return reply(409,{error:'原座位已失效'});
-  if(!held||held.until<Date.now()||held.token!==m.proof||!cardRoom.restore(m.previous,m.id))return reply(409,{error:'原座位暂不可用'});
+  if(!held||held.uid!==sessions.get(m.id)?.uid||held.until<Date.now()||held.token!==m.proof||!cardRoom.restore(m.previous,m.id))return reply(409,{error:'原座位暂不可用'});
   clearTimeout(held.timer);heldSeats.delete(m.previous);
   return reply(200,cardRoom.snapshot(m.id))
  }
@@ -140,7 +170,16 @@ function handleGreet(req,res){
 const outfits=['otter','bunny','panda','cat'];
 const gestures=['stone','lantern','castle','cast','fish','reel','observe','brew','drink','light'];
 const bounded=(n,lo,hi)=>Math.max(lo,Math.min(hi,Number.isFinite(n)?n:0));
-function handleEvents(req, res,cove){
+async function handleEvents(req, res,cove){
+  let account;
+  if(cove&&accounts.enabled){
+    try{account=await accounts.authenticate(req)}catch{return res.writeHead(503).end()}
+    if(!account){res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'});send(res,{type:'signedOut'});return res.end()}
+    if(res.destroyed)return;
+    for(const s of sessions.values())if(s.uid===account.player_id){
+      send(s.res,{type:'signedOut'});s.res.end();s.end()
+    }
+  }
   res.writeHead(200, {
     'Content-Type': 'text/event-stream; charset=utf-8',
     'Cache-Control': 'no-cache, no-transform',
@@ -176,6 +215,7 @@ function handleEvents(req, res,cove){
     const row=index<18?Math.floor(index/3):(index-18)%6;
     const shift=slot>=lanes.length*6?.52:0;
     Object.assign(player,{x:1.3+1.64*lanes[column]+shift,z:-2.55+1.65*row,slot,kind:outfits[slot%4],nickname:'潮客',action:''});
+    if(account){player.badge=account.player_id.slice(-4);player.nickname=account.nickname;player.kind=account.state.prefs.kind}
     tickets.set(id,randomUUID());
   }
   send(res,{type:'init',serverNow:Date.now(),id,token:tickets.get(id),players:[...players.values()].filter(p=>p.scene===player.scene)});
@@ -183,6 +223,7 @@ function handleEvents(req, res,cove){
   broadcast({ type: 'join', player }, id);
 
   const beat = setInterval(() => {
+    if(account&&account.session_until<=Date.now()){send(res,{type:'signedOut'});res.end();bye();return}
     if(cove)return send(res,{type:'clock',serverNow:Date.now()});
     try { res.write(': ping\n\n'); } catch (e) {}
   }, 20000);
@@ -192,13 +233,14 @@ function handleEvents(req, res,cove){
     if(table?.id===id)releaseTable();
     if(cove&&cardRoom?.has(id)){
       const timer=setTimeout(()=>{heldSeats.delete(id);cardRoom.leave(id)},90000);
-      timer.unref();heldSeats.set(id,{timer,until:Date.now()+90000,token:tickets.get(id)})
+      timer.unref();heldSeats.set(id,{uid:account?.player_id,timer,until:Date.now()+90000,token:tickets.get(id)})
     }else if(cove)cardRoom?.leave(id);
-    clearInterval(beat);tickets.delete(id);recent.delete(id);
+    clearInterval(beat);sessions.delete(id);tickets.delete(id);recent.delete(id);
     players.delete(id);
     for (const c of clients) if (c.id === id) clients.delete(c);
     broadcast({type:'leave',id,scene:player.scene});
   };
+  if(account)sessions.set(id,{uid:account.player_id,res,end:bye});
   res.on('close', bye);
   req.on('error', bye);
 }
@@ -220,7 +262,7 @@ function handleMove(req, res){
         const name=typeof m.nickname==='string'?m.nickname.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g,'').trim():'';
         Object.assign(p,{
           state:seat>=0?m.state:['walk','sit','stand','chair','seat','bed','lounger'].includes(m.state)?m.state:'stand',
-          kind:outfits.includes(m.kind)?m.kind:'otter',nickname:Array.from(name).slice(0,10).join('')||'潮客',
+          kind:accounts.enabled?p.kind:outfits.includes(m.kind)?m.kind:'otter',nickname:accounts.enabled?p.nickname:Array.from(name).slice(0,10).join('')||'潮客',
           x:bounded(m.x,-51,42),z:bounded(m.z,-19.1,31),angle:bounded(m.angle,-Math.PI,Math.PI),
           bite:m.bite===true,caught:m.caught===true,action:gestures.includes(m.action)?m.action:'',progress:bounded(m.progress,0,1),
           aimX:bounded(m.aimX,-51,42),aimZ:bounded(m.aimZ,-46,31),nonce:bounded(m.nonce,0,1e9),seat,seen:Date.now()
@@ -287,6 +329,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
     return res.end(JSON.stringify({commit:/^[a-f0-9]{40}$/.test(sha)?sha:null}));
   }
+  if(p==='/api/v1/account')return accounts.handle(req,res);
   if(p==='/api/v1/club')return handleClub(req,res);
   if(p==='/api/v1/support')return support.handle(req,res);
 
@@ -355,7 +398,7 @@ server.on('error', err => {
   process.exit(1);
 });
 
-server.listen(PORT, '0.0.0.0', () => {
+server.listen(PORT, process.env.TIDE_BIND==='127.0.0.1'?'127.0.0.1':'0.0.0.0', () => {
   console.log('');
   console.log('  海  ·  本机已开海');
   console.log('  ────────────────────────────');
