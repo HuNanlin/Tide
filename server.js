@@ -79,6 +79,7 @@ const accounts=require('./player-store.cjs').accounts({
  env:playerEnv,
  position(uid){for(const [id,s] of sessions)if(s.uid===uid&&players.has(id))return players.get(id)},
  notify(uid,type,data){
+  if(type==='grove'){void shareGrove();return}
   if(type==='fire'){
    const event={type:'fire',scene:'cove5',at:data.at};
    sky.push(event);if(sky.length>6)sky.shift();
@@ -91,12 +92,22 @@ const accounts=require('./player-store.cjs').accounts({
     send(s.res,{type:'signedOut'});s.res.end();s.end()
    }else if(type==='profile'){
     const p=players.get(id);
-    if(p){p.nickname=data.nickname;p.kind=data.prefs.kind;cardRoom?.rename(id);broadcast({type:'move',...p},id)}
+    if(p){p.nickname=data.nickname;p.kind=data.prefs.kind;p.wear=data.bag.wear||{};cardRoom?.rename(id);broadcast({type:'move',...p},id)}
    }else if(type==='credit')send(s.res,{type:'coinCredit',...data});
    else if(type==='stats')send(s.res,{type:'accountStats',stats:data})
   }
  }
 });
+async function shareGrove(client){
+ try{
+  const trees=await accounts.grove(),event={type:'grove',scene:'cove5',trees};
+  if(!client)broadcast(event);
+  else if(!client.writableEnded)send(client,event)
+ }catch{
+  const event={type:'groveUnavailable',scene:'cove5'};
+  if(!client)broadcast(event);else if(!client.writableEnded)send(client,event)
+ }
+}
 let cardRoom;
 const readyClub=Promise.all([import('./cove/games.mjs'),import('./cove/tables.mjs')]).then(([g,h])=>{
  const {randomInt}=require('node:crypto');
@@ -240,7 +251,7 @@ async function handleEvents(req, res,cove){
     const row=index<18?Math.floor(index/3):(index-18)%6;
     const shift=slot>=lanes.length*6?.52:0;
     Object.assign(player,{x:1.3+1.64*lanes[column]+shift,z:-2.55+1.65*row,slot,kind:outfits[slot%4],nickname:'潮客',action:''});
-    if(account){player.badge=account.player_id.slice(-4);player.nickname=account.nickname;player.kind=account.state.prefs.kind}
+    if(account){player.badge=account.player_id.slice(-4);player.nickname=account.nickname;player.kind=account.state.prefs.kind;player.wear=account.state.bag.wear||{}}
     tickets.set(id,randomUUID());
   }
   send(res,{type:'init',...(cove?recentScene(Date.now()):{}),serverNow:Date.now(),id,token:tickets.get(id),players:[...players.values()].filter(p=>p.scene===player.scene)});
@@ -265,7 +276,7 @@ async function handleEvents(req, res,cove){
     for (const c of clients) if (c.id === id) clients.delete(c);
     sandLimit.delete(id);broadcast({type:'leave',id,scene:player.scene});
   };
-  if(account)sessions.set(id,{uid:account.player_id,res,end:bye});
+  if(account){sessions.set(id,{uid:account.player_id,res,end:bye});void shareGrove(res)}
   res.on('close', bye);
   req.on('error', bye);
 }
@@ -288,7 +299,7 @@ function handleMove(req, res){
         Object.assign(p,{
           state:seat>=0?m.state:['walk','sit','stand','chair','seat','bed','lounger'].includes(m.state)?m.state:'stand',
           kind:accounts.enabled?p.kind:outfits.includes(m.kind)?m.kind:'otter',nickname:accounts.enabled?p.nickname:Array.from(name).slice(0,10).join('')||'潮客',
-          x:bounded(m.x,-51,42),z:bounded(m.z,-19.1,31),angle:bounded(m.angle,-Math.PI,Math.PI),
+          yard:Number.isSafeInteger(m.yard)&&m.yard>=0?m.yard:0,x:bounded(m.x,-51,42),z:bounded(m.z,-19.1,31),angle:bounded(m.angle,-Math.PI,Math.PI),
           bite:m.bite===true,caught:m.caught===true,action:gestures.includes(m.action)?m.action:'',progress:bounded(m.progress,0,1),
           aimX:bounded(m.aimX,-51,42),aimZ:bounded(m.aimZ,-46,31),nonce:bounded(m.nonce,0,1e9),seat,seen:Date.now()
         });

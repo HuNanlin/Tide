@@ -53,7 +53,10 @@ function ground(x,z) {
     // A terrace above the flower field preserves the bluff's outline.
     const bench=Math.max((1-fade(6.97,10,abs(x+32)))*(1-fade(6.1,9.3,abs(z-25.2))),(1-fade(3.49,7.31,abs(x+32)))*(1-fade(5.85,9.7,abs(z-15.6))));
     const bluff=height+(8.35-height)*(1-fade(4.65,8.7,radius))+(6.01-height)*bench;
-    return bluff+garden*(terrace-bluff);
+    const slope=bluff+garden*(terrace-bluff);
+    // Two adjacent, separate family plots on each terrace.
+    const plots=(1-fade(13.72,18.9,abs(x+32)))*fade(16.4,21.35,z)*(1-fade(31.7,37,z));
+    return slope+plots*(6.01-slope);
   }
   const inlandY=y + hill*(4.2 + .89*sin(x*.21+z*.14)+.65*sin(z*.6-x*.2) +.23*sin(x*1.25+z*.38))
     + fade(17,29,z)*(.6*sin(.34*x+.2*z)+.22*sin(.75*x-.23*z));

@@ -821,7 +821,7 @@ export function headland(T,scene,ocean,register){
   for(let j=0;j<13;j++){
    const a=j*2.4+rand()*.35,r=clump*rand(),x=cx+cos(a)*r,z=cz+sin(a)*r;
    const h=.61+rand()*.88,y=ocean.ground(x,z);
-   if(abs(x+32)<3.21&&z>8.57&&z<21.5||abs(x+32)<7.32&&z>22&&z<27)continue;
+   if(abs(x+32)<3.21&&z>8.57&&z<21.5||abs(x+32)<14.3&&z>21.3&&z<30.5)continue;
    if(j<3&&rand()<.67){
     const item=[x,y-.022,z,h,h,h,a];
     stems.push([...item,rgb(0xa6ca68,.78+rand()*.43)]);

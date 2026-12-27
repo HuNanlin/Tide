@@ -34,9 +34,9 @@ export function hud(options,action,solo=false){
  const icon=(id,size=19)=>'<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'"><path d="'+icons[id]+'"/></svg>';
  document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon,i.closest('nav')?22:['up','down'].includes(i.dataset.icon)?14:19));
  const panel=$('panel'),tip=$('tip'),toast=$('toast');
- const names={tea:'茶壶',cup:'茶杯',bench:'坐长凳',chime:'轻摇风铃',book:'翻开随笔',card:'查看明信片',door:'推拉木门',radio:'海浪声',lamp:'开关灯',window:'开关窗户',bed:'躺下',lounger:'躺下来',seat:'坐在露台',fish:'垂钓',chair:'坐在栈桥',cat:'摸摸猫',bird:'看看海鸟',crab:'观察螃蟹',shell:'拾起贝壳',castle:'堆沙堡',stone:'投一颗石子',incense:'点香',rock:'拾取石子'};
+ const names={tea:'茶壶',cup:'茶杯',bench:'坐长凳',chime:'轻摇风铃',book:'翻开随笔',card:'查看明信片',door:'推拉木门',radio:'海浪与配乐',lamp:'开关灯',window:'开关窗户',bed:'躺下',lounger:'躺下来',seat:'坐在露台',fish:'垂钓',chair:'坐在栈桥',cat:'摸摸猫',bird:'看看海鸟',crab:'观察螃蟹',shell:'拾起贝壳',castle:'堆沙堡',stone:'投一颗石子',incense:'点香',rock:'拾取石子'};
  let toastTimer,first=true,page='',off=false;
- names.resident='和岛民聊聊';names.shop='潮汐小铺';names.feed='喂海鸥';names.cinema='海边观影';names.club='听潮棋牌室';names.tower='登塔或下塔';names.peer='打招呼';names.board='走近看海湾公告';names.fishseat='走到钓位坐下';
+ names.discovery='调查探索印记';names.resident='和岛民聊聊';names.shop='潮汐小铺';names.feed='喂海鸥';names.cinema='海边观影';names.club='听潮棋牌室';names.tower='登塔或下塔';names.peer='打招呼';names.board='走近看海湾公告';names.fishseat='走到钓位坐下';
  names.sunbed='使用躺椅或沙垫';
  Object.assign(names,{jar:'书桌赞助罐',bottle:'捡起漂流瓶',tulips:'查看花牌',trees:'查看树牌'});
  names.windowseat='坐在窗边';
@@ -98,8 +98,8 @@ export function hud(options,action,solo=false){
   if(page==='activity')$('content').innerHTML=activity();
  }
  function activity(){
-  const nearby=action('localMenu');
-  return '<h2>附近</h2>'+(nearby.length?grid(nearby,'',true):'<p>靠近物品后可以互动。</p>')+
+  const nearby=action('localMenu').filter(([id])=>!['shop','cinema','openGrove','questBook'].includes(id));
+  return '<h2>更多玩法</h2>'+grid([['questBook','探索手册'],['openGrove','共享纪念林'],['shop','潮汐小铺'],['cinema','海边影院']],'',true)+'<h3>就在身边</h3>'+(nearby.length?grid(nearby,'',true):'<p>靠近物品后可以互动。</p>')+
     '<h3>漫游</h3>'+grid([['wander','沿岸散步'],['quiet','静驻'],...action('features').filter(([id])=>id!=='ext:schedule')],'',true);
  }
  function open(p){
@@ -108,16 +108,19 @@ export function hud(options,action,solo=false){
   let html='';
   if(p==='social'){html=social(action('peers'));$('reply').hidden=true}
   if(p==='schedule'){panel.dataset.slot='';html=agenda(action('scheduleData'))}
+  if(p==='puzzle')html=action('puzzleHtml');
+  if(p==='quests')html=action('questsHtml');
+  if(p==='groveBook')html=action('groveHtml');
   if(p==='profile'){
-   html='<h2>海边的我</h2><div class="profiles">'+[['otter','海獭'],['bunny','垂耳兔'],['panda','小熊猫'],['cat','橘猫']].map(([key,name])=>
+   html='<h2>海边的我</h2><div class="profiles">'+[['otter','海獭'],['bunny','垂耳兔'],['panda','小熊猫'],['cat','橘猫'],['fox','赤狐'],['shiba','柴犬'],['koala','考拉'],['polar','北极熊'],['deer','梅花鹿'],['penguin','企鹅'],['calico','三花猫'],['seal','海豹'],['mouse','小灰鼠'],['lion','小狮子']].map(([key,name])=>
     '<button class="identity" data-action="kind-'+key+'" aria-pressed="'+(options.kind===key)+'"><i class="portrait '+key+'"></i>'+name+'</button>').join('')+'</div>'+
     (options.accountID?'<button class="accountLink" data-action="passport">我的账号 · '+options.accountID+'<small>改昵称、绑定邮箱、树苗和战绩　›</small></button>':'<h3><label for="nickname">头顶昵称</label></h3><div class="editName"><input id="nickname" autocomplete="off" maxlength="10" placeholder="取一个名字"><button class="choice" data-action="rename">保存</button></div>'+
     '<p>昵称公开，请勿填写个人信息。</p>')+
-    grid([['first','第一人称'],['third','第三人称']],'perspective',true)+'<button data-gift="book" class="choice bookLink">海湾纪念册　›</button>';
+    (action('closetHtml')||'')+grid([['first','第一人称'],['third','第三人称']],'perspective',true)+'<button data-gift="book" class="choice bookLink">海湾纪念册　›</button>';
   }
   if(p==='activity')html=activity();
   if(p==='places')html='<h2>去哪里</h2><h3>步行</h3>'+grid([['tower',action('atTop')?'走下灯塔':'登上灯塔'],['garden','郁金香田'],['grove','林间野餐地'],['forest','山顶纪念林'],['villa','棋牌别墅'],['board','公告牌'],['toDeck','露台茶桌'],['toPier','海上钓台']],'',true)+
-   '<h3>直达</h3>'+grid([['windowseat','窗前书桌'],['home','露台'],['room','木屋'],['hall','棋牌大厅'],['pier','海上钓台'],['beachclub','伞滩'],['cinema','海边影院'],['shop','潮汐小铺'],['feed','喂海鸥'],['surf','浅湾'],['pool','潮池'],['meadow','野菊坡'],...action('scenes')]);
+   '<h3>直达</h3>'+grid([['openGrove','共享纪念林'],['windowseat','窗前书桌'],['home','露台'],['room','木屋'],['hall','棋牌大厅'],['pier','海上钓台'],['beachclub','伞滩'],['cinema','海边影院'],['shop','潮汐小铺'],['feed','喂海鸥'],['surf','浅湾'],['pool','潮池'],['meadow','野菊坡'],...action('scenes')]);
   if(p==='views'){
    const saved=action('hasview');
    html='<h2>取景</h2>'+grid([['snap','下载明信片'],['bookmark',saved?'更新机位':'收藏机位'],['quiet','静驻欣赏'],['journal','海边小记']],'',true)+
@@ -126,7 +129,7 @@ export function hud(options,action,solo=false){
   }
   if(p==='climate')html='<h2>海湾天气</h2><div class="weatherNow"><strong id="weatherNow">'+action('conditions')+'</strong><time>北京时间</time></div><p>天气和潮位随北京时间变化，全湾同步。</p>';
   if(p==='guide')html='<h2>设置</h2><h3>画质</h3>'+grid([['auto','自动'],['high','精细'],['low','省电']],'quality')+'<h3>镜头</h3>'+grid([['normal','自然'],['still','减晃']],'motion',true)+
-   '<h3>海浪音量</h3>'+grid([['soft','轻'],['normal','适中'],['full','清晰']],'volume')+
+   '<h3>海浪与配乐音量</h3><p>轻触场景开始播放。走近影院时，配乐会渐弱。</p>'+grid([['soft','轻'],['normal','适中'],['full','清晰']],'volume')+
    '<details><summary>操作与快捷键</summary><p>点地行走，拖动环顾，滚轮或双指缩放。<br>写沙时右键或双指转向。</p><p>WASD 行走　空格 起坐　Esc 退出<br>I 小仓库　E 附近互动　V 视角　C 角色　G 招呼　B 公告<br>F 全屏　H 隐藏　P 取景　Q 静驻</p></details>';
   if(p==='book')html='<h2>潮汐随笔</h2><p>潮水退了。风吹过花田，灯塔下的小路露了出来。</p>'+grid([['tower','去灯塔'],['journal','小记']],'',true);
   if(p==='card')html='<h2>海湾明信片</h2>'+grid([['snap','保存当前风景']]);
@@ -135,6 +138,7 @@ export function hud(options,action,solo=false){
   if(p==='resident'){
    const d=action('residentData');
    html='<small>海湾居民</small><h2>'+safe(d.name)+'</h2><p>'+safe(d.text)+'</p>'+(d.action?'<button class="choice" data-action="acceptVisit">'+safe(d.label)+'　›</button>':'')
+   if(d.trail)html+='<section class="questCard"><small>探索线索 · '+safe(d.trail.title)+'</small><p>'+safe(d.trail.clue)+'</p><button class="choice" data-action="trail'+d.trail.i+'">跟着线索走　›</button></section>'
   }
   if(p==='shop')html=action('shopHtml');
   if(p==='chest')html=action('chestHtml');
@@ -181,7 +185,7 @@ export function hud(options,action,solo=false){
    btn.setAttribute('aria-label','切换到'+next);btn.setAttribute('aria-pressed',String(third));
   },
   ready(){ $('load').style.opacity=0;$('load').style.pointerEvents='none';setTimeout(()=>$('load').hidden=true,950) },
-  sound(v){$('sound').innerHTML=icon(v?'sound':'mute');$('sound').setAttribute('aria-pressed',String(v));$('sound').title=v?'关闭海浪声':'开启海浪声';$('sound').setAttribute('aria-label',$('sound').title)},
+  sound(v){$('sound').innerHTML=icon(v?'sound':'mute');$('sound').setAttribute('aria-pressed',String(v));$('sound').title=v?'关闭海浪与配乐':'开启海浪与配乐';$('sound').setAttribute('aria-label',$('sound').title)},
   hover(k,x,y,title){const s=title||names[k];tip.style.opacity=s&&!page?'1':'0';if(s){set('tip',s);tip.style.left=Math.min(innerWidth-125,x+15)+'px';tip.style.top=Math.max(12,y-42)+'px'}},
   view(time,area,weather,iconKey,mode,caption,rest,desk){
    $('exitdesk').hidden=!desk||!!caption;

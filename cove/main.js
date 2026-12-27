@@ -1,3 +1,6 @@
+import {fashion} from './fashion.js';
+import {expeditions} from './quests.js';
+import {memorialGrove} from './grove.js';
 import {residents} from './residents.js';
 import {playerAccess} from './account.js';
 import {beachMarket} from './market.js';
@@ -61,7 +64,7 @@ options.volume=['soft','normal','full'].includes(prefs.volume)?prefs.volume:'nor
 function cleanName(s){
  return typeof s==='string'?Array.from(s.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g,'').trim()).slice(0,10).join(''):'';
 }
-const kinds=['otter','bunny','panda','cat'];
+const kinds=fashion.kinds;
 options.kind=kinds.includes(prefs.kind)?prefs.kind:kinds[Math.floor(Math.random()*4)];
 options.nickname=cleanName(prefs.nickname)||('潮客'+String(Math.floor(Math.random()*900)+100));
 const choices={time:['live'],weather:['auto'],quality:['auto','low','high'],motion:['normal','still'],perspective:['first','third'],tide:['auto']};
@@ -99,6 +102,7 @@ function start(){
  for(const key of ['fish','cups','lamps'])journal[key]=Number.isSafeInteger(oldJournal[key])&&oldJournal[key]>=0?oldJournal[key]:0;
  journal.released=Number.isSafeInteger(oldJournal.released)?oldJournal.released:journal.fish;
  function save(){write('tide-tasks',state.tasks);write('cove.fishing',state.fishing);write('cove.journal',journal)}
+ soundscape.arm(enabled=>{state.radio=enabled;ui.sound(enabled)});
  const tasks=state.tasks,hotspots=[];
  function register(obj,tag){obj.userData.hotspot=tag;hotspots.push(obj)}
  const light=climate(T,scene,renderer,options),env=light.env;
@@ -223,12 +227,15 @@ function start(){
    else ui.note('点击小满或柜台，买卖海边好物');return true
   }
   if(cmd==='planted'||cmd==='trees'){
-   frameVisit(market.garden(index),.46);ui.note('山顶纪念林 · '+(chest.trees()[index]?.name||'小树 0'+(index+1))+(cmd==='planted'?' 已种下':''));return true
+   memorial.mine(index);ui.note('山顶纪念林 · '+(chest.trees()[index]?.name||'小树 0'+(index+1))+(cmd==='planted'?' 已种下':''));return true
   }
   if(!market.start(cmd,t)){ui.note('等这次活动结束再使用吧');return false}
   frameVisit(market.shore(cmd==='fire'));ui.note(cmd==='fire'?'海岸烟花 · 抬头看海面':'口粮撒好了，海鸥正在飞来');return true
  }
  const chest=seaChest({ui,read,write,journal,save,shells:pier.shells,clock,offlineGift:!account,remote:account,canUse:()=>canVisit()&&market.available(),canVisit,effect:marketAction,nearShop:()=>market.near(player)});
+ const memorial=memorialGrove({chest,options,ui,market,frameVisit,online:!!account,gardenKey:account?.player.gardenKey});
+ const quests=expeditions.create({T,scene,path,player,register,chest,ui,walkTo,soundscape});
+ let lastWear;
  let lounge;
  const gifts=patronCabinet({chest,solo,ui,relics,options,read,write,atRest,
   walk:(p,title)=>{
@@ -248,7 +255,7 @@ function start(){
   }
   if(seat?.id!==id)return;
   stop();stand();ui.note('座位已被占用');
- },{solo,account,clock,onSand:pier.draw,onFire:market.watchFire,onClub:m=>lounge?.receive(m),onSupport:gifts.receive,onGreet(name,m,directed){
+ },{solo,account,clock,gardenPage:memorial.page,onGrove:memorial.receive,onSand:pier.draw,onFire:market.watchFire,onClub:m=>lounge?.receive(m),onSupport:gifts.receive,onGreet(name,m,directed){
   ui.incoming(name+(directed?' 向你':' 向大家')+signs[m.gesture],m.id);
  }});
  const nearClub=()=>club.near(player.x,player.z);
@@ -302,6 +309,12 @@ function start(){
   if(player.x>20&&player.x<32&&player.z<6&&player.z> -5){
    const film=['cinema','海边观影'];data.menu.unshift(film);if(data.items.length<2)data.items.push(film)
   }
+  if(atRest()&&Math.abs(player.x+32)<14.2&&player.z>20){
+   const item=['openGrove','查看庭院名册'];data.menu.unshift(item);data.items.unshift(item)
+  }
+  const clue=atRest()&&quests.near();
+  if(clue){data.menu.unshift(clue);data.items.unshift(clue)}
+  data.items.length=Math.min(2,data.items.length);
   const neighbor=atRest()&&neighbors.near(player);
   if(neighbor){
    const hello=['resident','和'+neighbors.interact(neighbor).name+'聊聊'];
@@ -380,6 +393,7 @@ function start(){
    if(!item||!visible)continue;
    const tag=item.userData.hotspot;
    if(Object.hasOwn(relicNames,tag)&&(!atRest()||!relics.near(tag)))continue;
+   if(tag==='discovery'){if(atRest())return {tag,item};continue}
    if(tag==='resident'){
     if(atRest()&&player.distanceTo(hit.point)<4)return {tag,item};
     continue
@@ -700,9 +714,24 @@ function start(){
   if(travelTo({x:-2,z:16.27},start))arrival.title='走到床边';
  }
  function tap(a,item){
+  if(a==='closetHtml')return fashion.closet(chest.bag());
+  if(a==='groveHtml')return memorial.html();
+  if(['openGrove','groveVisit','myYard','gardenNext','gardenPrev'].includes(a)||/^sapling\d+$/.test(a))return canVisit()&&memorial.handle(a);
+  if(a==='questBook')return ui.open('quests');
+  if(a==='puzzleHtml')return quests.puzzle();
+  if(a.startsWith('solve'))return quests.solve(a);
+  if(a==='questsHtml')return quests.html();
+  if(a==='discovery'||/^(discover|trail)\d+$/.test(a)){
+   if(!canVisit())return;
+   const i=a==='discovery'?item.userData.trail:Number(a.replace(/\D/g,''));
+   if(a.startsWith('trail'))return quests.follow(i);
+   return quests.discover(i)
+  }
   if(a==='residentData')return conversation;
   if(a==='resident'){
-   conversation=neighbors.interact(item||neighbors.near(player));
+   const resident=item||neighbors.near(player);
+   conversation=neighbors.interact(resident);
+   if(conversation)conversation={...conversation,trail:quests.hint(resident.userData.name)};
    if(conversation)ui.open('resident');else ui.note('走近一点，和岛民聊聊');
    return
   }
@@ -786,7 +815,7 @@ function start(){
   switch(a){
    case 'tower':tourWest();break;
    case 'villa':walkTo(club.lobby,club.lobby.yaw,club.lobby.pitch,'去棋牌别墅');break;
-   case 'forest':{const p=relics.spots.trees;walkTo(p,p.yaw,p.pitch,'去山顶纪念林');break}
+   case 'forest':walkTo({x:-32,z:19.5},Math.PI,0,'去山顶纪念林');break;
    case 'hall':{const p=club.lobby;teleport([p.x,p.z,1.59,p.yaw,p.pitch,'stand']);break}
    case 'grove':walkTo(cape.grove,Math.PI,-.13,'去林间野餐地');break;
    case 'toDeck':walkTo({x:.96,z:9.13},0,-.63,'去露台茶桌');break;
@@ -865,7 +894,7 @@ function start(){
    }
    case 'finish':if(mode==='fish')fish(true);else stop();break;
    case 'full':if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>ui.note('无法全屏'));else ui.note('无法全屏');break;
-   case 'radio':case 'sound':try{state.radio=soundscape.toggle();ui.sound(state.radio);ui.note(state.radio?'海浪声已开':'海浪声已关')}catch{ui.note('无法播放环境声')}break;
+   case 'radio':case 'sound':try{state.radio=soundscape.toggle();ui.sound(state.radio);ui.note(state.radio?'海浪与配乐已开':'海浪与配乐已关')}catch{ui.note('无法播放环境声')}break;
    case 'notes':return '<p>茶　'+count('tea')+'<br>香　'+count('incense')+'<br>沙堡　'+count('castle')+'<br>钓鱼　'+(state.fishing?state.fishing.end<Date.now()?'咬钩了':'等鱼来':'鱼竿空闲')+'</p><p>拾贝 '+journal.shells.length+' 枚　喝茶 '+journal.cups+' 杯<br>放灯 '+journal.lamps+' 盏　渔获 '+journal.fish+' 条　放生 '+journal.released+' 条</p>';
   }
  }
@@ -1220,6 +1249,7 @@ function start(){
  function place(){
   const {x,z}=player;
   const rn=nearClub();
+  if(Math.abs(player.x+32)<14.2&&player.z>20)return '纪念林 · 第 '+(memorial.page()+1)+' 园';
   if(market.near(player))return '潮汐小铺';
   if(rn>=0)return rn?club.rooms[rn-1].title+'棋牌室':'棋牌大厅';
   if(Math.abs(x+32)<3.8&&z>8.6&&z<21.7)return '山顶纪念林';
@@ -1271,11 +1301,12 @@ function start(){
   state.door+=(doorGoal-state.door)*approach;
   state.chime+=dt;state.cat+=dt;state.crab+=dt;
   if(tableUse?.online&&(!others.online()||roomNow>=tableUse.until)){stop();ui.note('茶桌已释放')}
-  move(dt);
+  if(chest.bag().wear!==lastWear){lastWear=chest.bag().wear;avatar.setWear(lastWear)}
+  move(dt);quests.tick(t);
   state.ritual=mode==='ritual'?motion:null;
   state.deskOccupied=!!deskSpot()||others.occupied(37);
   state.teaStart=tasks.tea?.start||0;state.incense=!!tasks.incense&&tasks.incense.end>now;
-  neighbors.update(roomNow,t,dt,env,player,camera.position);chest.tick();market.update(t,dt,env,player,chest.trees(),roomNow);cinema.update(roomNow,t,dt,player,env.low);ocean.update(t,env);house.update(t,env,state);pier.update(t,env,state);beachClub.update(t,cinema.active(),env);
+  neighbors.update(roomNow,t,dt,env,player,camera.position);chest.tick();market.update(t,dt,env,player,memorial.plants(),roomNow);cinema.update(roomNow,t,dt,player,env.low);ocean.update(t,env);house.update(t,env,state);pier.update(t,env,state);beachClub.update(t,cinema.active(),env);
   const desk=deskSpot();
   for(let i=1;i<desks.length;i++){
    const d=desks[i];d.chair.visible=d===desk||others.occupied(d.id);
@@ -1286,7 +1317,7 @@ function start(){
    lastUi=t;ui.view(sky.clock,place(),sky.label+' · '+ocean.phase,sky.symbol,mode,quiet?'':message(now),posture==='stand'?'坐下':'起身',atDesk());
    ui.context(nearby());
    const indoor=inside(player);
-   soundscape.set(t,indoor,false,house.windowOpenness(player.x,player.z),state.door,player,yaw,env.rain,ocean,{soft:.43,normal:1,full:1.6}[options.volume]);
+   soundscape.set(t,indoor,false,house.windowOpenness(player.x,player.z),state.door,player,yaw,env.rain,ocean,{soft:.43,normal:1,full:1.6}[options.volume],cinema.soundtrack(roomNow,player));
   }
   if((t-lastMove<.2||motion||arrival||ui.page)&&!cursor.pending){
    ui.hover('',0,0);canvas.classList.remove('hit');

@@ -238,5 +238,13 @@ export function beachCinema(T,scene,ocean,avatar,register,renderer){
   const s=clock(now);
   return s.setup?'放映队搭台中':!s.open?'海湾短片 · 经典机位巡游':showing?films[s.slot][0]:'《归帆》 · 今晚连映三部公版片'
  }
- return {update,title,clock,films,active:()=>root.visible,center:[X,Z]}
+ // All three archive masters are silent films. Their live accompaniment,
+ // the day reels and the original short each have a distinct local cue.
+ function soundtrack(now,{x,z}){
+  const {open,setup,slot}=clock(now);
+  const distance=Math.hypot(X-x,Z-z);
+  const cue=setup?'setup':!open?'day':showing&&id===slot?['boardwalk','express','miniature'][slot]:'return';
+  return {cue,angle:Math.atan2(X-x,z-Z),level:smooth((22-distance)/13.9)}
+ }
+ return {update,title,clock,films,soundtrack,active:()=>root.visible,center:[X,Z]}
 }

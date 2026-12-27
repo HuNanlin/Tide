@@ -779,7 +779,7 @@ export function createNature(T, scene, ocean, register) {
       // Keep the cottage, games house and their view corridors free of pine crowns.
       if(x> -17.5&&x<46&&z> -2.5&&z<44)return;
       // Keep the orchard clearing open too.
-      if(Math.abs(x+32)<8.2&&z>8.75&&z<36.8)z=37.4+.20*(z-8);
+      if((Math.abs(x+32)<8.2&&z>8.75||Math.abs(x+32)<16.7&&z>18.75)&&z<36.8)z=37.4+.20*(z-8);
       const foot=v(x,ground(x,z)-.16,z),phase=r(0,6.28),bark=pick([0x675d50,0x584a3f,0x705b49,0x584d43]);
       const tint=pick([0x445634,0x405a46,0x4c603e,0x3e553e,0x344d38]);
       const path=f=>foot.clone().add(v(h*(bend*f+.067*sin(f*7+phase)*f),h*f,h*(.15*f+.04*sin(f*9))));
@@ -864,7 +864,7 @@ export function createNature(T, scene, ocean, register) {
       for(let j=0;j<4;j++){
         const dx=x+r(-.77,.77),dz=z+r(-.78,.78),s=size*r(.67,1.17);
         const clump=[dx,ground(dx,dz)+s*.27,dz,s,s*r(.51,.79),s*r(.64,1.2),tilt(0,r(0,6),r(-.2,.2)),color(pick([0x6a793f,0x3d5737,0x677845,0x536237]),r(.6,1.06))];
-        if(!(Math.abs(dx)<6.5&&dz>16.8||dx< -7.5&&dz<12.7||dx>10.3&&dz>10.8||Math.abs(dx-24)<3.28&&dz>6))brush.push(clump);
+        if(!(Math.abs(dx+32)<15&&dz>19.5||Math.abs(dx)<6.5&&dz>16.8||dx< -7.5&&dz<12.7||dx>10.3&&dz>10.8||Math.abs(dx-24)<3.28&&dz>6))brush.push(clump);
       }
     }
     const barkMat=reliefMaterial(`
@@ -929,7 +929,7 @@ export function createNature(T, scene, ocean, register) {
           if(Math.abs(x)<3.9&&z<28.12||Math.abs(x)>5.52&&z<21.1)continue;
         }else{
           const p=3.1+1.25*sin((x+8)*.32),trail=p+(-3-p)*smooth(23,37,-x);
-          if(Math.abs(x+32)<8.5&&z>20.5&&z<30.5)continue;
+          if(Math.abs(x+32)<15&&z>20.5&&z<32.5)continue;
           if(Math.abs(x+32)<3.93&&z>7.98&&z<21.75)continue;
           if(Math.abs(z-trail)<1.94||Math.hypot(x+41,z+3)<4.68||x> -30.5&&z> -2.9&&z<11.8)continue;
         }
@@ -973,7 +973,7 @@ export function createNature(T, scene, ocean, register) {
     blooms.part(pebble,0xffb833,.053,.643,.027,.015,.013,.016);
     function tuft(x,z,h,flowersProb){
       if(x> -14&&x<43&&z>1.5&&(!ocean.gardenPaths.offPath(x,z)||Math.abs(x)<9&&z<6.64||z>6.6))return;
-      if(Math.abs(x+32)<7.4&&z>20.9&&z<29.6)return;
+      if(Math.abs(x+32)<14.5&&z>20.9&&z<31.6)return;
       if(x>11.05&&z>11.46||Math.abs(x-24)<2.12&&z>6||Math.abs(x+32)<3.46&&z>8.45&&z<21.55)return;
       if(beachStrip(x,z)||x>7.6&&z>-.95&&z<.72||x< -7.16&&z<11.3) return;
       if(Math.abs(x)<4.55&&z>19.8&&z<28.4||Math.abs(x)<6.76&&z>17.7&&z<20.9||Math.abs(Math.abs(x)-6.31)<.56&&z>4&&z<19.3)return;

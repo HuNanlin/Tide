@@ -57,7 +57,7 @@ export async function playerAccess(ready){
  }
  function card(){
   const m=player.mahjong;
-  const trees=player.bag.trees.map((v,i)=>'<div class="sapling"><div><b>第 '+v.number+' 棵 · '+esc(v.name)+'</b><small>'+format(v.at)+' 认领</small></div>'+button('改树名','tree'+i)+'</div>').join('');
+  const trees=player.bag.trees.map((v,i)=>'<div class="sapling"><div><b>第 '+v.number+' 号 · '+(v.bonsai?'盆景':'乔木')+' · '+esc(v.name)+'</b><small>'+format(v.at)+' 认领</small></div>'+button('改树名','tree'+i)+'</div>').join('');
   display('我的海湾通行证',
    '<div class="playerID"><b>'+esc(player.nickname)+'</b><code>'+player.id+'</code><small>'+format(player.registered)+' 加入</small></div>'+
    '<div class="accountPair">'+button('修改昵称','rename')+button('复制 ID','copy')+'</div>'+
@@ -67,7 +67,7 @@ export async function playerAccess(ready){
    '<h2>海湾足迹</h2><div class="userCounts">'+[['潮币',player.bag.coins],['钓获',player.fish],['喂海鸥',player.bag.fed],['麻将局数',m.rounds],['胡牌局数',m.hu],['麻将净分',m.points]].map(([k,v])=>'<div><strong>'+v+'</strong><small>'+k+'</small></div>').join('')+'</div>'+
    (player.credits?.length?'<details><summary>最近收到的潮币奖励</summary>'+player.credits.map(g=>'<p>'+format(g.at)+'　+'+g.amount+'　'+esc(g.reason)+'</p>').join('')+'</details>':'')+
    (m.recent.length?'<details><summary>近期麻将战绩</summary>'+m.recent.map(a=>'<p>'+format(a.at)+'　'+(a.hu?'已胡':'未胡')+'　'+(a.points>0?'+':'')+a.points+' 分</p>').join('')+'</details>':'')+
-   '<h2>我的树苗</h2>'+(trees||'<p>可在潮汐小铺购买认领码，去仓库种下第一棵小树。</p>')+
+   '<h2>我的纪念林</h2>'+(trees||'<p>可在潮汐小铺购买认领码，去仓库栽种乔木或盆景。</p>')+
    '<p>'+(local?'本机测试存档':'云端存档 · 日期按北京时间显示')+'</p>'+button('退出账号','leave','secondary'),'',true)
  }
  let ticket='';

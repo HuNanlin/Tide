@@ -16,6 +16,9 @@ function database(env,request=fetch){
   const {DatabaseSync}=require('node:sqlite'),db=new DatabaseSync(env.TIDE_LOCAL_DB);
   db.exec('CREATE TABLE IF NOT EXISTS tide_players (player_id TEXT PRIMARY KEY,nick_key TEXT UNIQUE,email_key TEXT UNIQUE,rev INTEGER,doc TEXT NOT NULL)');
   return {local:true,close:()=>db.close(),
+   async grove(){
+    return db.prepare("SELECT player_id,json_extract(doc,'$.nickname') AS nickname,json_extract(doc,'$.state.bag.trees') AS trees FROM tide_players WHERE json_array_length(doc,'$.state.bag.trees')>0 ORDER BY player_id").all().map(r=>({...r,trees:JSON.parse(r.trees)}))
+   },
    async find(field,value){
     if(!columns.has(field))throw Error('field');
     const row=db.prepare('SELECT doc FROM tide_players WHERE '+field+'=?').get(value);
@@ -42,6 +45,13 @@ function database(env,request=fetch){
  };
  const table='/rest/v1/tide_players';
  return {
+  async grove(){
+   const rows=[];
+   for(;;){
+    const page=await api(table+'?select=player_id,nickname,trees:state->bag->trees&state->bag->trees->0=not.is.null&order=player_id.asc&limit=200&offset='+rows.length,'GET');
+    rows.push(...page);if(page.length<200)return rows
+   }
+  },
   async find(field,value){
    if(!columns.has(field))throw Error('field');
    const rows=await api(table+'?'+field+'=eq.'+encodeURIComponent(value)+'&limit=1','GET');
@@ -70,9 +80,9 @@ const mail=s=>{
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)||v.length>254)fail(400,'请填写有效邮箱');
  return v
 };
-function prefs(p){
+function prefs(p,kinds){
  const result={};
- for(const [k,list] of Object.entries({kind:['cat','otter','bunny','panda'],volume:['soft','normal','full'],perspective:['first','third'],motion:['normal','still'],quality:['auto','high','low']}))
+ for(const [k,list] of Object.entries({kind:kinds,volume:['soft','normal','full'],perspective:['first','third'],motion:['normal','still'],quality:['auto','high','low']}))
   if(list.includes(p?.[k]))result[k]=p[k];
  return result
 }
@@ -91,13 +101,33 @@ function welcome(row,now){
 }
 const fresh=now=>({welcomeAt:now,bag:{rev:0,slots:Array(20).fill(null),coins:welcomeAmount,food:3,fire:0,codes:[],trees:[],sold:{},fed:0},
  prefs:{kind:'otter',volume:'normal',perspective:'third'},view:null,fish:0,released:0,mahjong:{rounds:0,hu:0,points:0,recent:[]}});
+const gardenKey=id=>hash("courtyard/"+id).slice(0,20);
 const snapshot=row=>({id:row.player_id,nickname:row.nickname,email:row.email,registered:row.registered_at,
  bag:row.state.bag,prefs:row.state.prefs,view:row.state.view,fish:row.state.fish,released:row.state.released,mahjong:row.state.mahjong});
 const ttl=30*86400000;
 function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},position=()=>null}={}){
  const adminID=(env.TIDE_ADMIN_ID||'').trim().toUpperCase();
- const project=row=>({...snapshot(row),admin:row.player_id===adminID,
+ const project=row=>({...snapshot(row),gardenKey:gardenKey(row.player_id),admin:row.player_id===adminID,
   credits:(row.state.coinGrants||[]).slice(0,10).map(({at,amount,reason})=>({at,amount,reason}))});
+ // Share a projection of planted items, never the bag, voucher or player ID.
+ let groveCache=null,groveGeneration=0;
+ async function grove(){
+  if(!db?.grove)return [];
+  if(!groveCache){
+   const version=groveGeneration;
+   groveCache=db.grove().then(rows=>rows.flatMap(({player_id,nickname,trees})=>
+    (trees||[]).slice(0,6).map((tree,i)=>({
+     gardenKey:gardenKey(player_id),nickname,number:i+1,name:tree.name||'小树 0'+(i+1),at:tree.at,
+     species:tree.species??i,bonsai:tree.bonsai===true
+    }))
+   ).sort((a,b)=>a.at-b.at)).catch(e=>{if(version===groveGeneration)groveCache=null;throw e})
+  }
+  const generation=groveGeneration,data=await groveCache;
+  return generation===groveGeneration?data:grove()
+ }
+ function gardenChanged(id){
+  groveGeneration++;groveCache=null;notify(id,'grove')
+ }
  const grants=new Map();
  const emailEnabled=!!db?.send&&env.TIDE_EMAIL_OTP==='1';
  const queue=new Map(),limits=new Map(),pending=new Map(),casts=new Map();
@@ -149,7 +179,12 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
   const chest=seaChest({read:()=>b,write:(_,v)=>{result=v;return true},clock:{now:()=>now},shells:shells.map(()=>({})),journal,save(){},ui:{open(){},note(v){notice=v}},effect:()=>true,nearShop:()=>true});
   const {cmd,arg}=m;
   const spot=position(row.player_id);
-  if(cmd==='shell'){
+  if(cmd==='quest'&&Number.isInteger(arg)){
+   if(!spot)fail(409,'请先连接海湾');
+   chest.handle('quest:'+arg,{x:spot.x,z:spot.z,answer:m.answer})
+  }else if(cmd==='wear'&&typeof arg==='string'&&b.owned?.includes(arg)){
+   chest.handle('wear:'+arg)
+  }else if(cmd==='shell'){
    const point=Number.isInteger(arg)&&shells[arg];
    if(!spot||!point||Math.hypot(spot.x-point[0],spot.z-point[1])>4.5)fail(409,'请靠近贝壳再拾取');
    chest.add('shell',arg)
@@ -163,7 +198,7 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
    chest.handle('slot:'+arg);chest.handle('remove');chest.handle('discard')
   }else if(cmd==='buy'||cmd==='sell'){
    if(!spot||Math.hypot(spot.x-38.7,spot.z-2.2)>4.35||spot.z>2.7)fail(409,'请在柜台前交易');
-   if(cmd==='buy'?!['food','seed','fire'].includes(arg):!Number.isInteger(arg))fail(400,'无效交易');
+   if(cmd==='buy'?typeof arg!=='string'||!(['food','seed','bonsai','fire'].includes(arg)||Object.hasOwn((await import('./cove/fashion.js')).fashion.goods,arg)):!Number.isInteger(arg))fail(400,'无效交易');
    chest.handle(cmd+':'+arg);chest.handle('commit')
   }else if(cmd==='redeem'&&typeof arg==='string'&&b.codes.includes(arg)){
    if(m.species!==undefined&&(!Number.isInteger(m.species)||m.species<0||m.species>5))fail(400,'请重新选择树种');
@@ -177,6 +212,8 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
   if(!result)fail(409,notice||'没有可用物品或潮币不足');
   state.bag=result;state.released=journal.released;
   await save(row);
+  if(cmd==='wear')notify(row.player_id,'profile',project(row));
+  if(cmd==='redeem'||cmd==='tree')gardenChanged(row.player_id);
   if(cmd==='use'&&arg==='fire')notify(row.player_id,'fire',{at:time()});
   if(cmd==='fish')casts.delete(row.player_id);
   return {player:project(row),notice}
@@ -255,7 +292,7 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
    }
    if(op==='nickname'){
     row.nickname=clean(m.nickname);row.nick_key=row.nickname.toLowerCase()
-   }else if(op==='prefs')Object.assign(row.state.prefs,prefs(m.prefs));
+   }else if(op==='prefs')Object.assign(row.state.prefs,prefs(m.prefs,(await import('./cove/fashion.js')).fashion.kinds));
    else if(op==='view')row.state.view=bookmark(m.view);
    else if(op==='cast'){
     const t=time();casts.set(id,{ready:t+8000,until:t+1800000,session:row.session_hash});return {}
@@ -273,7 +310,7 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
     if(!await db.verify(email,m.code))fail(400,'验证码无效');
     pending.delete(id);row.email=email;row.email_key=key
    }else fail(400,'未知操作');
-   await save(row);if(op==='nickname'||op==='prefs')notify(id,'profile',project(row));return {player:project(row)}
+   await save(row);if(op==='nickname'&&row.state.bag.trees.length)gardenChanged(id);if(op==='nickname'||op==='prefs')notify(id,'profile',project(row));return {player:project(row)}
   })
  }
  async function handle(req,res){
@@ -304,6 +341,6 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
   }
   console.warn('未能保存麻将战绩',event)
  }
- return {enabled:!!db,handle,match,authenticate:req=>resolve(cookie(req)),close(){clearInterval(sweep);db?.close?.()}}
+ return {enabled:!!db,grove,handle,match,authenticate:req=>resolve(cookie(req)),close(){clearInterval(sweep);db?.close?.()}}
 }
 module.exports={accounts,database,shells};
