@@ -16,6 +16,9 @@ function database(env,request=fetch){
   const {DatabaseSync}=require('node:sqlite'),db=new DatabaseSync(env.TIDE_LOCAL_DB);
   db.exec('CREATE TABLE IF NOT EXISTS tide_players (player_id TEXT PRIMARY KEY,nick_key TEXT UNIQUE,email_key TEXT UNIQUE,rev INTEGER,doc TEXT NOT NULL)');
   return {local:true,close:()=>db.close(),
+   async bottles(id){
+    return db.prepare("SELECT player_id,json_extract(doc,'$.state.post.out') AS letter FROM tide_players WHERE player_id<>? AND json_extract(doc,'$.state.post.out.key') IS NOT NULL ORDER BY json_extract(doc,'$.state.post.out.at'),player_id LIMIT 200").all(id).map(r=>({player_id:r.player_id,out:JSON.parse(r.letter)}))
+   },
    async grove(){
     return db.prepare("SELECT player_id,json_extract(doc,'$.nickname') AS nickname,json_extract(doc,'$.state.bag.trees') AS trees FROM tide_players WHERE json_array_length(doc,'$.state.bag.trees')>0 ORDER BY player_id").all().map(r=>({...r,trees:JSON.parse(r.trees)}))
    },
@@ -45,6 +48,9 @@ function database(env,request=fetch){
  };
  const table='/rest/v1/tide_players';
  return {
+  async bottles(id){
+   return api(table+'?select=player_id,out:state->post->out&player_id=neq.'+id+'&state->post->out->>key=not.is.null&order=state->post->out->>at.asc,player_id.asc&limit=200','GET')
+  },
   async grove(){
    const rows=[];
    for(;;){
@@ -140,7 +146,7 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
   if(!cell||cell.until<=t){cell={n:0,until:t+ms};limits.set(key,cell)}
   if(++cell.n>max)fail(429,'尝试次数过多，请稍后再试')
  }
- const sweep=setInterval(()=>{for(const map of [limits,pending,casts,grants])for(const [key,v] of map)if(v.until<=time())map.delete(key)},60000);sweep.unref();
+ const sweep=setInterval(()=>{for(const map of [limits,pending,casts,grants,pickups])for(const [key,v] of map)if(v.until<=time())map.delete(key)},60000);sweep.unref();
  let work=0;
  async function password(p,salt=random(16)){
   if(typeof p!=='string'||p.length<8||p.length>128)fail(400,'密码长度为 8 至 128 位');
@@ -265,6 +271,46 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
   }
   return q.id===adminID?credit():serial(q.id,credit)
  }
+ // Only the author's own record is changed when a reply is accepted. The
+ // receipt lives on the server, expires, and is bound to one login session.
+ const pickups=new Map();
+ async function post(row,m){
+  const {tidePost:p}=await import('./cove/tidepost.js');
+  const now=time(),s=row.state.post??={},id=row.player_id;
+  const result=()=>({post:p.view(s,now)});
+  if(m.cmd==='read')return result();
+  if(m.cmd==='pick'){
+   limit('pick:'+id,15,60000);
+   const old=pickups.get(id);
+   if(old?.until>now&&old.session===row.session_hash&&m.skip!==old.receipt){
+    const current=await db.find('player_id',old.owner);
+    if(current?.state.post?.out?.key===old.key)return {...result(),bottle:{line:old.line,receipt:old.receipt}}
+   }
+   const choices=(await db.bottles(id)).filter(v=>v.player_id!==id&&p.valid(v.out?.line,p.sendLines.length)&&v.out.key&&(!old||m.skip!==old.receipt||v.out.key!==old.key));
+   pickups.delete(id);
+   if(!choices.length)return {...result(),bottle:null};
+   const {player_id:owner,out}=choices[Math.floor(Math.random()*choices.length)],receipt=random(16);
+   pickups.set(id,{owner,line:out.line,key:out.key,receipt,session:row.session_hash,until:now+30*60000});
+   return {...result(),bottle:{line:out.line,receipt}}
+  }
+  if(m.cmd==='reply'){
+   const rec=pickups.get(id);
+   p.must(rec&&rec.session===row.session_hash&&rec.until>now&&rec.receipt===m.receipt&&rec.owner!==id,'这只瓶子已随潮水漂远。');
+   p.must(p.valid(m.line,p.responses[rec.line].length));
+   limit('reply:'+id,12,60000);
+   // Optimistic row revision protects a simultaneous withdrawal or reply.
+   // Do not lock two accounts, even if they pick each other's messages.
+   const owner=await db.find('player_id',rec.owner),box=owner?.state.post;
+   if(box?.out?.key!==rec.key){pickups.delete(id);fail(409,'已经有人先回了信。')}
+   const received={line:box.out.line,at:box.out.at,answer:m.line,replied:time()};
+   box.inbox=[received,...(box.inbox||[])].slice(0,30);
+   delete box.out;await save(owner);pickups.delete(id);
+   return {...result(),sent:true}
+  }
+  p.apply(s,row.state.bag,m,now);
+  if(m.cmd==='float')s.out.key=random(16);
+  await save(row);return result()
+ }
  async function execute(m,token,ip,res){
   if(!db)fail(503,'账号存储未配置');
   const op=m.op;
@@ -295,6 +341,7 @@ function accounts({env=process.env,db=database(env),time=Date.now,notify=()=>{},
    const row=await resolve(token);
    if(!row||row.player_id!==m.id)fail(401,'登录已失效，请重新登录');
    const id=row.player_id;
+   if(op==='post')return post(row,m);
    if(op==='grantPreview'||op==='grantConfirm')return grant(row,m);
    if(op==='logout'){
     row.session_hash=null;row.session_until=0;await save(row);setCookie(res,'');notify(id,'replace');return {}
