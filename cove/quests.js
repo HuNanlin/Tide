@@ -6,7 +6,7 @@ const trails=[
    [-37.94,-3.83,'拼好星图'],
    [-38.88,-6.25,'点亮北极星']],
   end:'金星落回图上，远航的小船又有了方向。'},
- {title:'给浪花的回信',guides:['阿苇','米粒'],color:0x5ddbd6,icon:'✉',story:'退潮后，阿苇扫出半封信。海鸥衔走的另一半，应该就在浅湾。',
+ {title:'给浪花的回信',guides:['小汐','米粒'],color:0x5ddbd6,icon:'✉',story:'退潮后，小汐扫出半封信。海鸥衔走的另一半，应该就在浅湾。',
   stages:[
    [1.3,-2.55,'捞起漂流信'],
    [4.74,-2.15,'对齐两半信纸'],
@@ -93,10 +93,10 @@ function create({T,scene,path,player,register,chest,ui,soundscape}){
    const [x,z]=next(i);root.position.set(x,path.surface(x,z)+.012,z)
   })
  }
- function puzzle(){
+ function puzzle(scrap){
   if(celebrate>=0){
    const q=trails[celebrate];
-   return '<small>海湾往事　'+q.icon+'</small><h2>'+q.title+'</h2><p>'+q.end+'</p><h2>＋200 潮币</h2><p>已存入仓库 · 余额 '+chest.bag().coins+' 潮币</p>'
+   return '<small>海湾往事　'+q.icon+'</small><h2>'+q.title+'</h2><p>'+q.end+'</p>'+(scrap?.(celebrate)||'')+'<h2>＋200 潮币</h2><p>已存入仓库 · 余额 '+chest.bag().coins+' 潮币</p>'
   }
   const [question,choices]=endings[riddle];
   return '<h2>'+trails[riddle].title+'</h2><p>'+question+'</p><div class="choices">'+choices.map((s,n)=>'<button class="choice" data-action="solve'+n+'">'+s+'</button>').join('')+'</div>'

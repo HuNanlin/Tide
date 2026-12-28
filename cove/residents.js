@@ -4,7 +4,7 @@ export function residents({T,scene,avatar,ocean,path,pier,register,program}){
  const PI=Math.PI,{cos,sin,hypot}=Math,V=T.Vector3;
  const sat=x=>Math.max(0,Math.min(1,x)),ease=x=>(x=sat(x),x*x*(3-2*x));
  const duties=[
-  ['阿苇','净滩员','panda',0x33bda7,[-8,1,-4.8,4],'刚扫出一片干净的沙子！要不要在沙滩上画一幅画？','draw','去画画'],
+  ['小汐','净滩员','panda',0x33bda7,[-8,1,-4.8,4],'刚扫出一片干净的沙子！要不要在沙滩上画一幅画？','draw','去画画'],
   ['米粒','海鸥饲养员','bunny',0xf18b35,[5,-1,10.5,-.3],'看，小家伙们又在等开饭啦。拿出仓库里的口粮，跟我一起喂吧。','feed','喂海鸥'],
   ['团团','杂耍艺人','cat',0xcd465c,[7,3.8,10,6],'三只彩球都接住了！要不要去看看今天的海湾演出？','watchshow','看演出'],
   ['阿棋','牌局招募员','otter',0x388770,[27,19.6,37,20.8],'凑一桌四川麻将吗？我带你去棋牌大厅找个好位子。','hall','去棋牌大厅'],

@@ -855,7 +855,8 @@ export function traveler(T,scene,path,house,nature,env){
   const arm=lerp(bench?3.06:bed?2.22:lounge?phone?3.04:2.24:indoors?2.58:clubbed?1.95:3.66,phone?1.89:1.68,ritualWeight);
   const want=draw?clamp(1.405-.34*(pitch+1.18),1.16,1.52):clamp((bench?.334:bed?.72:lounge?.73:posture==='seat'?.252:.082)-.86*pitch,-.23,1.42);
   const goal=lerp(want,detail.action==='light'?.31:.41,ritualWeight);
-  lift+=reset?goal:clamp(goal-lift,-dt*1.65,dt*1.65);
+  // Re-enter third person at the requested elevation, independent of the previous orbit.
+  lift=reset?goal:lift+clamp(goal-lift,-dt*1.65,dt*1.65);
   const eye=lerp(posture==='stand'?1.23:posture==='sit'?.70:bed?.86:sun?(detail?.seatY??.37)+.31:lounge?.86:1.04,.90,ritualWeight);
   focus+=(eye-focus)*(reset?1:settle);
   const side=clubbed&&(z<28.32||z>32.68)?(phone?.36:.59):(bench?-.35*Math.sign((z-36.7)*x):bed?.39:lounge?.08:posture==='seat'?.61:indoors?.25:.43)*(phone?.48:1);

@@ -1,5 +1,6 @@
 import {sakura} from './sakura.js';
 import {fashion} from './fashion.js';
+import {postOffice} from './postoffice.js';
 import {expeditions} from './quests.js';
 import {memorialGrove} from './grove.js';
 import {residents} from './residents.js';
@@ -237,6 +238,7 @@ function start(){
  const chest=seaChest({ui,read,write,journal,save,shells:pier.shells,clock,offlineGift:!account,remote:account,canUse:()=>canVisit()&&market.available(),canVisit,getPlots:()=>memorial.available(),effect:marketAction,nearShop:()=>market.near(player)});
  const memorial=memorialGrove({chest,options,ui,market,frameVisit,online:!!account,gardenKey:account?.player.gardenKey});
  const quests=expeditions.create({T,scene,path,player,register,chest,ui,soundscape});
+ const mail=postOffice({T,scene,avatar,path,player,register,clock,chest,read,write,account,options,ui,quests});
  let lastWear;
  let lounge;
  const gifts=patronCabinet({chest,solo,ui,relics,options,read,write,atRest,
@@ -393,6 +395,7 @@ function start(){
    if(!item||!visible)continue;
    const tag=item.userData.hotspot;
    if(Object.hasOwn(relicNames,tag)&&(!atRest()||!relics.near(tag)))continue;
+   if(tag==='postmark'){if(atRest()&&mail.close(item))return {tag,item};continue}
    if(tag==='discovery'){if(atRest()&&quests.close(item.userData.trail))return {tag,item};continue}
    if(tag==='resident'){
     if(atRest()&&player.distanceTo(hit.point)<4)return {tag,item};
@@ -592,7 +595,7 @@ function start(){
    }
    if(pier.contains(x,z))x=x<-2?-4.45:.45;
    state.holdingRod=true;
-   account?.request('cast').catch(e=>ui.note(e.message));begin('cast',x,z);ui.note('浮标下沉时收竿');
+   account?.request('cast').catch(e=>ui.note(e.message));begin('cast',x,z);mail.remember('cast');ui.note('浮标下沉时收竿');
   };
   cast();
  }
@@ -626,7 +629,7 @@ function start(){
    zoom=watch.zoom+(Math.max(0,fov-(camera.aspect<.85?78:49))-watch.zoom)*T.MathUtils.smoothstep(u,0,.22)*(1-T.MathUtils.smoothstep(u,.84,1));
    if(!m.reacted&&u>.36){observed.userData.react?.();m.reacted=true}
   }
-  if(a==='lantern'&&u>=.68&&!m.sent){journal.lamps++;save();m.sent=true;soundscape.ring()}
+  if(a==='lantern'&&u>=.68&&!m.sent){journal.lamps++;save();mail.remember('lamp');m.sent=true;soundscape.ring()}
   if(u<1)return;
   if(a==='cast'){
    if(!state.fishing){const start=Date.now();state.fishing={start,end:start+8500+Math.round(Math.random()*13500)};save()}
@@ -636,7 +639,7 @@ function start(){
    stop()
   }else{
    if(a==='brew')timer('tea',120000);
-   if(a==='drink'&&tasks.tea?.end<=Date.now()){delete tasks.tea;journal.cups++;save()}
+   if(a==='drink'&&tasks.tea?.end<=Date.now()){delete tasks.tea;journal.cups++;save();mail.remember('tea')}
    if(a==='light')timer('incense',600000);
    stop();
   }
@@ -714,6 +717,9 @@ function start(){
   if(travelTo({x:-2,z:16.27},start))arrival.title='走到床边';
  }
  function tap(a,item){
+  if(a==='postHtml')return mail.html();
+  if(a==='postCmd')return mail.handle(item);
+  if(a==='postmark'&&atRest())return mail.inspect(item);
   if(a==='songs')return ui.open('songs');
   if(a==='playlist')return {titles:soundscape.titles(),current:soundscape.title(),on:state.radio};
   if(a==='skipMusic'||/^track\d+$/.test(a)){
@@ -726,16 +732,16 @@ function start(){
   if(a==='closetHtml')return fashion.closet(chest.bag());
   if(a==='groveHtml')return memorial.html();
   if(['openGrove','groveVisit','myPlant','openPlantBag'].includes(a)||/^sapling\d+$/.test(a))return canVisit()&&memorial.handle(a);
-  if(a==='puzzleHtml')return quests.puzzle();
+  if(a==='puzzleHtml')return quests.puzzle(mail.scrap);
   if(a.startsWith('solve'))return quests.solve(a);
   if(a==='discovery'&&canVisit())return quests.discover(item.userData.trail);
   if(a==='residentData')return conversation;
   if(a==='resident'){
    const resident=item||neighbors.near(player);
    conversation=neighbors.interact(resident);
-   const aside=quests.hint(resident.userData.name);
+   const aside=conversation&&quests.hint(resident.userData.name);
    if(conversation&&aside)conversation={...conversation,text:conversation.text+'　'+aside};
-   if(conversation)ui.open('resident');else ui.note('走近一点，和岛民聊聊');
+   if(conversation){conversation=mail.chat(resident.userData.name,conversation);ui.open('resident')}else ui.note('走近一点，和岛民聊聊');
    return
   }
   if(a==='nightWalk'||a==='acceptVisit'){
@@ -756,7 +762,7 @@ function start(){
    if(!here)teleport([35.88,-1.46,1.59,0,.29,'stand']);
    else {yawGoal=Math.atan2(cinema.center[0]-player.x,player.z-cinema.center[1]);pitchGoal=.19}
    frameVisit(null,here?0:.627);
-   ui.note('海边放映 · '+cinema.title(clock.now()));return
+   mail.remember('movie');ui.note('海边放映 · '+cinema.title(clock.now()));return
   }
   if(a==='chestHtml')return chest.html();
   if(a==='chestCmd')return chest.handle(item);
@@ -986,7 +992,9 @@ function start(){
   reading=false;walkLook=null;
   if(motion)motion.freeLook=true;
   const speed=(fov-zoom)*Math.PI/180/innerHeight*1.24;
-  yawGoal-=dx*speed;pitchGoal=clamp(pitchGoal+dy*speed,-1.485,1.49);
+  // Mouse directs the gaze. Touch and pen keep their existing grab-and-pan gesture.
+  const direction=e.pointerType==='mouse'?1:-1;
+  yawGoal+=direction*dx*speed;pitchGoal=clamp(pitchGoal-direction*dy*speed,-1.485,1.49);
  });
  const release=e=>{
   const p=touches.get(e.pointerId);touches.delete(e.pointerId);
@@ -1014,6 +1022,7 @@ function start(){
    if(e.key==='Escape')ui.open('');
    return;
   }
+  if(e.target?.tagName==='TEXTAREA'){if(e.key==='Escape')ui.open('');return}
   if(e.target?.tagName==='INPUT'){
    if(e.key==='Enter'&&!e.isComposing){tap('rename',e.target.value);ui.open('')}
    if(e.key==='Escape')ui.open('');
@@ -1308,7 +1317,7 @@ function start(){
   state.chime+=dt;state.cat+=dt;state.crab+=dt;
   if(tableUse?.online&&(!others.online()||roomNow>=tableUse.until)){stop();ui.note('茶桌已释放')}
   if(chest.bag().wear!==lastWear){lastWear=chest.bag().wear;avatar.setWear(lastWear)}
-  move(dt);quests.tick(t);
+  move(dt);quests.tick(t);mail.tick(t,dt);
   state.ritual=mode==='ritual'?motion:null;
   state.deskOccupied=!!deskSpot()||others.occupied(37);
   state.teaStart=tasks.tea?.start||0;state.incense=!!tasks.incense&&tasks.incense.end>now;
@@ -1330,7 +1339,7 @@ function start(){
   }
   if(cursor.pending&&!touches.size&&!ui.page){
    const hit=mode||shift||arrival?null:pick(cursor.x,cursor.y);
-   if(hit?.tag==='discovery'){ui.hover('',0,0);canvas.classList.remove('hit')}else ui.hover(hit?.tag,cursor.x,cursor.y,local.label(hit?.tag,now));canvas.classList.toggle('hit',!!hit&&hit.tag!=='discovery');cursor.pending=false;
+   if(hit?.tag==='discovery'||hit?.tag==='postmark'&&!hit.item.userData.mail.startsWith('friend')){ui.hover('',0,0);canvas.classList.remove('hit')}else ui.hover(hit?.tag,cursor.x,cursor.y,local.label(hit?.tag,now));canvas.classList.toggle('hit',!!hit&&hit.tag!=='discovery'&&(hit.tag!=='postmark'||hit.item.userData.mail.startsWith('friend')));cursor.pending=false;
   }
   renderer.render(scene,camera);
   if(snapshot){snap();snapshot=false}

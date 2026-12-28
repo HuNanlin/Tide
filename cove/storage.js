@@ -294,5 +294,5 @@ export function seaChest({ui,read,write,journal,save,shells,clock,offlineGift=fa
    '<p>点口粮喂海鸥，点烟花燃放。已喂 '+account.fed+' 次。售出的贝壳次日刷新。</p>'+localHint()+'</div>'
  }
  if(!remote)globalThis.addEventListener?.('storage',e=>{if(e.key===key||e.key===null){restore(read(key,null));receipt='';if(['chest','shop','profile'].includes(ui.page))ui.open(ui.page)}});
- return {add,handle,html,letter,count,tick,openShop,shop,bag:()=>account,trees:()=>account.trees,food:()=>account.food,openLetter(){openDay=today()},keepLetter(){return add('letter',openDay??today())}}
+ return {add,handle,html,letter,letterIndex:()=>openDay??today(),count,tick,openShop,shop,bag:()=>account,trees:()=>account.trees,food:()=>account.food,openLetter(){openDay=today()},keepLetter(){return add('letter',openDay??today())}}
 }

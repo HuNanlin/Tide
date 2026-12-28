@@ -235,7 +235,7 @@ export function patronCabinet({solo=false,ui,relics,options,read,write,walk,capt
   let title='',inner='',back=true;
   if(page==='letter'){
    title='漂流瓶里的一封信';
-   inner=chest.letter()+btn('saveLetter','收藏这封信','primary')+
+   inner=chest.letter()+'<button class="choice postal" data-post="island">给落款的人回信</button><button class="choice postal" data-post="box">窗边信匣</button>'+btn('saveLetter','收藏这封信','primary')+
     btn('jar','给海湾添一点暖意','bare')+btn('close','放回海里','bare');back=false;
   }else if(page==='jar'){
    title='木屋的赞助罐';
