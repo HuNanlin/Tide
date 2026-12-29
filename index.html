@@ -86,7 +86,7 @@ nav{width:min(95vw,375px);justify-content:space-around;padding:4px 8px}nav butto
 #onboard,#modes{bottom:140px;font-size:11px}#panel{bottom:136px;max-height:calc(100% - 220px)}#panel[data-page=climate]{top:75px;max-height:calc(100% - 152px)}#toast{top:19%;font-size:11px}
 }
 @media(max-height:570px){#onboard{display:none}footer{bottom:10px;height:60px;align-items:center}nav{width:310px}nav button{min-width:48px;height:45px;gap:2px}#panel,#panel[data-page=climate]{top:12px;bottom:auto;max-height:calc(100% - 80px)}#modes{bottom:78px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){*:not(.warFX *){transition:none!important;animation:none!important}}
 /* Compact identity switcher and Beijing clock. */
 #profile{position:absolute;left:174px;gap:9px;border-radius:28px;padding:4px 15px 4px 5px;text-align:left}
 #profile span{display:grid;gap:2px;min-width:56px}
@@ -893,6 +893,52 @@ footer nav button span{padding:0;line-height:16px}
 @media(max-width:860px){.warTable .warBacks{right:-9%;bottom:42%}.warTable .warBacks i{width:8px}.warTable .warGeneral .warName{padding-right:0}.warTable .warSeat.valid .warAim{display:none}}
 @media(max-width:490px){.warTable .warBacks{right:-6%;padding:1px 2px 1px 7px;bottom:54%}.warTable .warBacks i{width:8px;height:11px}.warTable .warBacks small{font-size:10px}}
 
+
+/* Local guesses are visually separate from confirmed faction banners. */
+.warTable .warSeat .warGeneral .warPlayer{display:block;color:#fff3cb;font-weight:700;font-size:clamp(11px,1.62vh,14px);line-height:1.25;background:#130f10b3;border-radius:3px}
+.warTable .warGeneral .warName{padding-right:0}
+.warGuess{margin-top:16px;border-top:1px solid #ebbf7545;padding-top:14px}
+.warGuess small{margin-left:10px;color:#ccb895}
+.warGuess>div{margin-top:10px;display:flex;gap:7px;flex-wrap:wrap}
+.warTable .g护{--mark:#8ce4fa}.warTable .g叛{--mark:#ffa692}.warTable .g谍{--mark:#d7b7ff}.warTable .g疑{--mark:#ffdf91}
+.warTable .warFlag.guessed,.warTable .warGuess .lbtn{color:var(--mark,#efe0c6);background:#231b18;border:1px dashed currentColor;border-radius:5px;font-weight:bold}
+.warTable .warFlag.guessed{line-height:1.42}
+.warTable .warGuess .lbtn{padding:8px 12px;font-size:14px}
+.warTable .warGuess .lbtn:is(:hover,.marked){border-style:solid;background:#513321}
+@media(max-width:860px),(max-height:570px){
+ .warTable .warSeat .warGeneral .warPlayer{font-size:10px;bottom:0}
+ .warTable .warGeneral .warVital{bottom:13px;font-size:10px}
+ .warTable .warGeneral .warName{bottom:26px;font-size:13px}
+}
+.warFX{position:fixed;inset:0;z-index:20000;pointer-events:none;overflow:hidden;color:var(--ink)}
+.warFX *{pointer-events:none}
+.warRay{filter:drop-shadow(0 0 6px var(--ink));animation:warVanish .78s var(--start) both}
+.warRay path[pathLength]{stroke-dasharray:1;animation:warTrace .39s linear var(--start) both}
+.warFX strong,.warFlash,.warOrigin{position:absolute;translate:-50% -50%}
+.warFX strong{padding:5px 12px;font:bold clamp(13px,1.4vw,19px)/1.32 "Microsoft YaHei",sans-serif;white-space:nowrap;border:1px solid currentColor;border-radius:6px;background:linear-gradient(105deg,#1e120eef,#181517fa);box-shadow:0 2px 12px #090000aa,0 0 9px var(--ink);animation:warFloat 1.12s var(--arrive) both}
+.warFlash{display:grid;place-items:center;filter:drop-shadow(0 0 8px var(--ink))}
+.warFlash svg{position:absolute;width:60px;height:60px;color:#fffceb;animation:warImpact .68s var(--arrive) both}
+.warFlash i,.warOrigin{width:90px;height:90px;border:3px double var(--ink);border-radius:50%;box-shadow:0 0 15px var(--ink),inset 0 0 25px var(--ink);animation:warWave .59s var(--arrive) both}
+.warOrigin{animation-delay:var(--start);animation-duration:.38s}
+.warFlash em{position:absolute;width:3px;height:18px;rotate:var(--angle);border-radius:100%;background:linear-gradient(var(--ink),#fff9dd);animation:warSpark .62s var(--arrive) both}
+.fx-heal em{height:12px;width:7px;border-radius:90% 10%;animation-name:warLeaves}
+.fx-heal .warFlash i{background:radial-gradient(#32df9677,transparent);border-style:dotted}
+.fx-cut .warFlash:after,.fx-hit .warFlash:after{content:"";position:absolute;background:#fffbe3;box-shadow:0 0 12px 4px var(--ink);width:6px;height:165px;rotate:48deg;border-radius:100%;animation:warImpact .45s var(--arrive) both}
+.fx-block .warFlash i,.fx-guard .warFlash i{background:linear-gradient(#49d0ff99,#0d4d9422);clip-path:polygon(50% 0,97% 22%,88% 73%,50% 100%,12% 73%,3% 22%);border-radius:0}
+.fx-fire .warFlash i{background:radial-gradient(#fff3ae,#ff722d 33%,#e3380900 70%)}
+@keyframes warTrace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes warVanish{0%,100%{opacity:0}8%,64%{opacity:1}}
+@keyframes warFloat{0%{opacity:0;transform:translateY(8px) scale(.8)}16%,76%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
+@keyframes warWave{0%{opacity:0;scale:.25}22%{opacity:1}100%{opacity:0;scale:1.45}}
+@keyframes warImpact{0%,100%{scale:.35;opacity:0}23%{scale:1.25;opacity:1}70%{scale:.93;opacity:1}}
+@keyframes warSpark{0%{opacity:0;transform:translateY(5px)}19%{opacity:1}100%{opacity:0;transform:translateY(var(--range)) scale(.25)}}
+@keyframes warLeaves{0%{opacity:0;translate:0 32px;transform:translateY(10px)}24%{opacity:1}100%{opacity:0;translate:0 -45px;transform:translateY(var(--range)) rotate(90deg)}}
+.warFX.simple *{animation:none!important}
+.warFX.simple strong{box-shadow:none}
+.warFX.simple .warRay{opacity:.85}
+.warFX.simple .warRay path[pathLength]{stroke-dasharray:none}
+.warFX.simple .warRay path:first-child{opacity:.12}
+@media(max-width:490px){.warHead .warNav{gap:2px}.warHead .warNav .lbtn{font-size:11px;padding:3px 1px;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -55841,11 +55887,13 @@ const bayCrew={colors,anchor,model};
 return bayCrew;})();
 const warTable=(()=>{
 // The same table layout is used for every seat. Rotate the view, never the seat numbers.
-function warTable(r,{rules,btn,time,bubble,safe,guide,voices,picker,drawer,voiceName,focus,feedback}){
+function warTable(r,{guesses={},fullEffects,rules,btn,time,bubble,safe,guide,voices,picker,drawer,voiceName,focus,feedback}){
  const {game:g,mine:me,members}=r,n=members.length,{heroes,cards,identity,goals}=rules.party.beacon;
  const mine=g.turn===me,hero=heroes[g.crew[me]],role=g.sides[me],lord=g.first;
  
- const whom=i=>(i+1)+'号'+(i===me?' · 我':'');
+ const general=i=>heroes[g.crew[i]]?.[0]||'';
+ const whom=i=>(i+1)+'号'+(i===me?' · 我':general(i));
+ const report=t=>safe(t.replace(/([1-8])号(?!选定)/g,(v,k)=>v+general(k-1)));
  const title=i=>identity(g.sides[i],i===lord);
  const label=i=>i===lord?'主公 · 正方':g.sides[i]===0?'护卫 · 正方':g.sides[i]===1?'叛军 · 反方':g.sides[i]===2?'间谍 · 独立':'身份未明';
  const portrait=id=>id<0?'<span class="unpicked">将</span>':'<span class="warPortrait" style="background-position:'+((id%4)*100/3)+'% '+(Math.floor(id/4)*100/3)+'%"></span>';
@@ -55867,20 +55915,21 @@ function warTable(r,{rules,btn,time,bubble,safe,guide,voices,picker,drawer,voice
   const personal=p.name.split(' · ')[0];
   const backs='<span class="warBacks" aria-label="手牌 '+g.counts[i]+' 张">'+
    '<i></i>'.repeat(Math.min(5,g.counts[i]))+'<small>'+g.counts[i]+'</small></span>';
-  const body=portrait(id)+'<span class="warFlag side'+g.sides[i]+'">'+label(i)+'</span>'+
+  const guess=g.sides[i]===null&&guesses[i];
+  const body=portrait(id)+'<span class="warFlag side'+g.sides[i]+(guess?' guessed g'+guess:'')+'">'+(guess?'猜 · '+guess:label(i))+'</span>'+
    '<span class="warTag">'+(i===me?'我':(i+1)+'号')+'</span>'+
    '<span class="warName">'+(h?h[0]:'待选将')+'</span>'+
    '<span class="warVital">'+(g.hp[i]?'<b>♥</b> '+g.hp[i]+'/'+g.maxHP[i]:'休整')+(g.armor[i]?'　甲 '+g.armor[i]:'')+'</span>'+
-   '<span class="warPlayer">'+(i===me?(i+1)+'号 · ':'')+safe(personal)+'</span>'+backs+
+   '<span class="warPlayer">'+(i+1)+' · '+safe(personal)+'</span>'+backs+
    (opt?'<strong class="warAim">选定</strong>':'')+
    (g.marks.includes(i)?'<span class="warMark">已伤</span>':'');
   return '<article class="warSeat'+state+(i===me?' myself':'')+(opt?' valid':'')+(targets&&!opt?' out':'')+'" style="left:'+x+'%;top:'+y+'%">'+
    (opt?choose(opt,body,'warGeneral'):btn('drawer:seat'+i,body,'warGeneral',targets))+bubble(r,i)+'</article>'
  }).join('');
  const identityLine='<div class="warID side'+role+'"><b>你的身份 · '+title(me)+'</b><span>'+goals[role]+(role===2?'　'+g.marks.length+'/3':'')+'</span></div>';
- const notes=g.log.slice(-2).map(t=>'<div>'+safe(t)+'</div>').join('');
+ const notes=g.log.slice(-2).map(t=>'<div>'+report(t)+'</div>').join('');
  const lead='<div class="warHead"><strong>列国争锋</strong><small>'+n+' 人局　'+r.round+'/'+r.rounds+' 局</small>'+identityLine+
-  '<div class="warNav">'+btn('drawer:guide','规则')+btn('drawer:history','战报')+btn('drawer:voices','报牌 · '+voiceName)+btn('drawer:say','表情')+btn('shrink','收起')+btn('exit','离桌')+'</div></div>';
+  '<div class="warNav">'+btn('drawer:guide','规则')+btn('drawer:history','战报')+btn('effects',fullEffects?'动效 · 全':'动效 · 简')+btn('drawer:voices','报牌 · '+voiceName)+btn('drawer:say','表情')+btn('shrink','收起')+btn('exit','离桌')+'</div></div>';
  const last=g.calls.at(-1);
  const facing=last&&!active?'<div class="warCast type'+last.card+'"><small>'+whom(last.seat)+'</small>'+warArt(last.card)+'<b>'+cards[last.card][0]+'</b></div>':'';
  const center='<div class="warCenter">'+facing+'<small>第 '+g.cycle+' / '+g.rounds+' 轮　·　主公 '+g.hp[lord]+'/'+g.maxHP[lord]+'</small>'+
@@ -55900,9 +55949,9 @@ function warTable(r,{rules,btn,time,bubble,safe,guide,voices,picker,drawer,voice
    if(!targets)tools.push(choose(cmd,'确认 · '+active[0]));
    tools.push(btn('focus:clear','取消'))
   }else if(mine){
-   prompt='剩余 '+g.actions+' 次行动　'+(g.attacked?'本回合已攻击':'选手牌或发动武将技');
+   prompt='剩余 '+g.actions+' 次行动　'+(g.attacked?'本回合已攻击':'选牌出战 · 点武将可标身份');
    tools.push(choose(g.moves.find(m=>m.type==='end'),'结束回合','endTurn'))
-  }else prompt=whom(g.turn)+' 正在行动　·　点武将看技能';
+  }else prompt=whom(g.turn)+' 正在行动　·　点武将看技能、标身份';
  }
  let hand='';
  if(g.phase==='draft'){
@@ -55929,13 +55978,16 @@ function warTable(r,{rules,btn,time,bubble,safe,guide,voices,picker,drawer,voice
  if(drawer==='guide'){
   heading='身份与胜负';sheet=warGuide(n,heroes,cards)
  }else if(drawer==='voices'){heading='报牌';sheet=voices()}
- else if(drawer==='history'){heading='最近战报';sheet=g.log.slice().reverse().map(t=>'<p>'+safe(t)+'</p>').join('')}
+ else if(drawer==='history'){heading='最近战报';sheet=g.log.slice().reverse().map(t=>'<p>'+report(t)+'</p>').join('')}
  else if(drawer==='say'){heading='牌桌表情';sheet=picker()}
  else if(drawer.startsWith('seat')){
   const i=Number(drawer.slice(4)),h=heroes[g.crew[i]];
   heading=whom(i)+'　'+safe(members[i].name);
   sheet='<div class="warBio">'+portrait(g.crew[i])+'<div><strong>'+(h?h[0]:'待选将')+'</strong><b>'+label(i)+'</b><p>体力 '+g.hp[i]+'/'+g.maxHP[i]+'　护甲 '+g.armor[i]+'　手牌 '+g.counts[i]+'</p>'+
-  (h?'<b>'+h[1]+(g.spent[i]?' · 已用':' · 每局一次')+'</b><p>'+h[2]+'</p>':'')+'</div></div>'
+  (h?'<b>'+h[1]+(g.spent[i]?' · 已用':' · 每局一次')+'</b><p>'+h[2]+'</p>':'')+'</div></div>';
+  if(i!==me&&g.sides[i]===null)sheet+='<section class="warGuess"><strong>猜测身份</strong><small>仅你可见 · 本局有效</small><div>'+
+   ['护卫','叛军','谍报','疑问'].map((v,j)=>btn('guess:'+v[0],['护 · 护卫','叛 · 叛军','谍 · 间谍','疑 · 存疑'][j],'g'+v[0]+(guesses[i]===v[0]?' marked':''))).join('')+
+   btn('guess:clear','清除')+'</div></section>'
  }
  return '<div class="warTable">'+lead+arena+'<div class="warFooter">'+hand+'</div>'+
   (feedback?'<div class="warNotice">'+safe(feedback)+'</div>':'')+
@@ -55964,6 +56016,53 @@ function warArt(i){
   'M23 19 15 5 29 9 35 4 49 7 40 19Q75 58 32 59Q-9 58 23 19ZM20 20H44M32 29V52M25 32 32 39 39 32M25 42 32 49 39 42'
  ];
  return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="'+paths[i]+'" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+}
+
+// Read seat centres before the snapshot replaces the table, including a finishing blow.
+// One animation per public action, independent of the timer and other redraws.
+let effectSerial=0;
+warTable.animate=(panel,events,fullEffects)=>{
+ if(!events.length||!panel?.querySelectorAll||panel.hidden||document.hidden)return;
+ const seats=[...panel.querySelectorAll('.warField .warSeat')].map(el=>el.getBoundingClientRect());
+ const quiet=!fullEffects;
+ const styles={guard:['#65d6ff',0],fire:['#ff7428',1],cut:['#ff5351',2],block:['#96dfff',3],
+  heal:['#4af5b1',4],draw:['#ffd475',5],spy:['#d09aff',6],steal:['#fdad58',7],hit:['#ff554a',2]};
+ for(const [j,e] of events.entries()){
+  const a=seats[e.from],b=seats[e.to],type=styles[e.kind];
+  if(!a?.width||!b?.width||!type)continue;
+  const [color,icon]=type,id='warTrail'+(++effectSerial);
+  const sx=a.left+a.width/2,sy=a.top+a.height*.46,x=b.left+b.width/2,y=b.top+b.height*.46;
+  const dx=x-sx,dy=y-sy,dist=Math.hypot(dx,dy),bend=Math.min(74,dist*.16);
+  const nx=dx/(dist||1),ny=dy/(dist||1),edge=Math.min(b.width*.35,dist*.23);
+  const path='M'+sx+' '+sy+' Q'+((sx+x)/2-ny*bend)+' '+((sy+y)/2+nx*bend)+' '+(x-edge*nx)+' '+(y-edge*ny);
+  const fx=document.createElement('div');
+  fx.className='warFX fx-'+e.kind+(quiet?' simple':'');fx.setAttribute('aria-hidden','true');
+  const lag=quiet?0:j*165,flight=dist&&!quiet?390:0;
+  const pos='left:'+x+'px;top:'+y+'px;';
+  fx.style.cssText='--ink:'+color+';--start:'+lag+'ms;--arrive:'+(lag+flight)+'ms';
+  let html='';
+  if(dist){
+   const arrow=quiet?' transform="translate('+(x-edge*nx)+' '+(y-edge*ny)+') rotate('+(Math.atan2(dy,dx)*180/Math.PI)+')"':'';
+   html='<svg width="100%" height="100%" fill="none"><defs><linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+sx+'" y1="'+sy+'" x2="'+x+'" y2="'+y+'">'+
+    '<stop stop-color="'+color+'" stop-opacity=".16"/><stop offset=".7" stop-color="'+color+'"/><stop offset="1" stop-color="#fff7c8"/></linearGradient></defs>'+
+    '<g stroke-linecap="round" class="warRay">'+[15,6,2].map((w,i)=>'<path d="'+path+'" pathLength="1" stroke="'+(i===2?'#fffbd6':'url(#'+id+')')+'" stroke-width="'+w+'" opacity="'+(i?1:.28)+'"/>').join('')+
+    '<path'+arrow+' fill="#fff5bf" stroke="'+color+'" stroke-width="2" d="M12 0 -18 -11 -10 0 -18 11Z">'+
+    (quiet?'':'<animateMotion begin="'+lag+'ms" dur=".39s" fill="freeze" rotate="auto" path="'+path+'"/>')+'</path></g></svg>'+
+    (quiet?'':'<i class="warOrigin" style="left:'+sx+'px;top:'+sy+'px"></i>')
+  }
+  if(!quiet){
+   html+='<div class="warFlash" style="'+pos+'"><i></i>'+warArt(icon)+
+    Array.from({length:14},(_,k)=>'<em style="--angle:'+k*25.72+'deg;--range:'+(37+k%4*10)+'px"></em>').join('')+'</div>';
+  }
+  const bottom=y>innerHeight*.62;
+  html+='<strong style="left:'+Math.max(76,Math.min(innerWidth-76,x))+'px;top:'+(y+(bottom?-1:1)*(b.height*.5+13))+'px"></strong>';
+  fx.innerHTML=html;
+  const amount=v=>v>0?' +'+v:' −'+(-v);
+  fx.querySelector('strong').textContent=(dist?(e.from+1)+'→'+(e.to+1)+'  ':'')+e.label+
+    (e.hp?' ♥'+amount(e.hp):'')+(e.armor?' 甲'+amount(e.armor):'');
+  document.body.appendChild(fx);
+  setTimeout(()=>fx.remove(),lag+flight+(quiet?970:1200))
+ }
 }
 
 return warTable;})();
@@ -56021,7 +56120,7 @@ function beaconRules({random,seq,need,shuffle,size=5}){
  function create(g){
   const order=shuffle(seq(heroes.length)),factions=shuffle([...Array(guards-1).fill(0),...Array(rebels).fill(1),2]);
   factions.splice(g.first,0,0);
-  Object.assign(g,{phase:'draft',cycle:1,marks:[],maxHP:seats.map(i=>i===g.first?[3,6,4,7][size-5]:3),actions:0,attacked:false,calls:[],log:[],factions,
+  Object.assign(g,{phase:'draft',cycle:1,marks:[],maxHP:seats.map(i=>i===g.first?[3,6,4,7][size-5]:3),actions:0,attacked:false,effects:[],calls:[],log:[],factions,
    crew:seats.map(()=>-1),offers:seats.map(i=>order.slice(2*i,2*i+2)),spent:seats.map(()=>false),
    deck:shuffle([9,12,23,15,9,8,6,6].flatMap((n,i)=>Array(n).fill(i))),pile:[],hands:seats.map(()=>[]),
    armor:seats.map(()=>0),exposed:seats.map(i=>i===g.first),known:seats.map(()=>[]),
@@ -56114,7 +56213,26 @@ function beaconRules({random,seq,need,shuffle,size=5}){
  function act(g,s,m){
   const moves=legal(g,s);
   need(m.op==='choose'&&Number.isInteger(m.value)&&m.value>=0&&m.value<moves.length);
-  const {type,index,target,hero,card}=moves[m.value],h=g.hands[s];
+  const move=moves[m.value],{type,hero,card}=move;
+  const hp=g.hp.slice(),armor=g.armor.slice(),target=move.target??s;
+  execute(g,s,move);
+  // The effect feed contains only public outcomes. Never serialize the command,
+  // private intelligence, hand index, draw pile or actual stolen cards.
+  const emit=(from,to,kind,label)=>{
+   g.effects.push({step:g.steps+1,from,to,kind,label,hp:g.hp[to]-hp[to],armor:g.armor[to]-armor[to]});
+   if(g.effects.length>12)g.effects.shift()
+  };
+  if(type==='play')emit(s,target,['guard','fire','cut','block','heal','draw','spy','steal'][card],cards[card][0]);
+  if(type==='skill'){
+   const kinds=['draw','steal','guard','cut','draw','spy','heal','guard','draw','heal','guard','guard','steal','guard','cut','heal'];
+   emit(s,target,kinds[hero]==='heal'&&hp[target]===g.hp[target]?'guard':kinds[hero],heroes[hero][1])
+  }
+  if(type==='take')emit(s,s,g.hp[s]<hp[s]?'hit':'guard','承伤');
+  if(type==='block')emit(s,s,'block','格挡');
+  if(!hp[g.turn]&&g.hp[g.turn]>0)emit(g.turn,g.turn,'heal','重返战场')
+ }
+ function execute(g,s,{type,index,target,hero,card}){
+  const h=g.hands[s];
   if(type==='hero'){
    g.crew[s]=hero;record(g,who(s)+'选定'+heroes[hero][0]);g.turn=(s+1)%seats.length;
    if(g.turn===g.first)begin(g,g.first);
@@ -56158,7 +56276,7 @@ function beaconRules({random,seq,need,shuffle,size=5}){
   const moves=legal(g,s),end=g.win!==null;
   return {choices:seq(moves.length),moves,required,rounds,cycle:g.cycle,maxHP:g.maxHP.slice(),marks:g.factions[s]===2?g.marks.slice():[],attacked:g.attacked,actions:g.actions,first:g.first,
    crew:g.crew.slice(),hp:g.hp.slice(),armor:g.armor.slice(),spent:g.spent.slice(),hand:g.hands[s].slice(),
-   counts:g.hands.map(h=>h.length),log:g.log.slice(),calls:g.calls.map(c=>({...c})),incoming:g.incoming&&{...g.incoming},
+   counts:g.hands.map(h=>h.length),log:g.log.slice(),effects:g.effects.map(e=>({...e})),calls:g.calls.map(c=>({...c})),incoming:g.incoming&&{...g.incoming},
    sides:g.factions.map((k,i)=>end||visible(g,s,i)?k:null),
    reveal:end?g.factions.map((k,i)=>identity(k,i===g.first)+' · '+heroes[g.crew[i]][0]):null}
  }
@@ -56203,15 +56321,15 @@ function bayLeap(fromY,groundY,seconds){
 return bayLeap;})();
 const bayAtlas=(()=>{
 // Illustrated wayfinding. Label anchors are offset from the actual walkable destinations.
-function bayAtlas(doc,screen,lobby,garden,go=()=>false,path=()=>[],cape={},counter=[38.7,-1.28]){
+function bayAtlas(doc,screen,lobby,garden,go=()=>false,path=()=>[],cape={},counter=[6.4,31.3]){
  const $=id=>doc.getElementById(id),el=$('atlas'),chart=$('atlasChart'),title=$('atlasTitle');
  const sites=[
-  ['山顶纪念林',-50,32,150,388,Math.PI,.105],['林间野餐地',0,33.55,490,402,Math.PI,-.13],
+  ['山顶纪念林',-50,18.3,150,350,Math.PI,.112],['林间野餐地',0,33.55,452,412,Math.PI,-.13],
   ['棋牌别墅',lobby.x,lobby.z,768,373,lobby.yaw,lobby.pitch],
   ['灯塔',cape.top?.x??-41,cape.top?.z??-3,226,124,1.51,-.208],['郁金香田',garden.x,garden.z,350,202,-1.39,.18],
   ['海上钓台',-2,-12.8,483,58,0,-.24],['海边小屋',.96,9.13,500,264,Math.PI,-.05],
-  ['沙滩俱乐部',12.2,2.64,635,194,.45,-.16],['露天影院',screen[0],-1.46,761,73,0,.29],
-  ['海湾商店',counter[0],counter[1],825,212,Math.PI,.05],['西岸草甸',-59.6,17.6,100,258,.49,-.15],
+  ['沙滩俱乐部',12.2,2.64,635,194,.45,-.16],['露天影院',screen[0],-1.46,833,107,0,.29],
+  ['海湾商店',counter[0],counter[1],581,387,Math.PI,.086],['西岸草甸',-59.6,17.6,100,258,.49,-.15],
   ['浅湾',1.3,-2.55,495,152,0,-.32]
  ];
  const x=a=>7*(a+72),z=a=>6.7*(a+26);
@@ -56230,7 +56348,7 @@ function bayAtlas(doc,screen,lobby,garden,go=()=>false,path=()=>[],cape={},count
   '<path fill="#fff8d3" d="M5 31 26 4v27Zm26-19 15 19H31Z"/><path fill="#e88152" d="M3 36h50L42 46H14Z"/>'
  ];
  const shore='M-10 166Q90 211 192 144Q246 112 284 146T480 167Q596 125 716 160T941 147';
- const road='M88 286Q112 374 154 388Q280 282 500 270Q662 319 771 379V193M490 407L500 268L490 89M231 134Q280 235 500 268L604 201 769 188M99 277L226 139';
+ const road='M88 286Q112 374 154 388Q280 282 500 270Q662 319 771 379V193M490 407L500 268L490 89M231 134Q280 235 500 268L604 201 769 188L833 107M452 412L581 387M99 277L226 139';
  const forest=Array.from({length:42},(_,i)=>{
   const a=12+(i*131)%900,b=314+(i*53)%174;
   return '<use href="#pine" x="'+a+'" y="'+b+'"/>'
@@ -57218,13 +57336,13 @@ const trails=[
   stages:[
    [0,9.1,'捡起茶单'],
    [0,33.55,'收好花签'],
-   [-50,35.75,'还原野餐清单']],
+   [-50,32.7,'还原野餐清单']],
   end:'清单最后写着，给每位新朋友多留一杯茶。'},
- {title:'遗失的电影票',guides:['星野','团团'],color:0xaba1ff,icon:'◈',story:'星野的首映票被风折成三角。沿着小铺和银幕之间的海岸找一找。',
+ {title:'遗失的电影票',guides:['星野','团团'],color:0xaba1ff,icon:'◈',story:'星野的首映票被风折成三角。从野餐地的小铺往海边银幕走，沿路找一找。',
   stages:[
-   [38.7,1.4,'核对票根'],
+   [6.4,32.8,'核对票根'],
    [32.7,2.8,'盖上海风印章'],
-   [35.88,-1.46,'兑换首映票']],
+   [49,-1.46,'兑换首映票']],
   end:'银幕亮起，星野在你身旁留了一把看海的躺椅。'}
 ];
 const endings=[
@@ -57357,7 +57475,7 @@ function memorialGrove({chest,options,ui,market,frameVisit,online,gardenKey}){
  }
  function section(offset){
   const seats=plants().slice(offset,offset+50);
-  return '<h3>'+(offset?'东侧 · 盆景台':'西侧 · 乔木林')+'　余 '+seats.filter(t=>!t).length+' / 50</h3><div class="placeGrid">'+seats.map((a,i)=>{
+  return '<h3>'+(offset?'内圈 · 盆景台':'外圈 · 乔木林')+'　余 '+seats.filter(t=>!t).length+' / 50</h3><div class="placeGrid">'+seats.map((a,i)=>{
    const n=i+offset;
    return '<button class="'+(a?a.gardenKey===key?'mine':'taken':'')+'" data-action="sapling'+n+'" title="'+(a?safe(a.nickname+' · '+a.name):'空席')+'">'+String(n+1).padStart(2,'0')+'</button>'
   }).join('')+'</div>'+(seats.some(Boolean)?'<details class="registry"><summary>查看'+(offset?'盆景':'乔木')+'树牌</summary>'+seats.map((a,i)=>a?'<button class="choice" data-action="sapling'+(i+offset)+'"><b>'+(i+offset+1)+' · '+safe(a.name)+'　'+names[a.species]+'</b><small>'+safe(a.nickname)+'　'+stamp(a.at)+'</small></button>':'').join('')+'</details>':'')
@@ -57393,13 +57511,30 @@ memorialGrove.allocate=rows=>{
  }
  return slots
 };
-memorialGrove.site=i=>[-50+(i<50?-11:11)+(i%10-4.5)*1.92,28.45+Math.floor(i%50/10)*3.65];
+// Keep ownership indexes stable. Reserve the four avenues between arcs.
+const groveSites=Array.from({length:100},(_,i)=>{
+ const [start,count,r]=i<28?[0,28,10.85]:i<50?[28,22,8.45]:i<80?[50,30,6.05]:[80,20,3.65];
+ const j=i-start,half=count/2,side=j%half,k=Math.ceil(half/2),part=side<k?0:1;
+ const arc=(side-part*k+.5)/(part?half-k:k);
+ const theta=Math.floor(j/half)*Math.PI+part*Math.PI/2+.55/r+arc*(Math.PI/2-1.1/r);
+ const dx=1.55*Math.sin(theta),dz=-Math.cos(theta);
+ const x=-50+r*dx,z=35.6+r*dz,yaw=Math.atan2(dx,-dz);
+ return {site:[x,z],view:[x-1.2*dx,z-1.2*dz,1.59,yaw,i<50?-.16:-.28,'stand']};
+});
+memorialGrove.site=i=>groveSites[i].site;
+memorialGrove.visit=i=>groveSites[i].view.slice();
 memorialGrove.prepare=cape=>{
  for(let i=0;i<100;i++){
   const [x,z]=memorialGrove.site(i);
   cape.furniture.push([x-.48,x+.48,z-.44,z+.44])
  }
- for(const x of [-52,-48])cape.furniture.push([x-.14,x+.14,25.83,26.17])
+ cape.furniture.push([-51.28,-48.72,34.32,36.88]);
+ for(const side of [-1,1]){
+  const x=-50+side*2.62;
+  cape.furniture.push([x-.94,x+.94,22.36,22.94]);
+  const lamp=-50+side*2.917;
+  cape.furniture.push([lamp-.28,lamp+.28,21.71,22.3])
+ }
 };
 
 return memorialGrove;})();
@@ -57421,7 +57556,7 @@ function residents({T,scene,avatar,ocean,path,pier,register,program}){
   ['星野','电影迷','cat',0x815ac4,[45,6.7,34,6.8],'陪我去海边看电影吧！晚上银幕亮起来，浪声就是最好的伴奏。','cinema','去影院'],
   ['可可','活动领队','panda',0xf17152,[1,3.6,6,1.6],'今天的活动都排好啦。每天晚上八点到九点，我们还会一起在栈桥放灯。','watchshow','看活动'],
   ['绯羽','双扇舞者','fox',0xe64272,[-22,6.5,-16.5,7.5],'我学花瓣打了个旋，居然把两把扇子都打开了。','garden','赏花'],
-  ['冰豆','转碟艺人','penguin',0x36b4d6,[6,32,12,34],'野餐借来的盘子，得完好无损地还回去呀。','toDeck','去喝茶'],
+  ['冰豆','转碟艺人','penguin',0x36b4d6,[10.8,32,15.3,34],'野餐借来的盘子，得完好无损地还回去呀。','toDeck','去喝茶'],
   ['狮尾','流星舞者','lion',0xeb6738,[32,-2.8,37,-2.2],'我的流星追着海浪转，等开场了，光就全给银幕。','cinema','去影院'],
   ['卷卷','空竹艺人','shiba',0x478488,[42,18,46,20],'线一松一紧，空竹就会唱起来。轮到你去牌桌大显身手啦。','hall','去棋牌大厅'],
   ['铃果','彩环艺人','mouse',0x9a63c8,[-60,21,-55,22],'树有一圈圈的年轮，我有一圈圈的彩虹。','forest','去纪念林']
@@ -57983,77 +58118,192 @@ async function playerAccess(ready){
 return playerAccess;})();
 const beachMarket=(()=>{
 
-// A walk-up counter on the east terrace. The server confirms each public fireworks display.
+// A walk-up counter on the picnic lawn. The server confirms each public fireworks display.
 function beachMarket(T,scene,ocean,avatar,register,hotspots){
  const {sin,cos,PI}=Math,clamp=v=>Math.min(1,Math.max(0,v)),ease=v=>clamp(v)**2*(3-2*clamp(v));
- const X=38.7,Y=1.15,Z=3.83,shop=new T.Group();
+ const X=6.4,Y=1.24,Z=36.7,shop=new T.Group();
  shop.position.set(X,Y,Z);scene.add(shop);register(shop,'shop');
  const cube=new T.BoxGeometry(),orb=new T.SphereGeometry(1,12,8),can=new T.CylinderGeometry(.5,.42,1,14);
  const teal=0x186862,dark=0x124046,cream=0xffedbc,red=0xe95239,gold=0xf9b44c,oak=0xae6137;
- const materials=new Map(),batches=new Map(),temp=new T.Object3D();
- function prop(g,c,x,y,z,w,h,d,a=0,b=0){
-  const key=g.uuid+c;
-  if(!materials.has(c))materials.set(c,new T.MeshStandardMaterial({color:c,roughness:.77,emissive:c,emissiveIntensity:.075}));
-  if(!batches.has(key))batches.set(key,{g,c,ms:[]});
-  temp.position.set(x,y,z);temp.rotation.set(a,0,b);temp.scale.set(w,h,d);temp.updateMatrix();
-  batches.get(key).ms.push(temp.matrix.clone())
+ shop.name='潮汐小铺 · 海棠木亭';
+ const temp=new T.Object3D(),batches=new Map();
+ const walnut=0x583023,cedar=0xb36436,amber=0xd69554,gilt=0xe2b668,ink=0x143337,jade=0x256060;
+ const timber=new T.MeshStandardMaterial({roughness:.71});
+ // Keep the grain, the ribs of the roof and the lit paper in separate material batches.
+ timber.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec3 localGrain;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlocalGrain=position+vec3(float(gl_InstanceID)*.17);');
+  shader.fragmentShader='varying vec3 localGrain;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   float u=localGrain.x*73.+localGrain.z*53.+.79*sin(localGrain.y*9.+localGrain.x);
+   diffuseColor.rgb*=.95+.051*sin(u)+.039*sin(u*2.83);
+   totalEmissiveRadiance+=diffuseColor.rgb*.14;`)
+ };
+ const ceramic=new T.MeshStandardMaterial({roughness:.36,metalness:.14});
+ ceramic.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*.27;')
+ };
+ const silk=new T.MeshBasicMaterial({toneMapped:false});
+ const barrel=new T.CylinderGeometry(.5,.5,1,20);
+ const ring=new T.TorusGeometry(1,.037,6,48);
+ function form(g,c,x,y,z,w,h,d,roll=0,mat=timber,turn=0){
+  const key=g.uuid+mat.uuid;
+  if(!batches.has(key))batches.set(key,{g,mat,parts:[]});
+  temp.position.set(x,y,z);temp.rotation.set(0,turn,roll);temp.scale.set(w,h,d);temp.updateMatrix();
+  batches.get(key).parts.push([temp.matrix.clone(),new T.Color(c)])
  }
- const box=(...args)=>prop(cube,...args);
- box(oak,0,.03,0,4.32,.15,3.22);
- box(teal,0,1.34,1.54,4.3,2.7,.14);
- for(let i=-10;i<=10;i++)box(i%2?0x278279:teal,i*.198,1.3,1.63,.19,2.51,.054);
- for(const h of [.3,2.17])box(cream,0,h,1.67,4.24,.087,.062);
+ const beam=(...v)=>form(cube,...v),round=(...v)=>form(barrel,...v);
+ const lit=(x,y,z,w,h,d,c=0xffda91)=>beam(c,x,y,z,w,h,d,0,silk);
+ beam(walnut,0,.065,0,4.29,.17,3.19);
+ for(let i=-11;i<=11;i++)beam(i%2?cedar:amber,i*.182,.155,0,.176,.035,3.09);
+ beam(ink,0,1.4,1.48,4.17,2.56,.16);
+ for(let i=-17;i<=17;i++)beam(i%2?walnut:0x75412c,i*.118,1.38,1.379,.109,2.49,.073);
+ // Open gable with a bronze sun and fan of rafters. Eaves rise at the tips.
+ for(let i=-20;i<=20;i++){
+  const x=i*.102,h=1.01-.43*Math.abs(x);
+  beam(i%2?jade:ink,x,2.54+h/2,-1.54,.104,h,.1)
+ }
+ for(let i=-6;i<=6;i++){
+  const a=i*.225,len=.72/(cos(a)+.42*Math.abs(sin(a)));
+  beam(amber,len*.5*sin(a),2.77+len*.5*cos(a),-1.617,.024,len,.027,-a)
+ }
+ form(orb,0xffcb74,0,2.88,-1.66,.267,.267,.05,0,silk);
  for(const s of [-1,1]){
-  box(teal,2.07*s,1.28,.03,.13,2.55,3.05);
-  for(const z of [-1.45,1.47])box(cream,2.05*s,1.3,z,.14,2.6,.14);
-  box(dark,0,2.84,s*.93,4.95,.14,2.1,-s*-.32);
-  for(let i=-11;i<=11;i++)box(teal,i*.21,2.923,s*.93,.04,.046,2.1,s*.32);
-  box(cream,0,2.5,s*1.94,4.94,.12,.13);
-  box(cream,1.13*s,1.12,.97,1.6,.06,.52);
-  box(cream,1.13*s,1.66,.97,1.6,.06,.52);
-  for(let i=0;i<6;i++){
-   const x=s*(.51+i*.24);
-   for(let r=0;r<2;r++){
-    const h=.23+.06*sin(i*3.3+r);
-    prop(can,[gold,red,teal,cream][(i+r)%4],x,1.16+.54*r+h/2,.93,.175,h,.175);
-    prop(can,cream,x,1.17+.54*r+h,.93,.15,.04,.15)
+  for(let j=0;j<3;j++){
+   const a=[0,1.24,2.12][j],b=[1.24,2.12,2.57][j],level=[3.6,3.06,2.79,2.82];
+   const x=s*(a+b)/2,y=(level[j]+level[j+1])/2,len=Math.hypot(b-a,level[j]-level[j+1])+.022;
+   const angle=s*Math.atan2(level[j+1]-level[j],b-a);
+   beam(ink,x,y,0,len,.125,4.12,angle,ceramic);
+   for(let t=-11;t<=11;t++)beam(jade,x,y+.065,t*.181,len,.056,.047,angle,ceramic);
+   for(const z of [-2.074,2.074]){
+    beam(walnut,x,y-.064,z,len,.174,.108,angle);
+    beam(gilt,x,y-.01,z+Math.sign(z)*.061,len,.023,.022,angle,ceramic);
+    beam(amber,x,y-.141,z,len,.025,.121,angle)
+   }
+  }
+  for(const z of [-1.46,.22,1.46]){
+   beam(walnut,2.02*s,1.39,z,.203,2.73,.205);
+   beam(cedar,2.02*s,1.35,z-.11,.116,2.58,.024);
+   for(const y of [.24,.42,2.31,2.52])beam(gilt,2.02*s,y,z,.22,.032,.226);
+   beam(cedar,1.77*s,2.27,z,.103,.79,.118,-s*.82);
+  }
+  // Shoji side windows, deep shelving, gilt display lights.
+  beam(jade,2.018*s,.57,0,.13,.97,2.9);
+  lit(2.02*s,1.71,0,.046,1.44,2.89,0xf8bc75);
+  for(let i=-5;i<=5;i++)beam(walnut,s*2.02,1.74,i*.257,.135,1.51,.039);
+  for(const y of [1.01,1.43,2.04,2.46])beam(cedar,s*2.02,y,0,.146,.044,2.93);
+  for(let k=0;k<3;k++){
+   const h=.81+k*.48;
+   beam(cedar,s*1.345,h,1.03,1.18,.063,.52);
+   lit(s*1.345,h+.374,.97,1.08,.018,.022);
+   for(let j=0;j<4;j++){
+    const x=s*(.937+.268*j),height=.186+.051*((j+2*k)%3),c=[0x439789,0xffdb97,0xd8714c,0xeab04e][(j+k+(s>0?1:0))%4];
+    round(c,x,h+.035+height/2,.94,.163,height,.163,0,ceramic);
+    round(cream,x,h+.12,.94,.168,.054,.168);
+    round(gilt,x,h+.052+height,.94,.175,.035,.175,0,ceramic)
+   }
+  }
+  // Silk lanterns with lacquer caps and a short knotted fringe.
+  const lx=s*1.757,lz=-1.818;
+  beam(walnut,lx,2.4,lz,.019,.46,.019);
+  form(orb,0xffcb77,lx,1.993,lz,.172,.295,.172,0,silk);
+  for(let j=-4;j<=4;j++){
+   const r=.347*Math.sqrt(1-(j*.055/.295)**2);
+   round(0xda8035,lx,1.993+j*.055,lz,r,.009,r,0,silk)
+  }
+  for(const y of [1.731,2.252])round(walnut,lx,y,lz,.19,.058,.19);
+  round(0xd95a2f,lx,1.648,lz,.033,.133,.033);
+  // Flower boxes and two small counter displays.
+  beam(cedar,s*1.76,.29,-1.716,.59,.36,.42);
+  for(const y of [.153,.414])beam(gilt,s*1.76,y,-1.716,.602,.021,.44);
+  for(let j=0;j<21;j++){
+   const x=s*1.76+.22*cos(j*2.4),z=-1.73+.123*sin(j*2.4),h=.51+.07*cos(j*3.8);
+   form(orb,j%2?0x4e9856:0x80ae58,x,h,z,.076,.159,.062,sin(j)*.87);
+   if(j%2)form(orb,j%3?0xff9274:0xffdb81,x,h+.128,z,.066,.054,.064)
+  }
+  beam(walnut,s*1.2,1.051,-1.265,.65,.055,.427);
+  for(let k=-1;k<=1;k++){
+   const x=s*(1.2+.204*k);
+   if(s<0){
+    form(can,0x54a198,x,1.146,-1.298,.185,.154,.185,0,ceramic);
+    for(let j=-1;j<=1;j++)form(orb,j?0x6fa951:0x96cb67,x+.049*j,1.277,-1.29,.036,.096,.04,-.57*j)
+   }else{
+    const h=k?.22:.31;
+    round(k?jade:0xb84332,x,1.077+h/2,-1.295,.146,h,.146,0,ceramic);
+    round(gilt,x,1.092+h,-1.295,.154,.029,.154,0,ceramic);
+    beam(cream,x,1.198,-1.37,.078,.094,.006)
    }
   }
  }
- box(dark,0,3.19,0,4.98,.12,.18);
- box(teal,0,.54,-1.33,4.17,.87,.45);
- for(let i=-10;i<=10;i++)box(i%2?teal:0x278279,i*.192,.52,-1.57,.18,.78,.05);
- box(cream,0,.97,-1.3,4.42,.11,.8);
- box(gold,0,.16,-1.61,4.16,.054,.06);
- for(let i=-8;i<=8;i++){
-  const color=i%2?cream:red;
-  box(color,i*.28,2.35,-1.8,.281,.057,.91,-.28);
-  prop(orb,color,i*.28,2.225,-2.23,.143,.15,.042)
+ beam(walnut,0,2.564,-1.51,4.75,.197,.26);
+ lit(0,2.445,-1.55,3.83,.031,.043);
+ beam(jade,0,3.648,0,.183,.116,4.28);
+ // Curved fluted bar with an illuminated kick plate.
+ beam(walnut,0,.541,-1.311,3.96,.858,.523);
+ for(let i=-24;i<=24;i++){
+  const x=i*.078;
+  beam([cedar,0xa15937,0xb87242][(i+24)%3],x,.55,-1.596+.021*x*x,.066,.774,.079,0,timber,-x*.042)
  }
- for(let j=0;j<3;j++){
-  const x=1.1+j*.29;
-  prop(can,[red,gold,dark][j],x,1.19,-1.34,.19,.34,.19);
-  prop(new T.ConeGeometry(.14,.21,12),red,x,1.46,-1.34,1,1,1);
-  box(cream,x,1.2,-1.44,.13,.09,.01);
-  prop(can,oak,-x,1.15,-1.29,.26,.27,.26);
-  for(let k=-1;k<=1;k++)prop(orb,k?0x74ac4b:0x3e8659,-x+k*.068,1.37,-1.29,.062,.17,.07,0,-k*.63)
+ beam(amber,0,.978,-1.322,4.122,.105,.736);
+ beam(walnut,0,1.024,-1.327,4.168,.036,.767);
+ beam(gilt,0,.976,-1.696,4.12,.017,.018,0,ceramic);
+ lit(0,.921,-1.653,3.89,.021,.033);
+ lit(0,.157,-1.644,3.84,.023,.021);
+ beam(ink,0,2.666,-1.939,2.54,.567,.117);
+ beam(gilt,0,2.666,-2.001,2.58,.594,.014,0,ceramic);
+ form(ring,gilt,0,1.69,1.215,.684,.684,.68,0,ceramic);
+ function flush(parent){
+ for(const {g,mat,parts} of batches.values()){
+  const m=new T.InstancedMesh(g,mat,parts.length);
+  parts.forEach(([a,c],i)=>{m.setMatrixAt(i,a);m.setColorAt(i,c)});
+  m.castShadow=mat!==silk;m.receiveShadow=mat!==silk;parent.add(m)
  }
- for(const {g,c,ms} of batches.values()){
-  const m=new T.InstancedMesh(g,materials.get(c),ms.length);ms.forEach((a,i)=>m.setMatrixAt(i,a));m.castShadow=m.receiveShadow=true;shop.add(m)
+ batches.clear()
  }
+ flush(shop);
  function sign(parent,title,w,h,x,y,z,front=true){
   const board=document.createElement('canvas');board.width=768;board.height=Math.round(768*h/w);
   const c=board.getContext('2d');c.fillStyle='#123c40';c.fillRect(0,0,768,board.height);
   c.strokeStyle='#f9bd62';c.lineWidth=6;c.strokeRect(8,8,752,board.height-16);
-  c.font='bold '+Math.floor(board.height*.55)+'px Microsoft YaHei, sans-serif';c.fillStyle='#fff0bf';c.textAlign='center';c.textBaseline='middle';
+  c.font='bold '+Math.floor(board.height*.55)+'px STKaiti,KaiTi,serif';c.fillStyle='#fff0bf';c.textAlign='center';c.textBaseline='middle';
   c.fillText(title,384,board.height*.53,702);
   const map=new T.CanvasTexture(board);map.colorSpace=T.SRGBColorSpace;
   const a=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,toneMapped:false}));
   a.rotation.y=front?PI:0;a.position.set(x,y,z);parent.add(a);return a
  }
- sign(shop,'✦  潮 汐 小 铺  ✦',3.02,.58,0,2.82,-2.04);
- sign(shop,'渔获回收  ·  口粮  ·  树苗  ·  烟花',2.8,.38,0,.55,-1.64);
- const lamp=new T.PointLight(0xffd698,6,5);lamp.position.set(0,1.83,-1.88);shop.add(lamp);
+ // Hand-painted moon window and shop seal, facing the picnic approach.
+ function panelArt(w,h,y,z,paint){
+  const board=document.createElement('canvas');board.width=1024;board.height=Math.round(1024*h/w);
+  const c=board.getContext('2d');c.scale(1024/w,board.height/h);paint(c);
+  const map=new T.CanvasTexture(board);map.colorSpace=T.SRGBColorSpace;
+  const art=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,transparent:true,toneMapped:false}));
+  art.rotation.y=PI;art.position.set(0,y,z);shop.add(art)
+ }
+ panelArt(1.36,1.36,1.69,1.214,c=>{
+  c.beginPath();c.arc(.68,.68,.674,0,PI*2);c.clip();
+  c.fillStyle='#27676b';c.fillRect(0,0,1.36,1.36);
+  c.fillStyle='#ffda86';c.beginPath();c.arc(.84,.427,.235,0,PI*2);c.fill();
+  for(let j=0;j<7;j++){
+   c.fillStyle=['#589f95','#25606b','#173c48'][j%3];
+   c.beginPath();c.moveTo(0,1.37);
+   for(let i=0;i<=70;i++)c.lineTo(.02*i,.61+.097*j+.064*sin(i*.12+j*1.7));
+   c.lineTo(1.36,1.37);c.fill();
+  }
+ });
+ panelArt(2.52,.546,2.666,-2.014,c=>{
+  c.fillStyle='#113939';c.fillRect(0,0,2.52,.546);
+  c.strokeStyle='#efc47d';c.lineWidth=.006;c.strokeRect(.037,.033,2.446,.48);
+  c.fillStyle='#ffe3a9';c.font='bold .304px STKaiti,KaiTi,serif';c.textBaseline='middle';c.textAlign='center';
+  for(const [j,v] of [...'潮汐小铺'].entries())c.fillText(v,.668+j*.395,.282);
+  for(const x of [.264,2.256]){
+   c.beginPath();c.arc(x,.218,.076,PI,2*PI);c.fill();
+   for(let i=0;i<3;i++){
+    const y=.25+i*.043;c.beginPath();c.moveTo(x-.121,y);
+    c.bezierCurveTo(x-.044,y-.045,x+.044,y+.045,x+.121,y);c.lineWidth=.011;c.stroke()
+   }
+  }
+ });
+ sign(shop,'渔获回收　·　花木　·　烟花',2.035,.304,0,.557,-1.657);
+ const lamp=new T.PointLight(0xffdea9,5.4,5.2);lamp.position.set(0,1.92,-1.76);shop.add(lamp);
  const keeper=avatar.createGuest('otter','店主 · 小满');register(keeper.root,'shop');
  // Each slot lives on the upper terrace, beyond the brass dedication boards.
  const leafGeo=new T.IcosahedronGeometry(1,0),twigGeo=new T.CylinderGeometry(.58,1,1,8);
@@ -58100,15 +58350,24 @@ function beachMarket(T,scene,ocean,avatar,register,hotspots){
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 44px Georgia';
  for(let i=0;i<100;i++){
   const [x,z]=site(i),row=Math.floor(i/10),col=i%10;
-  brass(can,i<50?0xb98f61:0xc8b492,x,6.032,z,1.57,.063,1.43);
-  brass(can,i<50?0x667b44:0x7f9586,x,6.066,z,1.44,.036,1.29);
-  brass(cube,oak,x,6.097,z-.70,.054,.17,.05);
-  brass(cube,0xe8b65a,x,6.28,z-.736,.52,.28,.045);
-  uplight(x+.55,z-.53,i<50?2.35:1.65);
+  const yaw=memorialGrove.visit(i)[3],dx=sin(yaw),dz=-cos(yaw);
+  const size=i<50?.75:.57;
+  // A low cushion of flowers remains around each plant. Numbers are inlaid
+  // in the path, oriented towards the visitor on the inner promenade.
+  brass(orb,0x60934c,x,6.015,z,size,.135,size);
+  for(let k=0;k<13;k++){
+   const a=k*2.4+i,r=size*(.45+.48*((k*7)%13)/12),u=x+r*sin(a),v=z+r*cos(a);
+   const h=.12+.06*sin(k*1.7+i);
+   brass(leafGeo,k%3?0x599448:0x91b956,u,6.07,v,.18,h,.18);
+   brass(leafGeo,[0xff8276,0xffc451,0xf7b6cf,0xba9af4,0xfff5c5][(i*3+(k%4===0?1:0))%5],u,6.08+h,v,.095,.072,.095);
+   brass(leafGeo,0xffdd79,u,6.15+h,v,.034,.021,.034)
+  }
+  if(i%2===0)uplight(x+.51*dz-.42*dx,z-.51*dx-.42*dz,i<50?2.35:1.65);
   ctx.fillStyle=i<50?'#174c48':'#244264';ctx.fillRect(col*128,row*64,128,64);
   ctx.fillStyle='#ffedbe';ctx.fillText(String(i+1).padStart(2,'0'),col*128+64,row*64+32);
   for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]){
-   pos.push(x+(.5-a)*.48,6.28+(b-.5)*.24,z-.76);
+   const u=(a-.5)*.52,v=(b-.5)*.26-size-.11;
+   pos.push(x-u*dz+v*dx,6.046,z+u*dx+v*dz);
    uv.push((col+.01+a*.98)/10,1-(row+.99-b*.98)/10)
   }
   index.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)
@@ -58116,25 +58375,151 @@ function beachMarket(T,scene,ocean,avatar,register,hotspots){
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(index);
  const print=new T.CanvasTexture(atlas);print.colorSpace=T.SRGBColorSpace;
- grounds.add(new T.Mesh(geo,new T.MeshBasicMaterial({map:print,toneMapped:false})));
- for(const s of [-1,1]){
-  const x=-50+2*s;
-  brass(cube,oak,x,7.49,26,.21,3,.23);brass(cube,dark,x,6.25,26,.34,.48,.35);
-  for(const y of [6.51,8.32,8.74])brass(cube,gold,x,y,26,.26,.078,.29);
-  uplight(x,25.57,3.4);
-  for(let j=0;j<=5;j++){
-   const z=26.4+j*3.65,u=-50+s*1.37;
-   brass(cube,dark,u,6.31,z,.18,.58,.18);
-   brass(cube,cream,u,6.72,z,.26,.29,.26,lights);
-   brass(cube,oak,u,6.89,z,.34,.075,.34);
-   uplight(u, z-.21,1.22)
+ grounds.add(new T.Mesh(geo,new T.MeshBasicMaterial({map:print,toneMapped:false,side:T.DoubleSide})));
+ // The entrance frames a two-tier lily fountain and four paths.
+ for(const side of [-1,1]){
+  for(let j=0;j<4;j++){
+   const r=2.45+j*2.4;
+   for(const flip of [-1,1]){
+    const a=(j%2?.72:.83)*flip+(side<0?PI:0);
+    const u=-50+1.55*r*sin(a),v=35.6-r*cos(a);
+    brass(can,teal,u,6.33,v,.1,.65,.1);
+    brass(orb,cream,u,6.73,v,.136,.155,.136,lights);
+    brass(can,gold,u,6.89,v,.215,.05,.215);
+    uplight(u,v-.15,1.05)
+   }
   }
  }
- brass(cube,oak,-50,8.62,26,4.98,.18,.31);brass(cube,dark,-50,8.98,26,5.34,.16,.51);
- brass(cube,gold,-50,8.875,26,5.27,.045,.48);
- sign(grounds,'山 顶 纪 念 林',2.56,.55,-50,8.52,25.826);
- sign(grounds,'乔木  01 — 50',1.97,.36,-52.96,8.33,26);
- sign(grounds,'盆景  51 — 100',1.97,.36,-47.04,8.33,26);
+ // Garden gate. A cambered tiled roof, copper ridge ends and open timber
+ // grilles frame a clear central avenue. Keep the first two trees behind the eaves.
+ const gate=new T.Group();gate.name='山顶纪念林 · 迎月门';gate.position.set(-50,6.01,22.65);grounds.add(gate);
+ const slate=0x263747,cap=0x3d5360,stone=0x93877b,cypress=0x974822;
+ const rise=x=>.295*Math.pow(Math.abs(x)/3.42,3);
+ const levels=[[0,3.93],[.31,3.695],[.66,3.506],[1.02,3.389],[1.33,3.355]];
+ // Each strip shares the same tangent as the ridge directly above it.
+ for(const side of [-1,1]){
+  for(let j=0;j<levels.length-1;j++){
+   const [a,h]=levels[j],[b,k]=levels[j+1],depth=Math.hypot(b-a,h-k),tilt=side*Math.atan2(h-k,b-a);
+   for(let i=-18;i<=18;i++){
+    const x=i*.186,y=(h+k)/2+rise(x),z=side*(a+b)/2;
+    temp.rotation.set(tilt,0,0);
+    roofTile(cube,slate,x,y,z,.193,.106,depth+.022);
+    temp.rotation.set(tilt+PI/2,0,0);
+    roofTile(barrel,i%2?cap:0x344859,x,y+.059,z,.084,depth+.024,.084);
+    if(j===3){
+     form(orb,0x536672,x,3.403+rise(x),side*1.338,.049,.049,.026,0,ceramic);
+     beam(cedar,x,3.27+rise(x),side*1.177,.101,.112,.287)
+    }
+   }
+  }
+  for(let j=-9;j<9;j++){
+   const a=j*.38,b=a+.38,x=(a+b)/2,up=(rise(a)+rise(b))/2,roll=Math.atan2(rise(b)-rise(a),.38);
+   beam(walnut,x,3.228+up,side*1.282,.402,.178,.119,roll);
+   beam(gilt,x,3.265+up,side*1.348,.401,.023,.018,roll,ceramic);
+   beam(slate,x,3.984+up,side*.064,.405,.163,.131,roll,ceramic);
+   beam(gilt,x,4.035+up,side*.139,.401,.022,.016,roll,ceramic);
+  }
+  // Bracket arms alternate across the head beam, with visible end grain.
+  const x=side*1.91;
+  beam(stone,x,.162,0,.566,.34,.596);
+  beam(0xb8ada0,x,.35,0,.615,.076,.647);
+  beam(walnut,x,1.71,0,.353,2.7,.363);
+  beam(cypress,x,1.694,-.178,.281,2.64,.033);
+  for(const n of [.43,.61,2.485,2.79]){
+   beam(ink,x,n,0,.377,.115,.383);
+   for(const dy of [-.047,.047])beam(gilt,x,n+dy,0,.383,.014,.388,0,ceramic)
+  }
+  for(let j=0;j<3;j++){
+   const h=2.872+j*.139;
+   beam(j%2?cedar:walnut,x,h,0,.59+j*.296,.138,.65+.41*j);
+   for(const e of [-1,1])beam(amber,x+e*(.19+.137*j),h,-.341-j*.205,.121,.086,.051)
+  }
+  beam(cypress,side*1.601,2.36,0,.129,.872,.189,-side*.87);
+  form(orb,gilt,side*3.35,4.282,0,.095,.123,.097,0,ceramic);
+  // Narrow side screens, cedar slats and a pair of stone garden lanterns.
+  beam(stone,side*2.798,.19,0,1.492,.38,.29);
+  for(let j=0;j<10;j++)beam(j%2?cedar:cypress,side*(2.157+.141*j),1.091,0,.056,1.508,.102);
+  for(const h of [.39,.62,1.631,1.86])beam(walnut,side*2.796,h,0,1.486,.091,.154);
+  beam(slate,side*2.8,1.958,0,1.594,.121,.38);
+  beam(walnut,side*3.481,1.09,0,.131,1.76,.155);
+  const lx=side*1.417;
+  beam(walnut,lx,2.63,-.87,.024,.53,.024);
+  beam(cedar,lx,2.86,-.48,.079,.09,1.16);
+  form(orb,0xffda90,lx,2.127,-.87,.198,.339,.198,0,silk);
+  for(let j=-6;j<=6;j++){
+   const r=.402*Math.sqrt(1-(j*.046/.339)**2);
+   round(0xe6aa61,lx,2.127+j*.046,-.87,r,.009,r,0,silk)
+  }
+  for(const h of [1.826,2.431])round(ink,lx,h,-.87,.239,.069,.239);
+  round(gilt,lx,1.746,-.87,.032,.114,.032,0,ceramic);
+  form(orb,0xd3482c,lx,1.677,-.87,.042,.06,.042);
+  for(let j=-2;j<=2;j++)beam(0xc8452e,lx+j*.013,1.55,-.87,.01,.17,.012,j*.046);
+  const u=side*2.917;
+  beam(stone,u,.131,-.653,.518,.278,.517);
+  round(0xa99b8b,u,.394,-.653,.235,.392,.235);
+  beam(stone,u,.599,-.653,.465,.089,.465);
+  lit(u,.79,-.653,.33,.315,.33);
+  for(const a of [-1,1])for(const b of [-1,1])beam(slate,u+.157*a,.791,-.653+.157*b,.038,.326,.038);
+  for(let j=0;j<4;j++)beam(j?stone:slate,u,.978+j*.049,-.653,.574-j*.116,.063,.574-j*.116);
+  form(orb,stone,u,1.188,-.653,.082,.118,.082);
+  uplight(-50+x,22.19,3.23);
+  uplight(-50+u,21.605,1.29);
+  for(let j=0;j<19;j++){
+   const a=j*2.4,r=.29+.14*sin(j*.93),v=side*(3.55+.64*cos(a)),z=-.52+r*sin(a);
+   form(leafGeo,j%3?0x53794a:0x809449,v,.17,z,.28,.17+.061*sin(j),.251);
+   for(let k=0;k<3;k++)form(leafGeo,[0xffbfbb,0xf29299,0xffdfd6][k],v+.09*sin(k*2),.33+.055*sin(j),z+.078*cos(k*2),.076,.063,.068)
+  }
+ }
+ function roofTile(g,c,x,y,z,w,h,d){
+  const key=g.uuid+ceramic.uuid;
+  if(!batches.has(key))batches.set(key,{g,mat:ceramic,parts:[]});
+  temp.position.set(x,y,z);temp.scale.set(w,h,d);temp.updateMatrix();
+  batches.get(key).parts.push([temp.matrix.clone(),new T.Color(c)])
+ }
+ beam(walnut,0,2.84,0,5.35,.287,.389);
+ beam(cedar,0,2.668,0,4.67,.088,.268);
+ beam(cypress,0,3.113,0,6.019,.198,.409);
+ for(let i=-13;i<=13;i++)beam(amber,i*.213,3.014,0,.048,.176,.232);
+ beam(walnut,0,2.944,-.296,2.413,.767,.139);
+ beam(gilt,0,2.944,-.374,2.316,.681,.035,0,ceramic);
+ for(const side of [-1,1])for(let j=0;j<2;j++){
+  const x=side*(2.36+.397*j),h=.689-.085*j;
+  beam(0x1e4b52,x,2.631-h/2,-.218,.37,h,.039);
+  beam(amber,x,2.688-h,-.244,.37,.014,.012);
+  for(let k=0;k<5;k++){
+   const a=2*k*PI/5;
+   form(orb,0xffe6b4,x+.051*sin(a),2.352+.051*cos(a),-.242,.027,.049,.008,-a, silk)
+  }
+ }
+ for(let i=0;i<9;i++){
+  const z=-2.07+.526*i,x=i<4?.86*(1-i/4)**2:0;
+  for(let s of [-1,1])beam((i+s)%3?0xa69987:0xb2a594,x+s*.441,.011,z,.859,.034,.49,0,ceramic,.014*sin(i))
+ }
+ flush(gate);
+ const welcome=new T.PointLight(0xffce92,0,6.7,2);
+ welcome.position.set(0,3.51,-2.58);gate.add(welcome);
+ sign(gate,'山 顶 纪 念 林',2.284,.638,0,2.944,-.394);
+ sign(gate,'山 顶 纪 念 林',2.284,.638,0,2.944,.249,false);
+ sign(gate,'外圈 · 乔木',1.19,.303,2.795,1.424,-.123);
+ sign(gate,'内圈 · 盆景',1.19,.303,-2.795,1.424,-.123);
+ for(const [y,w] of [[6.16,2.85],[6.94,1.47]]){
+  brass(can,0xbaa275,-50,y,35.6,w,.32,w);
+  brass(can,0xffdb92,-50,y+.14,35.6,w+.04,.048,w+.04);
+  brass(can,0x38bfc3,-50,y+.17,35.6,w-.14,.039,w-.14)
+ }
+ brass(can,teal,-50,6.7,35.6,.42,.9,.42);
+ const jets=new T.Group();grounds.add(jets);jets.position.set(-50,7.12,35.6);
+ const spray=new T.InstancedMesh(leafGeo,new T.MeshBasicMaterial({color:0xbafffc}),180);
+ jets.add(spray);
+ for(let j=0;j<10;j++){
+  const a=j*PI/5;
+  brass(orb,0xf995ad,-50+.27*sin(a),7.23,35.6+.27*cos(a),.13,.22,.13);
+  for(let k=0;k<18;k++){
+   const u=k/18,r=.1+1.05*u;
+   spray.setMatrixAt(18*j+k,new T.Matrix4().makeScale(.029,.055,.029).setPosition(r*sin(a),.19+3.8*u-4.78*u*u,r*cos(a)))
+  }
+ }
+ brass(orb,gold,-50,7.52,35.6,.165,.165,.165,lights);
  for(const [mat,set] of fixtures)for(const [g,list] of set){
   const m=new T.InstancedMesh(g,mat,list.length);
   list.forEach(([a,c],j)=>{m.setMatrixAt(j,a);if(mat===foliage)m.setColorAt(j,c)});
@@ -58166,7 +58551,7 @@ function beachMarket(T,scene,ocean,avatar,register,hotspots){
  }
  function plant(i,kind){
   const [x,z]=site(i),mini=i>=50,tree=new T.Group(),top=new T.Group();
-  tree.position.set(x,ocean.ground(x,z),z);tree.rotation.y=PI;tree.add(top);scene.add(tree);
+  tree.position.set(x,ocean.ground(x,z),z);tree.rotation.y=-memorialGrove.visit(i)[3];tree.add(top);scene.add(tree);
   const palettes=[[0xbd5271,0xf899b2,0xffc9d5,0xffefe7],[0x938221,0xf4b732,0xffda44,0xffed79],
    [0x762637,0xc43624,0xef5331,0xff963c],[0x135447,0x338049,0x73a543,0xb9cd52],
    [0x504491,0x7966cc,0xa694ef,0xe5cdfc],[0x134440,0x216652,0x418771,0x76a880]];
@@ -58349,7 +58734,9 @@ function beachMarket(T,scene,ocean,avatar,register,hotspots){
   const distance=Math.hypot(player.x-X,player.z-Z);
   keeper.root.visible=distance<33;
   if(keeper.root.visible)keeper.update(X,Y+.16,Z-.37,0,'stand',0,t,dt,{yaw:distance<6?Math.atan2(player.x-X,Math.max(1,Z-player.z)):0,gesture:'wave',greetPhase:(t%7)/1.75,hideName:true});
-  lamp.intensity=2.7+7*(env.night||0);
+  lamp.intensity=2.5+4.2*(env.night||0);
+  welcome.intensity=(env.night||0)*11.6;
+  jets.rotation.y=.33*t;jets.scale.y=1+.06*sin(t*2);
   grounds.visible=Math.hypot(player.x+50,player.z-36)<58;
   bounce.value=floorGlow.uniforms.night.value=env.night||0;
   lights.color.setRGB(1,.79,.46);
@@ -58395,9 +58782,9 @@ function beachMarket(T,scene,ocean,avatar,register,hotspots){
    if(u>(food?11.6:6.3))active=''
   }
  }
- return {update,start,watchFire,available:()=>!active,near:p=>p.z<=2.4&&Math.hypot(p.x-X,p.z-2.2)<3.75,
-  counter:[X,-1.28,1.59,PI,.05,'stand'],shore:fire=>[center,1.45,1.59,0,fire?.35:-.36,'stand'],
-  garden:i=>[site(i)[0],site(i)[1]-2.83,1.59,PI,i<50?-.08:-.205,'stand']}
+ return {update,start,watchFire,available:()=>!active,near:p=>p.z<=Z-1.35&&Math.hypot(p.x-X,p.z-Z+1.63)<4.15,
+  counter:[X,Z-5.4,1.59,PI,.086,'stand'],shore:fire=>[center,1.45,1.59,0,fire?.35:-.36,'stand'],
+  garden:memorialGrove.visit}
 }
 
 return beachMarket;})();
@@ -58413,7 +58800,7 @@ function beachCinema(T,scene,ocean,avatar,register){
  };
  const root=new T.Group(),rig=new T.Group(),drape=new T.Group(),lights=new T.Group();
  scene.add(root);root.add(rig,lights);rig.add(drape);
- const X=35.88,Z=-9.5,Y=.88;
+ const X=49,Z=-9.5,Y=.88;
  root.position.set(X,Y,Z);root.scale.setScalar(1.32);root.visible=false;
  const box=new T.BoxGeometry(),bulb=new T.SphereGeometry(.052,10,7);
  const wood=new T.MeshStandardMaterial({color:0x974e2c,roughness:.59}),gold=new T.MeshStandardMaterial({color:0xe5ac5d,metalness:.45,roughness:.38}),ink=new T.MeshStandardMaterial({color:0x132831}),lit=new T.MeshBasicMaterial({color:0xffdf94,toneMapped:false});
@@ -59370,7 +59757,7 @@ function seaChest({ui,read,write,journal,save,shells,clock,offlineGift=false,rem
   if(account.trees.length)return '<p>你已有席位，可退回多余的认领码。</p>';
   const offset=mini?50:0,places=getPlots();
   if(!places)return '<p>正在读取名册，请稍后再打开仓库。</p>';
-  return '<b>选择空席 · '+(mini?'东侧盆景台':'西侧乔木林')+'</b><div class="placeGrid">'+places.slice(offset,offset+50).map((a,i)=>
+  return '<b>选择空席 · '+(mini?'内圈盆景台':'外圈乔木林')+'</b><div class="placeGrid">'+places.slice(offset,offset+50).map((a,i)=>
    '<label><input type="radio" name="plot" value="'+(offset+i)+'" '+(a?'disabled':'')+'><span>'+String(offset+i+1).padStart(2,'0')+'</span></label>').join('')+'</div>'
  }
  function handle(c,choice){
@@ -60158,6 +60545,11 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
  }
  const seconds=r=>Math.max(0,Math.ceil((r.until-now())/1000))+' s';
  const time=r=>'<time id="turnTime">'+seconds(r)+'</time>';
+ let guesses={},fullEffects=!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ try{
+  const saved=localStorage.getItem('tide.war.effects');
+  if(saved!==null)fullEffects=saved==='full'
+ }catch{}
  let beaconPick='',quickBeacon=false,capacity=5;
  function pickBeaconRoom(){
   if(!data||data.table)return;
@@ -60280,14 +60672,18 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
  }
  function observe(r,prev){
   const playing=r?.round>0;
-  if(prev?.serial!==r?.serial||prev?.round!==r?.round)seenWins.clear();
+  if(prev?.serial!==r?.serial||prev?.round!==r?.round||prev?.mine!==r?.mine){
+   seenWins.clear();guesses={}
+  }
+  if(r?.game?.kind==='beacon')r.game.sides.forEach((side,i)=>{if(side!=null)delete guesses[i]});
   if(r?.rev!==prev?.rev||r?.serial!==prev?.serial)club.showGame?.(r,artwork);
   if(!playing&&prev?.round){live=false;seatPlayers(null)}
   if(playing&&(!prev?.round||prev.round!==r.round||prev.serial!==r.serial||r.members.some((m,i)=>m.id!==prev.members[i]?.id)))seatPlayers(r);
   const g=r?.game,e=g?.events?.at(-1);
   if(!playing||r.serial!==prev?.serial||r.round!==prev?.round)silenceFog();
   else if(g?.kind==='beacon'&&prev.game?.kind==='beacon'&&prev.status==='playing'){
-   for(const call of g.calls??[])if(call.step>prev.game.steps)sayFog(call.card)
+   for(const call of g.calls??[])if(call.step>prev.game.steps)sayFog(call.card);
+   if(ui.page==='club')warTable.animate(ui.$('panel'),g.effects?.filter(e=>e.step>prev.game.steps)??[],fullEffects)
   }
   if(g?.kind==='mahjong'&&prev?.status==='playing'&&r.status!=='playing'&&g.winners.length<3)speak(34,0);
   if(!playing||prev?.round!==r.round){drawer='';heard='';lastCue=0}
@@ -60488,7 +60884,7 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
    if(r.status==='waiting')content=waiting(r,host);
    else if(r.status!=='playing')content=results(r,host)+(g.events?.length?'<details id="clubRules"><summary>本局牌谱</summary>'+g.events.map(e=>'<div>'+safe(r.members[e.seat].name)+' '+e.action+' '+tile(e.tile)+fanText(e)+'</div>').join('')+'</details>':'');
    else if(g.kind==='mahjong'){if(!ask)return mahjong(r)}
-   else if(g.kind==='beacon'){if(!ask)return warTable(r,{rules,btn,time,bubble,safe,guide,voices,picker,drawer,voiceName:voice&&sound?narrators[speaker]:'关',focus:beaconPick,feedback})}
+   else if(g.kind==='beacon'){if(!ask)return warTable(r,{guesses,fullEffects,rules,btn,time,bubble,safe,guide,voices,picker,drawer,voiceName:voice&&sound?narrators[speaker]:'关',focus:beaconPick,feedback})}
    else content=guests(r)+'<div class="turnLabel">'+(mine?'轮到你':safe(r.members[g.turn].name)+' 思考中')+'　'+g.notice+time(r)+'</div>'+
     (g.choices?partyTable(g,r.mine):g.board?board(g,mine,r.mine===1):hand(g,mine))+
     '<details id="clubRules"><summary>规则与计时</summary>'+guide(r.kind)+'<p>超时由陪练代走一步。'+(g.kind==='landlord'?'只比较点数，花色仅作装饰。':'')+'</p></details>';
@@ -60504,6 +60900,19 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
   const [k,arg]=cmd.split(':'),i=+arg,r=data?.table,g=r?.game;
   feedback='';
   if(g?.kind==='beacon')unlock();
+  if(k==='effects'&&g?.kind==='beacon'){
+   fullEffects=!fullEffects;
+   try{localStorage.setItem('tide.war.effects',fullEffects?'full':'simple')}catch{}
+   return refresh()
+  }
+  if(k==='guess'&&g?.kind==='beacon'){
+   const seat=Number(drawer.slice(4));
+   if(/^seat[0-7]$/.test(drawer)&&seat!==r.mine&&g.sides[seat]===null){
+    if(['护','叛','谍','疑'].includes(arg))guesses[seat]=arg;
+    else delete guesses[seat]
+   }
+   drawer='';return refresh()
+  }
   if(k==='quick'&&!r){pickBeaconRoom();return refresh()}
   if(k==='focus'&&g?.kind==='beacon'&&canPlay(r)){
    beaconPick=arg==='clear'||beaconPick===arg?'':arg;return refresh()
@@ -61604,7 +62013,7 @@ function headland(T,scene,ocean,register){
    jewel(top,.102,0xffbc72,.116);
    prev=top;
   }
-  for(const z of [22.2,25.9,29.6]){const next=mast(side*4.16,z,3.32);strand(prev,next,.25,.38,1);prev=next}
+  for(const z of [22.2,25.9,29.6]){const next=mast(side>0&&z===29.6?3.16:side*4.16,z,3.32);strand(prev,next,.25,.38,1);prev=next}
   strand(prev,a,.256,.32,1);
   for(const [i,z] of [6.57,10.13,13.64,17.21,19.74,22.43,25.05,27.38,30.68,33.7,36.8,39.2].entries()){
    const x=i<4?side*7.055+shift:i===4?side*4.39:side*3.81;
@@ -61872,8 +62281,9 @@ function headland(T,scene,ocean,register){
   if(x< -8&&z<10.74+.65*cos(.72*x)||x< -13.54+.76*sin(.63*z))continue;
   if(x> -5.25&&x<5.75&&z>6.28&&z<17.95||x> -2.55&&x<1.31&&z<6.7)continue;
   if(z<1.92+.47*cos(1.22*x)||x>6.84&&z<6.57+.14*cos(x*.7))continue;
+  if(abs(x-49)<1.38&&z<11.6)continue;
   if(z>=21.72&&z<38.82&&x>25.45||z>6.32&&z<=21.72&&abs(x-38)<2.05)continue;
-  if(abs(x)<4.4&&z>=32.23&&z<=40.53||abs(x)<1.35&&z>17.52&&z<33)continue;
+  if(x>2.2&&x<10.3&&z>28.2&&z<39.5||abs(x)<4.4&&z>=32.23&&z<=40.53||abs(x)<1.35&&z>17.52&&z<33)continue;
   if(abs(abs(x)-6.31)<.83&&z<19.1||z<4.11&&abs(x)<5.77)continue;
   const drift=.45*sin(x*.74+z*.42)+.36*cos(z*1.14-x*.18);
   const band=.42*z+.27*x+.61*sin(.62*x+.36*z)+.34*cos(.76*z-.32*x);
@@ -63254,8 +63664,12 @@ function resort(T,scene,ocean,register){
   restingPlace(x+1.90,z,false,1,schemes[k]);
   parasol(x+.95,z+.39,...schemes[k],6+row);
  }
- // Open kiosk faces the sea. Leave room between the last chair and counter.
- colliders.push([36.55,40.85,2.33,5.45]);
+ // Screen sightlines stay clear of parasols. Leave a central aisle to the water.
+ for(let row=0;row<2;row++)for(const side of [-1,1])for(let j=0;j<5;j++){
+  const x=49+side*(2+j*1.92+row*.42);
+  restingPlace(x,.75+row*3.9,false,side,schemes[(row+(j>>1))%4]);
+ }
+ colliders.push([4.25,8.55,35.2,38.32]);
 
  // Sea glass lanterns. Cables stop short of the projection cone and the
  // shop entrance. The lower lamps cast coloured light along the sand.
@@ -63314,6 +63728,13 @@ function resort(T,scene,ocean,register){
  const left=pole(10.41,-.87),mid=pole(15.74,-.87),right=pole(35.57,-.87);
  cord(left,rear[0]);cord(left,mid);cord(mid,pole(18.58,-.87));
  cord(right,rear.at(-1));
+ // Flush lights at the back of each pair keep the screen free of glare.
+ for(const side of [-1,1])for(const row of [0,1])for(const j of [0,2,4]){
+  const x=49+side*(2+j*1.92+row*.42),z=2.03+row*3.9;
+  const y=ground(x,z),c=palette[(row+j/2)%palette.length];
+  wood.shape(post,bronze,x,y+.05,z,.12,.11,.12);
+  lantern(x,y+.12,z,c,.055);wash(x,z,c,1.52)
+ }
  // A small night light sits beside each pair, visible from a reclined seat.
  for(let i=0;i<canopies.length;i++){
   const {x,z}=canopies[i].position,y=ground(x,z);
@@ -63710,7 +64131,7 @@ function ground(x,z) {
   else if(z<6.6) y=1.15+(z-4.2)*(.09/2.4);
   else y=1.24 + Math.pow(max(0,z-47),1.35)*.029;
   // The east beach slopes gently to a level arcade and flower field.
-  const beach=fade(7.7,10,x)*(1-fade(42,55,x))*(1-fade(6.4,11,z));
+  const beach=fade(7.7,10,x)*(1-fade(61,68,x))*(1-fade(6.4,11,z));
   if(beach && d>1 && z<.8){
     const f=fade(1,.8-edge,d);
     y+=beach*(.15+.75*(d-1)/(-.2-edge)+detail*.25*(1-f)-y)*fade(1,1.8,d);
@@ -63722,11 +64143,11 @@ function ground(x,z) {
     y+=(bed-y)*(1-fade(1.03,1.39,q));
   }
   // Cottage, picnic clearing and games hall share one level lawn.
-  const shop=fade(34.8,36,x)*(1-fade(42.35,45,x))*fade(-1.8,-.15,z)*(1-fade(6.45,7.75,z));
-  if(shop===1)return 1.15;
+  const sandDeck=fade(34.8,36,x)*(1-fade(60,63,x))*fade(-1.8,-.15,z)*(1-fade(6.45,7.75,z));
+  if(sandDeck===1)return 1.15;
   const garden=fade(-32,-12,x)*(1-fade(58,72,x))*fade(1.5,5.6,z)*(1-fade(48,72,z));
   const terrace=1.24;
-  if(garden===1)return terrace+shop*(1.15-terrace);
+  if(garden===1)return terrace+sandDeck*(1.15-terrace);
   if(x< -8){
     // A gentle meadow leads to the windward bluff. Keep the lighthouse footprint level.
     const radius=Math.hypot(x+41,z+3),rise=fade(9,40,-x);
@@ -63741,7 +64162,7 @@ function ground(x,z) {
   const inlandY=y + hill*(4.2 + .89*sin(x*.21+z*.14)+.65*sin(z*.6-x*.2) +.23*sin(x*1.25+z*.38))
     + fade(17,29,z)*(.6*sin(.34*x+.2*z)+.22*sin(.75*x-.23*z));
   const beachY=inlandY+garden*(terrace-inlandY);
-  return beachY+shop*(1.15-beachY);
+  return beachY+sandDeck*(1.15-beachY);
 }
 
 const swash = (x,t) => .6*sin(.926*t+ .15*x+.55*sin(.42*x)) + .22*sin(1.363*t-.31*x) + .13*sin(.534*t+.77*x);
@@ -64108,9 +64529,15 @@ function sandMaterial(T,uniforms,paths) {
           float turn=smoothstep(5.,24.,p.y);
           float gate=abs(p.x+32.+18.*turn);
           track=max(track,(1.-smoothstep(.68,1.14,gate+.2*grit.b))*smoothstep(.6,2.,p.y)*(1.-smoothstep(44.8,46.,p.y)));
-          float rows=abs(mod(p.y-24.8,3.65)-1.825);
-          float path=1.-smoothstep(.46,.87,rows+.15*grit.b);
-          track=max(track,.83*path*(1.-smoothstep(19.,20.,abs(p.x+50.)))*smoothstep(25.,26.,p.y)*(1.-smoothstep(42.,43.,p.y)));
+          float radius=length(vec2((p.x+50.)/1.55,p.y-35.6));
+          float ring=abs(mod(radius-1.25,2.4)-1.2);
+          float walk=1.-smoothstep(.36,.63,ring+.07*grit.b);
+          track=max(track,.91*walk*smoothstep(1.7,2.1,radius)*(1.-smoothstep(10.35,10.8,radius)));
+          track=max(track,(1.-smoothstep(.55,.96,abs(p.y-35.6)))*(1.-smoothstep(16.,18.,abs(p.x+50.))));
+        }
+        if(p.x>0.&&p.x<10.){
+          float lane=length(vec2(p.x-clamp(p.x,0.,7.2),p.y-33.55+.65*smoothstep(0.,7.2,p.x)));
+          track=max(track,1.-smoothstep(.54,1.12,lane));
         }
         if(p.y>5.8&&p.x>19.){
           float ascent=1.-smoothstep(1.13,1.65,abs(p.x-38.)+.28*(macro.b-.5));
@@ -66016,7 +66443,9 @@ function createNature(T, scene, ocean, register) {
         const coastal=.12*cos(17*u+phase)+.065*sin(39*u+phase*.62)+.15*sin(5*u+phase);
         const dist=range+span*(w-.5+coastal+channel*.022);
         const y=peak*crest*Math.pow(toe,.78)-.34;
-        const x=dist*sin(theta),z=-dist*cos(theta);
+        // The eastern headland and the tree samples anchored to it must stay
+        // outside both the last cinema seat and the trailing camera.
+        const x=dist*sin(theta)+(start>0&&range<80?22:0),z=-dist*cos(theta);
         const tint=mixColor(0x6c6656,0x314435,smooth(.38,1.12,y));
         tint.lerp(color(0x627e89),.78*smooth(30,145,dist));
         tint.multiplyScalar(.89+.12*channel+r(-.055,.055)+.12*toe);
@@ -66625,12 +67054,12 @@ function createNature(T, scene, ocean, register) {
     }
     const priorGrove=seed;
     for(let i=0;i<38;i++)tree(-74+i*3.59,49+2*sin(i*1.7),4.4+2.1*cos(i*5.3),.12*sin(i),false);
-    for(let i=0;i<10;i++)tree(-60+11*cos(i*1.7),5+i*1.85,4.3+sin(i*3.6),.12*sin(i),false);
+    for(let i=0;i<10;i++)tree(i===7?-58.7:i===8?-56.85:-60+11*cos(i*1.7),5+i*1.85,4.3+sin(i*3.6),.12*sin(i),false);
     seed=86943;
     // Taper the windward pines into broken stands. Keep the path and
     // panorama clear on the seaward side of the lantern gallery.
     for(const a of [[-30.5,7.15,4.6,.08],[-33.38,5.7,6.8,.13],[-35.9,8.54,5.8,.08],[-27.3,10.86,3.73,.12],
-      [-45.4,5.8,4.12,.16],[-48.96,3.9,4.5,.17],[-46.45,13.38,4.92,.12],[-48.5,15.1,6.82,.09],
+      [-45.4,5.8,4.12,.16],[-48.96,3.9,4.5,.17],[-46.45,13.38,4.92,.12],[-44.2,15.1,6.82,.09],
       [-35.7,16.9,6.5,.1],[-38.7,16.44,5.1,.12],[-23.4,14.7,5.1,.06],[-27.4,18.28,4.53,.11]])tree(...a,false);
     seed=priorGrove;
     // Scattered glossy understory shrubs under the tree canopies.
@@ -68753,7 +69182,7 @@ function climate(T,scene,renderer,options){
    for(let i=0;i<count;i++){
     const [x,z,offset,rate]=seeds[i],y=9-((offset+t*8*rate)%9),X=x+1-gust*y+anchorX,Z=z+1.7+anchorZ;
     const under=Z>6.12&&Z<18&&X> -5.56&&X<6.08&&y+y0<5.32||
-            Z>11.95&&Z<29.05&&X>11.45&&X<41.55&&y+y0<5.01||Z>1.86&&Z<5.47&&X>36.5&&X<40.9&&y+y0<4.23;
+            Z>11.95&&Z<29.05&&X>11.45&&X<41.55&&y+y0<5.01||Z>34.73&&Z<38.34&&X>4.2&&X<8.6&&y+y0<4.23;
     const len=(.042+.116*rate)*Math.min(1,.28*Math.hypot(X-player.x,Z-player.z));
     const j=i*6;positions[j]=X;positions[j+1]=under?-10:y+y0;positions[j+2]=Z;
     positions[j+3]=X-gust*len;positions[j+4]=positions[j+1]+len;positions[j+5]=Z;
@@ -68779,7 +69208,7 @@ return climate;})();
 const shorelinePaths=(()=>{
 // Walkable surfaces and short, obstacle-aware point-and-click routes.
 function shorelinePaths(ocean,house,nature,state,resort,marina,cape){
- const obstacles=house.colliders.concat([[29,42.8,-11.3,-6.9]],nature.colliders,resort?.colliders||[],marina?.colliders||[],cape?.furniture||[]);
+ const obstacles=house.colliders.concat([[42.1,55.9,-11.3,-6.9]],nature.colliders,resort?.colliders||[],marina?.colliders||[],cape?.furniture||[]);
  // Keep a sparse x index so the larger coastline stays cheap for every footfall.
  const bands=Array.from({length:70},()=>[]);
  for(const a of obstacles)for(let i=0;i<bands.length;i++){
@@ -70439,7 +70868,7 @@ function start(){
  function marketAction(cmd,index){
   if(!canVisit())return false;
   if(cmd==='shop'||cmd==='viewShop'){
-   frameVisit(market.counter,.77);if(cmd==='shop')chest.openShop();
+   frameVisit(market.counter,.92);if(cmd==='shop')chest.openShop();
    else ui.note('点击小满或柜台，买卖海边好物');return true
   }
   if(cmd==='planted'||cmd==='trees'){
@@ -70523,7 +70952,7 @@ function start(){
   }else if(atRest()&&player.x>2&&player.x<12&&player.z<3&&player.z> -4){
    const feed=['feed',chest.food()?'喂海鸥 ×'+chest.food():'去买海鸥口粮'];data.menu.unshift(feed);if(data.items.length<2)data.items.push(feed)
   }
-  if(player.x>25&&player.x<43&&player.z<6&&player.z> -5){
+  if(Math.abs(player.x-cinema.center[0])<11&&player.z<6&&player.z> -5){
    const film=['cinema','海边观影'];data.menu.unshift(film);if(data.items.length<2)data.items.push(film)
   }
   if(atRest()&&Math.abs(player.x+50)<22&&player.z>23){
@@ -70764,7 +71193,7 @@ function start(){
   const lieDown=()=>{
    if(others.occupied(s.id)){ui.note('座位已被占用');return}
    seat=s;posture=angler?'angler':bench?'chair':'sun';shift={start:t,from:player.clone(),to:s,leaving:false};
-   const screen=s.kind==='chair'&&s.x>=20;
+   const screen=s.kind==='chair'&&s.id>=48;
    if(posture==='sun'){
     viewing=null;ui.perspective('first');zoom=0;
     ui.note('拖动画面环顾四周 · 点起身离开')
@@ -70973,8 +71402,8 @@ function start(){
   if(a==='feed')return chest.food()?chest.handle('use:food'):marketAction('shop');
   if(a==='cinema'){
    if(!canVisit())return;
-   const here=seat?.kind==='chair'&&player.x>20&&player.z<6;
-   if(!here)teleport([35.88,-1.46,1.59,0,.29,'stand']);
+   const here=seat?.kind==='chair'&&seat.id>=48&&player.z<6;
+   if(!here)teleport([cinema.center[0],-1.46,1.59,0,.29,'stand']);
    else {yawGoal=Math.atan2(cinema.center[0]-player.x,player.z-cinema.center[1]);pitchGoal=.19}
    frameVisit(null,here?0:.627);
    mail.remember('movie');ui.note('海边放映 · '+cinema.title(clock.now()));return
@@ -71490,7 +71919,7 @@ function start(){
   }
   fx.guide(route,player,t);
   fx.gesture('self',avatar,motion,player,t,true);
-  const filmWidth=posture==='sun'&&seat?.kind==='chair'&&player.x>=20?.46:0;
+  const filmWidth=posture==='sun'&&seat?.kind==='chair'&&seat.id>=48?.46:0;
   const lens=filmWidth?Math.max(fov,Math.min(110,Math.atan(filmWidth/camera.aspect)*360/Math.PI)):viewing&&framing?Math.max(fov,Math.min(124,Math.atan(framing/camera.aspect)*360/Math.PI)):fov;
   if(Math.abs(lens-zoom-camera.fov)>.012){camera.fov+=(lens-zoom-camera.fov)*(viewing?1:a);camera.updateProjectionMatrix()}
   camera.updateMatrixWorld();
@@ -71522,7 +71951,7 @@ function start(){
   if(seat?.kind==='fishing')return '钓位 · '+seat.name;
   if(path.pier(x,z)&&z<-14)return '海上钓台';
   if(seat)return seat.kind==='mat'?'沙垫日光浴':'躺椅日光浴';
-  if(Math.abs(x-35.88)<6.8&&z<.75)return '海边影院';
+  if(Math.abs(x-cinema.center[0])<11&&z<6)return '海边影院';
   if(x>9.2&&z>-3&&z<7)return '东岸伞滩';
   if(Math.hypot(x-5.54,z+4.28)<2.58)return '东岸潮池';
   if(posture==='chair'&&z>11.6)return '窗前书桌';
