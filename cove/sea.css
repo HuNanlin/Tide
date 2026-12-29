@@ -930,3 +930,28 @@ footer nav button span{padding:0;line-height:16px}
 .warFX.simple .warRay path[pathLength]{stroke-dasharray:none}
 .warFX.simple .warRay path:first-child{opacity:.12}
 @media(max-width:490px){.warHead .warNav{gap:2px}.warHead .warNav .lbtn{font-size:11px;padding:3px 1px;white-space:nowrap}}
+
+#filmbar{position:absolute;top:max(84px,10vh);left:50%;transform:translateX(-50%);display:flex;align-items:center;white-space:nowrap;pointer-events:auto;z-index:5;background:#082f39eb;border:1px solid #ffe6b853;color:#ffe2a8;border-radius:22px;font-size:13px;box-shadow:0 5px 18px #09293930}
+#filmbar summary,#filmbar button{padding:9px 15px;cursor:pointer}
+#filmbar button{border-left:1px solid #ffedbd48;color:#dcf5ec}
+#filmbar button:disabled{display:none}
+#filmbar article{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(332px,91vw);border-radius:18px;padding:16px 19px;color:#f8f3d7;background:#0c303aFA;white-space:normal;max-height:calc(100dvh - 145px);overflow:auto;box-shadow:0 12px 42px #09283866}
+#filmbar article strong{font-size:18px;letter-spacing:2px}
+#filmbar article p{margin:6px 0 12px;color:#acd2cd;font-size:12px}
+#filmbar ol{margin:0;padding:0}
+#filmbar li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;padding:9px;border-radius:8px;font-variant-numeric:tabular-nums}
+#filmbar li:not(.current) span:last-child{color:#a8d2d0}
+#filmbar li.current{background:#fcd595;color:#163738;font-weight:700}
+#filmview{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;overflow:hidden;padding:max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom));background:#05191f;color:#fff2d2;border:0}
+#filmview[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:5px}
+#filmview div{display:flex;align-items:center;gap:8px;width:min(100%,560px);font-size:14px}
+#filmview strong{margin-right:auto}
+#filmview button{background:#17414a;border-radius:18px;padding:9px 14px}
+#filmview section{width:100%;height:100%;display:grid;place-items:center;overflow:hidden;grid-template-rows:minmax(0,1fr)}
+#filmview video{display:block;width:100%;height:100%;object-fit:contain;min-height:0}
+#filmview small{color:#bbd6cc;line-height:1.6;font-variant-numeric:tabular-nums}
+#ui:has(#panel:not([hidden])) #filmbar,#ui:has(#atlas[aria-expanded=true]) #filmbar{display:none}
+@media(max-width:740px),(max-height:540px){#filmbar{font-size:11px;top:68px}#filmbar summary,#filmbar button{padding:9px 10px}}
+@media(max-width:510px){#filmbar{top:110px}#filmbar article{max-height:calc(100dvh - 162px)}}
+
+#ui:has(#filmbar:not([hidden])) #atlas[aria-expanded=false] #atlasChart{display:none}

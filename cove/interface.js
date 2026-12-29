@@ -69,7 +69,7 @@ export function hud(options,action,solo=false){
   const rows=upcoming.map(e=>'<div><time>'+((now+28800000)/86400000%1+(e.start-now)/86400000>=1?'明日 ':'')+time(e.start)+'</time><b>'+e.title+'</b><small>'+e.place+'</small></div>').join('');
   return '<h2>海湾公告</h2><div class="showtime"><b>'+headline+'</b><div><small>距'+(current?'下一场「'+next.title+'」':'开场')+'</small><time id="eta">'+remaining(next.start-now)+'</time></div></div>'+
    '<button class="choice" data-action="nightWalk">海湾莲灯会　20:00–21:00 ›</button><p>每天晚上，岛民们在海边聚集。和他们聊聊，或点水面放一盏莲灯。</p>'+
-   '<button class="choice" data-action="cinema">海边影院　免费入场 ›</button><p>全天免费连映两部 1895 年的法国公版默片《海水浴》和《铁匠》。走近银幕就能看，18:58 放映队搭灯架，19:00 亮灯开夜场。</p>'+
+   '<button class="choice" data-action="cinema">海边影院　免费入场 ›</button><p>《工位动一动》晴川原声版，8 期连映，每期 90 秒。入座或点银幕可放大观看。每天 19:00 从第 1 期开始，12 分钟一轮。</p>'+
    '<h3>场次 · 北京时间</h3><div class="lineup">'+rows+'</div>'+
    grid([['watchshow','直达现场'],['board','走到公告牌']],'',true);
  }

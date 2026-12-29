@@ -336,6 +336,30 @@ function serveStatic(req, res, pathname){
   if (rel === '/island') rel = '/index.html';
   // /beach => 沙滩版（同一台服务器，同一批玩家）
   if (rel === '/beach' || rel === '/beach/') rel = '/beach/index.html';
+  // Seek to the room clock without reading a whole film into server memory.
+  if(/^\/films\/move0[1-8]-(?:720|1080)\.mp4$/.test(rel)){
+    const file=path.join(ROOT,rel);
+    fs.stat(file,(err,stat)=>{
+      if(err||!stat.isFile()||!stat.size)return res.writeHead(404).end();
+      const size=stat.size, range=req.headers.range;
+      const headers={'Content-Type':'video/mp4','Accept-Ranges':'bytes','Cache-Control':'public, max-age=3600'};
+      let start=0,end=size-1;
+      if(range){
+        const m=/^bytes=(\d*)-(\d*)$/.exec(range);
+        if(!m||(!m[1]&&!m[2]))return res.writeHead(416,{'Content-Range':'bytes */'+size}).end();
+        start=m[1]?Number(m[1]):Math.max(0,size-Number(m[2]));
+        if(m[1]&&m[2])end=Math.min(end,Number(m[2]));
+        if(start>end)return res.writeHead(416,{'Content-Range':'bytes */'+size}).end();
+        headers['Content-Range']='bytes '+start+'-'+end+'/'+size
+      }
+      res.writeHead(range?206:200,{...headers,'Content-Length':end-start+1});
+      if(req.method==='HEAD')return res.end();
+      const stream=fs.createReadStream(file,{start,end});
+      res.once('close',()=>stream.destroy());
+      stream.on('error',()=>res.destroy()).pipe(res)
+    });
+    return
+  }
   // Serve only game assets. Private state, tools and local archives stay private.
   if(!/^\/(?:cove\/(?:index\.html|sea\.css|[a-z]+\.js|(?:calendar|games|tables|party)\.mjs)|vendor\/three\.module\.js|beach\/(?:index\.html|app\.js|scene\.js)|index\.html|app\.js|style\.css|Tide\.html)$/.test(rel)){
     res.writeHead(403).end('forbidden');return;

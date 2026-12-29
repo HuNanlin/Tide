@@ -1,12 +1,7 @@
-// Local public-domain silent prints. Frames 0–832 and 833–1927, 24 fps.
+import {projector} from './projector.js';
 export function beachCinema(T,scene,ocean,avatar,register){
- const films=[['海水浴','Baignade_en_mer.webm'],['铁匠','Les_Forgerons_(1895).webm']];
+ const deck=projector(),{clock,films,fmt}=deck;
  const {sin,cos,PI}=Math,clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
- const clock=now=>{
-  const s=(now/1000+28800)%86400,age=(s-68400+86400)%86400;
-  const seek=age%(1928/24);
-  return {age,open:age<39600,setup:s>=68280&&s<68400,progress:(s-68280)/120,slot:Number(seek>=833/24),seek}
- };
  const root=new T.Group(),rig=new T.Group(),drape=new T.Group(),lights=new T.Group();
  scene.add(root);root.add(rig,lights);rig.add(drape);
  const X=49,Z=-9.5,Y=.88;
@@ -36,15 +31,15 @@ export function beachCinema(T,scene,ocean,avatar,register){
    const y=.28+k*.468;item(lights,bulb,lit,s*3.19,y,.115)
   }
  }
- beam(rig,0,4.86,0,6.72,.15,.16);
- beam(rig,0,.56,0,6.27,.12,.12,gold);
+ beam(rig,0,4.51,0,6.72,.15,.16);
+ beam(rig,0,.83,0,6.27,.12,.12,gold);
  for(let k=-14;k<=14;k++)item(lights,bulb,lit,k*.22,4.96+.21*(k/14)**2,.11);
  drape.position.set(0,4.77,.09);
- beam(drape,0,-2.1,0,6.18,4.2,.06,ink);
- const canvas=document.createElement('canvas');canvas.width=900;canvas.height=600;
+ beam(drape,0,-2.1,0,6.18,3.56,.06,ink);
+ const canvas=document.createElement('canvas');canvas.width=960;canvas.height=540;
  const c=canvas.getContext('2d'),map=new T.CanvasTexture(canvas);
  map.colorSpace=T.SRGBColorSpace;map.generateMipmaps=false;map.minFilter=T.LinearFilter;
- const screen=item(drape,new T.PlaneGeometry(6,4),new T.MeshBasicMaterial({map,toneMapped:false}),0,-2.1,.04);
+ const screen=item(drape,new T.PlaneGeometry(6,3.375),new T.MeshBasicMaterial({map,toneMapped:false}),0,-2.1,.04);
  register(screen,'cinema');
  const light=new T.PointLight(0xffbd78,8,7,2);light.position.set(0,3.6,1);lights.add(light);
  // The screen is permanent. A telescoping lighting bridge is installed at dusk.
@@ -76,8 +71,8 @@ export function beachCinema(T,scene,ocean,avatar,register){
   c.fillStyle=color;c.textAlign='center';c.font='bold '+size+'px Microsoft YaHei, sans-serif';c.fillText(txt,x,y)
  }
  function disc(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
- // A separate original silent short during changes and network interruptions.
- function short(sec,reason){
+ function bay(sec){
+  c.save();c.scale(960/900,.9);
   const u=sec%75,p=u/75,horizon=332,moon=92+Math.sin(p*PI)*32;
   const sky=c.createLinearGradient(0,0,0,410);
   sky.addColorStop(0,'#0b1a40');sky.addColorStop(.58,'#335587');sky.addColorStop(1,'#ee9364');
@@ -111,87 +106,155 @@ export function beachCinema(T,scene,ocean,avatar,register){
    const x=boat-34*i+20*sin(u*.4),y=114+26*i+24*sin(u*.35+i),wing=10*sin(u*4+i);
    c.strokeStyle='#fef4d6';c.lineWidth=3;c.beginPath();c.moveTo(x-12,y-wing);c.lineTo(x,y);c.lineTo(x+12,y-wing);c.stroke()
   }
-  if(u<10)label('归 帆',450,246,66);
-  label(u<10?'浅湾原创默片':u<31?'天黑之前，小船丢了回家的航线。':u<57?'每隔几秒，海面就亮起一道光。':'循着那束光，它终于找到了港湾。',450,517,26);
-  label(reason,450,570,19,'#bfdcdb')
+  c.restore()
  }
- const video=document.createElement('video');
- video.muted=video.defaultMuted=video.playsInline=video.loop=true;
- video.preload='auto';
- let active=false,failed=false,showing=false,loading=false,lastPaint=-1,retry=false,startedAt=0,lastTime=-1;
- let texture;
- function play(){
-  if(!active||!video.src)return;
-  if(Number.isFinite(video.duration)&&video.duration>0)video.currentTime=clock(latest).seek%video.duration;
-  video.play().then(()=>{retry=false}).catch(()=>{if(active)retry=true})
+ // A physical playbill remains readable even when the screen has no print.
+ const board=document.createElement('canvas');board.width=480;board.height=800;
+ const b=board.getContext('2d'),poster=new T.CanvasTexture(board);
+ poster.colorSpace=T.SRGBColorSpace;
+ const stand=new T.Group();root.add(stand);stand.position.set(4.38,0,.96);stand.rotation.y=-.34;
+ for(const side of [-1,1])beam(stand,side*.53,1.46,0,.09,2.92,.12);
+ beam(stand,0,1.8,.06,1.61,2.62,.1,gold);
+ beam(stand,0,3.17,.05,1.8,.12,.37,wood);
+ beam(stand,0,3.09,.21,1.45,.04,.05,lit);
+ const sign=item(stand,new T.PlaneGeometry(1.5,2.5),new T.MeshBasicMaterial({map:poster,toneMapped:false}),0,1.8,.12);
+ register(sign,'cinema');
+ function bill(q){
+  b.fillStyle='#0a3039';b.fillRect(0,0,480,800);
+  b.textAlign='center';
+  function line(str,y,size,col='#ffe3ad'){
+   b.font='bold '+size+'px Microsoft YaHei, sans-serif';b.fillStyle=col;b.fillText(str,240,y)
+  }
+  line('T I D E   /   C I N E M A',52,24);line('工位动一动',123,58,'#fff9e9');
+  line('晴川原声    ·    每期 90 秒',172,27,'#8ed7c9');
+  films.forEach((film,i)=>{
+   const top=201+i*66,playing=film===q.film;
+   b.fillStyle=playing?'#fbd697':i%2?'#123f46':'#15494e';b.fillRect(22,top,436,61);
+   b.fillStyle=playing?'#0c3942':'#e1f6e6';b.font='bold 31px Microsoft YaHei, sans-serif';
+   b.fillText(film.ep,68,top+42);b.fillText(film.name,225,top+42);
+   if(playing){b.font='bold 24px Microsoft YaHei, sans-serif';b.fillText('本场',400,top+40)}
+  });
+  line('下场   '+q.start+'   '+q.next.name,777,26);
+  poster.needsUpdate=true
  }
- video.onloadedmetadata=play;
- video.onerror=()=>{failed=true};
- // A browser that suppresses muted autoplay can resume on the next gesture.
- const resume=()=>{if(active&&retry)play()};
- let latest=0;
- async function prepare(){
-  if(loading||video.src)return;
-  loading=true;
-  try{
-   const {localReel}=await import('./reels.js');
-   video.src=localReel()
-  }catch{failed=true}finally{loading=false}
+ // A stationary illustrated surround keeps vertical footage intact on the wide screen.
+ const sides=document.createElement('canvas');sides.width=1280;sides.height=720;
+ const g=sides.getContext('2d'),surround=new T.CanvasTexture(sides);surround.colorSpace=T.SRGBColorSpace;
+ const backdrop=item(drape,new T.PlaneGeometry(6,3.375),new T.MeshBasicMaterial({map:surround,toneMapped:false}),0,-2.1,.035);
+ backdrop.visible=false;register(backdrop,'cinema');
+ function panels(q){
+  const grad=g.createLinearGradient(0,0,0,720);
+  grad.addColorStop(0,'#102e43');grad.addColorStop(.68,'#146069');grad.addColorStop(1,'#15394a');
+  g.fillStyle=grad;g.fillRect(0,0,1280,720);
+  g.fillStyle='#ffcf85';g.beginPath();g.arc(1120,580,84,0,PI*2);g.fill();
+  for(let i=0;i<4;i++){
+   g.fillStyle=['#39858a','#286575','#174961','#0b344b'][i];g.beginPath();g.moveTo(0,720);
+   for(let x=0;x<=1280;x+=4)g.lineTo(x,568+37*i+24*sin(x*.009+i*1.2)+18*sin(x*.018-i*.8));
+   g.lineTo(1280,720);g.fill()
+  }
+  g.textAlign='center';
+  function caption(txt,x,y,px,color='#fff3d6'){
+   g.font='bold '+px+'px Microsoft YaHei, sans-serif';g.fillStyle=color;g.fillText(txt,x,y)
+  }
+  caption('T I D E    /    0 1 – 0 8',219,133,27,'#96ded3');
+  caption('工位动一动',219,232,60);
+  caption(q.film.ep,219,393,144,'#ffcf85');caption(q.film.name,219,472,46);
+  caption('下 一 期',1061,178,33,'#96ded3');
+  caption(q.next.name,1061,270,52);
+  caption(q.start,1061,349,42,'#ffcf85');
+  caption('晴川原声  ·  90 秒',1061,428,28);
+  surround.needsUpdate=true
  }
- function update(now,t,dt,player,low=false){
-  latest=now;
-  const {open,setup,progress}=clock(now);
+ const ui=document.getElementById('filmbar'),dialog=document.getElementById('filmview');
+ const info=ui?.querySelector('details'),summary=ui?.querySelector('summary'),audio=ui?.querySelector('button');
+ const media=dialog?.querySelector('section'),soundKey=dialog?.querySelector('button'),rows=[];
+ const enlarged=()=>!!dialog?.open;
+ if(ui){
+  summary.onclick=()=>deck.unlock();
+  soundKey.onclick=audio.onclick=()=>{if(deck.sound())deck.toggle();else{deck.unlock();if(!deck.sound())deck.toggle()}};
+  ui.querySelector('button:last-child').onclick=()=>{
+   info.open=false;deck.unlock();dialog.showModal()
+  };
+  dialog.querySelector('button:last-child').onclick=()=>dialog.close();
+  dialog.onclose=()=>media.replaceChildren();
+  for(const film of films){
+   const row=document.createElement('li');
+   for(const text of [film.ep,film.name,'']){
+    const col=document.createElement('span');col.textContent=text;row.append(col)
+   }
+   info.querySelector('ol').append(row);rows.push(row)
+  }
+  ui.addEventListener('keydown',e=>{if(e.key==='Escape')info.open=false;e.stopPropagation()})
+ }
+ let texture=null,lastPaint='',lastBill='',lastUI='',watching=false;
+ function resetTexture(){
+  screen.material.map=map;screen.scale.set(1,1,1);backdrop.visible=false;
+  if(texture){texture.dispose();texture=null}
+ }
+ function suspend(){deck.stop();resetTexture();media?.replaceChildren();watching=false}
+ function update(now,t,dt,player,low=false,focused=false,volume=1){
+  const distance=Math.hypot(player.x-X,player.z-Z);
+  const near=distance<(watching?30:26)&&!document.hidden;
+  const watch=near&&focused&&distance<22;
+  const q=deck.update(now,near,watch,low,smooth((22-distance)/9)*.8*volume,dt);
+  const {open,setup,progress,film,next}=q;
+  watching=near;
   root.visible=true;
   if(setup)stage(t,dt,progress);
   else{
    if(crew.length)for(const actor of crew.splice(0))actor.dispose();
    bridge.position.z=0;bridge.scale.y=1;bridge.visible=lights.visible=open
   }
-  const distance=Math.hypot(player.x-X,player.z-Z);
-  if(distance<34&&!failed)prepare();
-  const near=distance<(active?30:26)&&!document.hidden;
-  if(near!==active){
-   active=near;startedAt=now;lastTime=-1;
-   if(near){
-    document.addEventListener?.('pointerdown',resume);
-    if(video.readyState>=1)play()
-   }else{
-    document.removeEventListener?.('pointerdown',resume);video.pause();
-    if(texture){texture.dispose();texture=null}
+  const key=film.id+q.start;
+  if(lastBill!==key){bill(q);panels(q);lastBill=key}
+  const status=deck.status(q),v=deck.video();
+  if(ui){
+   ui.hidden=!watch;
+   if(!watch){info.open=false;if(enlarged())dialog.close()}
+   const stamp=key+status+deck.sound();
+   if(watch&&stamp!==lastUI){
+    summary.textContent=film.ep+' '+film.name+' · '+status;
+    for(const button of [audio,soundKey]){
+     button.textContent=deck.sound()?'原声 开':'原声 关';
+     button.setAttribute('aria-pressed',String(deck.sound()))
+    }
+    dialog.querySelector('strong').textContent=film.ep+' · '+film.name;
+    dialog.querySelector('small').textContent='下期  '+q.start+'  '+next.name;
+    let at=now-q.seek*1000;
+    for(let n=0;n<rows.length;n++){
+     const i=(q.slot+n)%rows.length,row=rows[i],sec=Math.round(at/1000+28800)%86400;
+     row.lastChild.textContent=n?fmt(sec/60)+':'+String(sec%60).padStart(2,'0'):'本场';
+     row.classList.toggle('current',n===0);at+=films[i].duration*1000
+    }
+    lastUI=stamp
+   }
+   if(enlarged()){
+    if(v&&media.firstChild!==v)media.replaceChildren(v);
+    if(!v&&media.textContent!==status)media.textContent=status
    }
   }
-  if(near&&video.currentTime!==lastTime){lastTime=video.currentTime;startedAt=now}
-  showing=near&&!failed&&!video.paused&&video.readyState>=2&&now-startedAt<3500;
-  if(showing){
-   if(!texture){
-    texture=new T.VideoTexture(video);texture.colorSpace=T.SRGBColorSpace;
-    texture.generateMipmaps=false;texture.minFilter=T.LinearFilter
+  if(v){
+   if(texture?.image!==v){
+    resetTexture();texture=new T.VideoTexture(v);texture.colorSpace=T.SRGBColorSpace;
+    texture.generateMipmaps=false;texture.minFilter=T.LinearFilter;
+    screen.material.map=texture;backdrop.visible=true;
+    const aspect=v.videoWidth/v.videoHeight/(16/9);
+    screen.scale.set(Math.min(1,aspect),Math.min(1,1/aspect),1)
    }
-   screen.material.map=texture;screen.scale.x=video.videoWidth/video.videoHeight/1.5;
    return
   }
-  screen.material.map=map;screen.scale.x=1;
-  const fallback=near&&(failed||retry||now-startedAt>=3500);
-  const stamp=fallback?Math.floor(now*(low?.012:.024)):near?-2:-3;
+  if(texture)resetTexture();
+  const stamp=key+status+(near?Math.floor(now*(low?.008:.015)):'far');
   if(stamp===lastPaint)return;lastPaint=stamp;
-  if(fallback)short(now/1000,retry?'点一下继续放映':'海湾加映 · 归帆');
-  else{
-   c.fillStyle='#143941';c.fillRect(0,0,900,600);
-   c.strokeStyle='#e3bf7d';c.lineWidth=3;c.strokeRect(30,30,840,540);
-   label('浅 湾 露 天 影 院',450,158,42);label('海水浴   /   铁匠',450,312,72);
-   label('卢米埃尔  ·  1895  ·  法国',450,395,31);
-   label(near?'正在放映':'公版默片连映   ·   免费入场',450,513,25)
-  }
+  bay(now/1000);
+  label('T I D E    /    海 边 放 映',480,72,23);
+  label('工位动一动',480,176,55,'#fff7de');
+  c.fillStyle='#092438dc';c.fillRect(0,443,960,97);
+  label(film.ep+'  '+film.name+'    /    '+(near?status:'点银幕观影'),480,485,26);
+  label('晴川原声    ·    8 期连映',480,521,18,'#a4cacf');
   map.needsUpdate=true
  }
- function title(now){
-  const slot=showing?Number(video.currentTime>=833/24):clock(now).slot;
-  return failed?'归帆':films[slot][0]+' · 1895'
- }
- function soundtrack(now,{x,z}){
-  const {open,setup,slot}=clock(now),distance=Math.hypot(X-x,Z-z);
-  const cue=setup?'setup':!open?'day':showing?['boardwalk','miniature'][slot]:'return';
-  return {cue,angle:Math.atan2(X-x,z-Z),level:smooth((22-distance)/13.9)}
- }
- return {update,title,clock,films,soundtrack,active:()=>root.visible,watching:()=>active,center:[X,Z]}
+ function title(now){const {film}=clock(now);return '工位动一动 '+film.ep+' · '+film.name}
+ return {update,title,clock,films,unlock:deck.unlock,suspend,enlarged,
+  soundtrack:()=>({level:Math.min(1,deck.level()*1.4)}),active:()=>root.visible,focused:()=>!!ui&&!ui.hidden,watching:()=>watching,center:[X,Z]}
 }

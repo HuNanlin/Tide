@@ -318,7 +318,7 @@ function start(){
    const feed=['feed',chest.food()?'喂海鸥 ×'+chest.food():'去买海鸥口粮'];data.menu.unshift(feed);if(data.items.length<2)data.items.push(feed)
   }
   if(Math.abs(player.x-cinema.center[0])<11&&player.z<6&&player.z> -5){
-   const film=['cinema','海边观影'];data.menu.unshift(film);if(data.items.length<2)data.items.push(film)
+   const film=['cinema','海边观影'];data.menu.unshift(film);if(!cinema.focused()&&data.items.length<2)data.items.push(film)
   }
   if(atRest()&&Math.abs(player.x+50)<22&&player.z>23){
    const item=['openGrove','查看种植席位'];data.menu.unshift(item);data.items.unshift(item)
@@ -554,6 +554,7 @@ function start(){
  function restAt(s){
   if(!s||others.occupied(s.id)){ui.note('座位已被占用');return}
   stop();stand();held.clear();
+  if(s.kind==='chair'&&s.id>=48)cinema.unlock();
   const angler=s.kind==='fishing',bench=s.kind==='bench';
   const lieDown=()=>{
    if(others.occupied(s.id)){ui.note('座位已被占用');return}
@@ -767,6 +768,7 @@ function start(){
   if(a==='feed')return chest.food()?chest.handle('use:food'):marketAction('shop');
   if(a==='cinema'){
    if(!canVisit())return;
+   cinema.unlock();
    const here=seat?.kind==='chair'&&seat.id>=48&&player.z<6;
    if(!here)teleport([cinema.center[0],-1.46,1.59,0,.29,'stand']);
    else {yawGoal=Math.atan2(cinema.center[0]-player.x,player.z-cinema.center[1]);pitchGoal=.19}
@@ -1025,7 +1027,7 @@ function start(){
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom-e.deltaY*.026,-6,30);lastSeen=performance.now()},{passive:false});
  const moves=['w','a','s','d','arrowup','arrowleft','arrowdown','arrowright'];
  addEventListener('keydown',e=>{
-  if(ui.$('olWindow').open)return;
+  if(ui.$('olWindow').open||cinema.enlarged())return;
   if(e.target?.id==='spyClue'){
    if(e.key==='Enter'&&!e.isComposing&&!e.repeat){e.preventDefault();lounge.handle('tell')}
    if(e.key==='Escape')e.target.blur();
@@ -1363,7 +1365,9 @@ function start(){
   state.ritual=mode==='ritual'?motion:null;
   state.deskOccupied=!!deskSpot()||others.occupied(37);
   state.teaStart=tasks.tea?.start||0;state.incense=!!tasks.incense&&tasks.incense.end>now;
-  neighbors.update(roomNow,t,dt,env,player,camera.position);chest.tick();market.update(t,dt,env,player,memorial.plants(),roomNow);cinema.update(roomNow,t,dt,player,env.low);ocean.update(t,env);house.update(t,env,state);pier.update(t,env,state);beachClub.update(t,cinema.active(),env);
+  neighbors.update(roomNow,t,dt,env,player,camera.position);chest.tick();market.update(t,dt,env,player,memorial.plants(),roomNow);cinema.update(roomNow,t,dt,player,env.low,
+   (seat?.kind==='chair'&&seat.id>=48&&player.z<6)||!!(viewing&&Math.abs(player.x-49)<10&&player.z<6),
+   {soft:.43,normal:1,full:1.6}[options.volume]);ocean.update(t,env);house.update(t,env,state);pier.update(t,env,state);beachClub.update(t,cinema.active(),env);
   const desk=deskSpot();
   for(let i=1;i<desks.length;i++){
    const d=desks[i];d.chair.visible=d===desk||others.occupied(d.id);
@@ -1374,7 +1378,7 @@ function start(){
    lastUi=t;ui.view(sky.clock,place(),sky.label+' · '+ocean.phase,sky.symbol,mode,quiet?'':message(now),posture==='stand'?'坐下':'起身',atDesk());
    ui.context(nearby());
    const indoor=inside(player);
-   soundscape.set(t,indoor,false,house.windowOpenness(player.x,player.z),state.door,player,yaw,env.rain,ocean,{soft:.43,normal:1,full:1.6}[options.volume],cinema.soundtrack(roomNow,player));
+   soundscape.set(t,indoor,false,house.windowOpenness(player.x,player.z),state.door,player,yaw,env.rain,ocean,{soft:.43,normal:1,full:1.6}[options.volume],cinema.soundtrack());
   }
   if((t-lastMove<.2||motion||arrival||ui.page)&&!cursor.pending){
    ui.hover('',0,0);canvas.classList.remove('hit');
@@ -1383,7 +1387,7 @@ function start(){
    const hit=mode||shift||arrival?null:pick(cursor.x,cursor.y);
    if(hit?.tag==='discovery'||hit?.tag==='postmark'&&!hit.item.userData.mail.startsWith('friend')){ui.hover('',0,0);canvas.classList.remove('hit')}else ui.hover(hit?.tag,cursor.x,cursor.y,local.label(hit?.tag,now));canvas.classList.toggle('hit',!!hit&&hit.tag!=='discovery'&&(hit.tag!=='postmark'||hit.item.userData.mail.startsWith('friend')));cursor.pending=false;
   }
-  renderer.render(scene,camera);
+  if(!cinema.enlarged())renderer.render(scene,camera);
   if(snapshot){snap();snapshot=false}
   if(!loaded){loaded=true;ui.ready();if(firstVisit)write('cove.arrived',1)}
   if(options.quality==='auto'&&!quiet&&!idle&&t>2&&scale>.67&&elapsed<250){
@@ -1396,6 +1400,7 @@ function start(){
   frameHandle=requestAnimationFrame(frame);
  }
  document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)cinema.suspend();
   cancelAnimationFrame(frameHandle);held.clear();soundscape.set(t,false,document.hidden);
   if(!document.hidden){clock.refresh();lastT=lastSeen=performance.now();lastUi=-1;frameHandle=requestAnimationFrame(frame)}
  });

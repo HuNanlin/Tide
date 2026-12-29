@@ -1,6 +1,5 @@
 import {repertoire} from './repertoire.js';
-// All sound is local. The water, stereo image, framing and silent-picture
-// accompaniment are mixed continuously against the player's position.
+// The film carries its own mix. Only duck the bay sounds here.
 export function shorelineAudio(){
  const clamp=x=>Math.max(0,Math.min(1,x)),hz=n=>440*2**((n-69)/12);
  const program=repertoire(),memory='tide.sound.',wanted={waves:true,music:true};
@@ -17,19 +16,19 @@ export function shorelineAudio(){
   const output=ac.createDynamicsCompressor();
   output.threshold.value=-11;output.knee.value=10;output.ratio.value=4;
   output.attack.value=.005;output.release.value=.3;output.connect(ac.destination);
-  const master=fader(output),music=fader(master),movie=fader(master),waves=fader(master);
+  const master=fader(output),music=fader(master),waves=fader(master);
   function pan(bus,value){
    if(!ac.createStereoPanner)return bus;
    const p=ac.createStereoPanner();p.pan.value=value;p.connect(bus);return p
   }
-  const surf=pan(waves,0),keys=pan(filter(music,'lowpass',2750),-.13),strings=pan(filter(music,'lowpass',2050),.12),screen=pan(movie,0);
+  const surf=pan(waves,0),keys=pan(filter(music,'lowpass',2750),-.13),strings=pan(filter(music,'lowpass',2050),.12);
   function filter(bus,type,freq,q=.58){
    const f=ac.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;f.connect(bus);return f
   }
   // A short asymmetric room tail gives space between the two acoustic voices.
-  for(const [bus,lag,side] of [[keys,.107,.4],[strings,.149,-.45],[screen,.086,.35]]){
+  for(const [bus,lag,side] of [[keys,.107,.4],[strings,.149,-.45]]){
    const d=ac.createDelay(.2);d.delayTime.value=lag;
-   const tap=fader(pan(bus===screen?movie:music,side),.065);
+   const tap=fader(pan(music,side),.065);
    bus.connect(d);d.connect(filter(tap,'lowpass',2400));
    d.connect(fader(d,.14))
   }
@@ -96,23 +95,9 @@ export function shorelineAudio(){
    g.gain.setValueAtTime(.00001,t);g.gain.linearRampToValueAtTime(.12,t+.017);
    g.gain.exponentialRampToValueAtTime(.0001,t+.19);step.start(t,1,.2)
   }
-  function pulse(at,strong,metal){
-   const p=ac.createBufferSource(),g=fader(screen);
-   p.buffer=white;p.connect(filter(g,'bandpass',metal?1800:540,1.34));
-   g.gain.setValueAtTime(strong?.041:.022,at);
-   g.gain.exponentialRampToValueAtTime(.00001,at+.047);
-   p.start(at,.024);p.stop(at+.05)
-  }
-  return {ac,master,music,movie,waves,keys,strings,screen,surf,roller,foam,depth,air,key,violin,pulse,voice,fader,land}
+  return {ac,master,music,waves,keys,strings,surf,roller,foam,depth,air,key,violin,voice,fader,land}
  }
- // Original silent-film accompaniment, separate from the classical playlist.
- const harbor=[
-  [43,50,59,62,69],[42,50,57,62,66],[40,47,55,62,67],[36,43,52,59,62],
-  [45,52,60,64,67],[47,54,57,62,66],[36,43,52,55,62],[38,45,54,60,64],
-  [43,50,57,59,66],[45,52,55,60,64],[47,54,57,62,69],[40,47,55,59,66],
-  [36,43,55,59,64],[35,42,54,57,62],[38,45,55,60,64],[43,50,55,59,62]
- ];
- let track=6,phrase,filmNext=0,filmBeat=0,scene='';
+ let track=6,phrase;
  function skip(index){
   if(phrase){
    for(const bus of [phrase.keys,phrase.strings])target(bus.gain,0,audio.ac.currentTime,.045);
@@ -121,7 +106,7 @@ export function shorelineAudio(){
   track=Number.isInteger(index)&&program[index]?index:(track+1)%program.length;
   return program[track].title
  }
- function score(a,now,film,indoor,reach){
+ function score(a,now,indoor,reach){
   if(phrase&&now>=phrase.start+program[track].duration)skip();
   if(!phrase)phrase={start:now+.055,index:0,prev:0,keys:a.fader(a.keys,1),strings:a.fader(a.strings,1)};
   const p=phrase,notes=program[track].notes;
@@ -134,26 +119,6 @@ export function shorelineAudio(){
    if(bow){
     a.violin(p.strings,t,n,duration+.064,v*(indoor?.68:1-.2*reach),p.prev);p.prev=n
    }else a.key(p.keys,t,n,v*(indoor?.97:1-.13*reach),Math.min(3.85,(indoor?1:.7)+duration*1.14))
-  }
-  if(!film?.level){scene='';return}
-  if(scene!==film.cue){
-   scene=film.cue;filmNext=now+.05;filmBeat=0
-  }
-  if(filmNext<now)filmNext=now+.04;
-  const rail=scene==='express'||scene==='miniature',light=scene==='boardwalk'||scene==='miniature',drift=scene==='return';
-  const pace=rail?.213:light?.253:drift?.436:.349;
-  const chords=rail?[[40,47,55,59,64],[38,45,54,57,66],[36,43,52,59,67],[35,42,51,57,63]]:light?[[41,48,57,60,65],[38,45,53,60,65],[43,50,58,62,67],[36,43,52,58,64]]:harbor;
-  while(filmNext<now+.78){
-   const b=Math.floor(filmBeat/8),i=filmBeat%8,c=chords[b%chords.length],when=filmNext;
-   if(i===0||i===4)a.key(a.screen,when,c[i===4?1:0],.103,rail?1.04:1.96);
-   const j=(rail?[4,2,-1,3,4,-1,2,3]:light?[-1,3,2,4,-1,3,4,2]:[2,-1,3,4,-1,3,2,-1])[i];
-   if(j>=0)a.key(a.screen,when+(i%2?.014:0),c[j]+(b%4===2||i===3?12:0),.082,light?1.01:1.91);
-   if(rail||light||scene==='setup')a.pulse(when,i%4===0,scene!=='setup'&&i%2===1);
-   if(drift&&i===0&&b%4===1){
-    a.voice(a.screen,when,67,.036,null,3.3,.07,.041);
-    a.voice(a.screen,when+.22,74,.024,null,2.3,.11,.018)
-   }
-   filmBeat++;filmNext+=pace
   }
  }
  function activate(){
@@ -192,7 +157,7 @@ export function shorelineAudio(){
     if(!running)target(audio.master.gain,0,now,.028);
     if(!wanted.waves)target(audio.waves.gain,0,now,.065);
     if(!wanted.music){
-     target(audio.music.gain,0,now,.065);target(audio.movie.gain,0,now,.065);scene=''
+     target(audio.music.gain,0,now,.065);
     }
    }
    try{for(const key of ['waves','music'])localStorage.setItem(memory+key,wanted[key]?'1':'0')}catch{}
@@ -217,7 +182,7 @@ export function shorelineAudio(){
    const incoming=clamp(.52+.4*(ocean.shore(x,t)-coast-ocean.tide));
    const crest=clamp(.39+.53*incoming+.19*Math.sin(t*.82)+.093*Math.sin(t*1.18));
    const transmit=indoor?.44+.56*open:1,brightness=indoor?.45+.55*open:1;
-   const near=wanted.music?clamp(film?.level||0):0;
+   const near=clamp(film?.level||0);
    target(a.master.gain,Math.min(1.7,volume),now,.107);
    if(wanted.waves)target(a.waves.gain,(.43+.65*reach)*transmit*(1-.56*near),now);
    target(a.roller.gain,.128+.174*crest,now,.24);
@@ -229,10 +194,8 @@ export function shorelineAudio(){
     target(a.surf.pan,(indoor?.46:.21)*Math.sin(side-yaw),now)
    }
    if(!wanted.music)return;
-   if(a.screen.pan&&film)target(a.screen.pan,.62*Math.sin(film.angle-yaw),now);
    target(a.music.gain,(1-near)**3*(indoor?1.14:1),now,.36);
-   target(a.movie.gain,1.43*near*near,now,.38);
-   score(a,now,film,indoor,reach)
+   score(a,now,indoor,reach)
   }
  }
 }
