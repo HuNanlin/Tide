@@ -242,7 +242,9 @@ export function createNature(T, scene, ocean, register) {
         const coastal=.12*cos(17*u+phase)+.065*sin(39*u+phase*.62)+.15*sin(5*u+phase);
         const dist=range+span*(w-.5+coastal+channel*.022);
         const y=peak*crest*Math.pow(toe,.78)-.34;
-        const x=dist*sin(theta),z=-dist*cos(theta);
+        // The eastern headland and the tree samples anchored to it must stay
+        // outside both the last cinema seat and the trailing camera.
+        const x=dist*sin(theta)+(start>0&&range<80?22:0),z=-dist*cos(theta);
         const tint=mixColor(0x6c6656,0x314435,smooth(.38,1.12,y));
         tint.lerp(color(0x627e89),.78*smooth(30,145,dist));
         tint.multiplyScalar(.89+.12*channel+r(-.055,.055)+.12*toe);
@@ -851,12 +853,12 @@ export function createNature(T, scene, ocean, register) {
     }
     const priorGrove=seed;
     for(let i=0;i<38;i++)tree(-74+i*3.59,49+2*sin(i*1.7),4.4+2.1*cos(i*5.3),.12*sin(i),false);
-    for(let i=0;i<10;i++)tree(-60+11*cos(i*1.7),5+i*1.85,4.3+sin(i*3.6),.12*sin(i),false);
+    for(let i=0;i<10;i++)tree(i===7?-58.7:i===8?-56.85:-60+11*cos(i*1.7),5+i*1.85,4.3+sin(i*3.6),.12*sin(i),false);
     seed=86943;
     // Taper the windward pines into broken stands. Keep the path and
     // panorama clear on the seaward side of the lantern gallery.
     for(const a of [[-30.5,7.15,4.6,.08],[-33.38,5.7,6.8,.13],[-35.9,8.54,5.8,.08],[-27.3,10.86,3.73,.12],
-      [-45.4,5.8,4.12,.16],[-48.96,3.9,4.5,.17],[-46.45,13.38,4.92,.12],[-48.5,15.1,6.82,.09],
+      [-45.4,5.8,4.12,.16],[-48.96,3.9,4.5,.17],[-46.45,13.38,4.92,.12],[-44.2,15.1,6.82,.09],
       [-35.7,16.9,6.5,.1],[-38.7,16.44,5.1,.12],[-23.4,14.7,5.1,.06],[-27.4,18.28,4.53,.11]])tree(...a,false);
     seed=priorGrove;
     // Scattered glossy understory shrubs under the tree canopies.

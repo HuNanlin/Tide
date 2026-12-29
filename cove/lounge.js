@@ -135,6 +135,11 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
  }
  const seconds=r=>Math.max(0,Math.ceil((r.until-now())/1000))+' s';
  const time=r=>'<time id="turnTime">'+seconds(r)+'</time>';
+ let guesses={},fullEffects=!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ try{
+  const saved=localStorage.getItem('tide.war.effects');
+  if(saved!==null)fullEffects=saved==='full'
+ }catch{}
  let beaconPick='',quickBeacon=false,capacity=5;
  function pickBeaconRoom(){
   if(!data||data.table)return;
@@ -257,14 +262,18 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
  }
  function observe(r,prev){
   const playing=r?.round>0;
-  if(prev?.serial!==r?.serial||prev?.round!==r?.round)seenWins.clear();
+  if(prev?.serial!==r?.serial||prev?.round!==r?.round||prev?.mine!==r?.mine){
+   seenWins.clear();guesses={}
+  }
+  if(r?.game?.kind==='beacon')r.game.sides.forEach((side,i)=>{if(side!=null)delete guesses[i]});
   if(r?.rev!==prev?.rev||r?.serial!==prev?.serial)club.showGame?.(r,artwork);
   if(!playing&&prev?.round){live=false;seatPlayers(null)}
   if(playing&&(!prev?.round||prev.round!==r.round||prev.serial!==r.serial||r.members.some((m,i)=>m.id!==prev.members[i]?.id)))seatPlayers(r);
   const g=r?.game,e=g?.events?.at(-1);
   if(!playing||r.serial!==prev?.serial||r.round!==prev?.round)silenceFog();
   else if(g?.kind==='beacon'&&prev.game?.kind==='beacon'&&prev.status==='playing'){
-   for(const call of g.calls??[])if(call.step>prev.game.steps)sayFog(call.card)
+   for(const call of g.calls??[])if(call.step>prev.game.steps)sayFog(call.card);
+   if(ui.page==='club')warTable.animate(ui.$('panel'),g.effects?.filter(e=>e.step>prev.game.steps)??[],fullEffects)
   }
   if(g?.kind==='mahjong'&&prev?.status==='playing'&&r.status!=='playing'&&g.winners.length<3)speak(34,0);
   if(!playing||prev?.round!==r.round){drawer='';heard='';lastCue=0}
@@ -465,7 +474,7 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
    if(r.status==='waiting')content=waiting(r,host);
    else if(r.status!=='playing')content=results(r,host)+(g.events?.length?'<details id="clubRules"><summary>本局牌谱</summary>'+g.events.map(e=>'<div>'+safe(r.members[e.seat].name)+' '+e.action+' '+tile(e.tile)+fanText(e)+'</div>').join('')+'</details>':'');
    else if(g.kind==='mahjong'){if(!ask)return mahjong(r)}
-   else if(g.kind==='beacon'){if(!ask)return warTable(r,{rules,btn,time,bubble,safe,guide,voices,picker,drawer,voiceName:voice&&sound?narrators[speaker]:'关',focus:beaconPick,feedback})}
+   else if(g.kind==='beacon'){if(!ask)return warTable(r,{guesses,fullEffects,rules,btn,time,bubble,safe,guide,voices,picker,drawer,voiceName:voice&&sound?narrators[speaker]:'关',focus:beaconPick,feedback})}
    else content=guests(r)+'<div class="turnLabel">'+(mine?'轮到你':safe(r.members[g.turn].name)+' 思考中')+'　'+g.notice+time(r)+'</div>'+
     (g.choices?partyTable(g,r.mine):g.board?board(g,mine,r.mine===1):hand(g,mine))+
     '<details id="clubRules"><summary>规则与计时</summary>'+guide(r.kind)+'<p>超时由陪练代走一步。'+(g.kind==='landlord'?'只比较点数，花色仅作装饰。':'')+'</p></details>';
@@ -481,6 +490,19 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
   const [k,arg]=cmd.split(':'),i=+arg,r=data?.table,g=r?.game;
   feedback='';
   if(g?.kind==='beacon')unlock();
+  if(k==='effects'&&g?.kind==='beacon'){
+   fullEffects=!fullEffects;
+   try{localStorage.setItem('tide.war.effects',fullEffects?'full':'simple')}catch{}
+   return refresh()
+  }
+  if(k==='guess'&&g?.kind==='beacon'){
+   const seat=Number(drawer.slice(4));
+   if(/^seat[0-7]$/.test(drawer)&&seat!==r.mine&&g.sides[seat]===null){
+    if(['护','叛','谍','疑'].includes(arg))guesses[seat]=arg;
+    else delete guesses[seat]
+   }
+   drawer='';return refresh()
+  }
   if(k==='quick'&&!r){pickBeaconRoom();return refresh()}
   if(k==='focus'&&g?.kind==='beacon'&&canPlay(r)){
    beaconPick=arg==='clear'||beaconPick===arg?'':arg;return refresh()

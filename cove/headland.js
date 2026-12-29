@@ -454,7 +454,7 @@ export function headland(T,scene,ocean,register){
    jewel(top,.102,0xffbc72,.116);
    prev=top;
   }
-  for(const z of [22.2,25.9,29.6]){const next=mast(side*4.16,z,3.32);strand(prev,next,.25,.38,1);prev=next}
+  for(const z of [22.2,25.9,29.6]){const next=mast(side>0&&z===29.6?3.16:side*4.16,z,3.32);strand(prev,next,.25,.38,1);prev=next}
   strand(prev,a,.256,.32,1);
   for(const [i,z] of [6.57,10.13,13.64,17.21,19.74,22.43,25.05,27.38,30.68,33.7,36.8,39.2].entries()){
    const x=i<4?side*7.055+shift:i===4?side*4.39:side*3.81;
@@ -722,8 +722,9 @@ export function headland(T,scene,ocean,register){
   if(x< -8&&z<10.74+.65*cos(.72*x)||x< -13.54+.76*sin(.63*z))continue;
   if(x> -5.25&&x<5.75&&z>6.28&&z<17.95||x> -2.55&&x<1.31&&z<6.7)continue;
   if(z<1.92+.47*cos(1.22*x)||x>6.84&&z<6.57+.14*cos(x*.7))continue;
+  if(abs(x-49)<1.38&&z<11.6)continue;
   if(z>=21.72&&z<38.82&&x>25.45||z>6.32&&z<=21.72&&abs(x-38)<2.05)continue;
-  if(abs(x)<4.4&&z>=32.23&&z<=40.53||abs(x)<1.35&&z>17.52&&z<33)continue;
+  if(x>2.2&&x<10.3&&z>28.2&&z<39.5||abs(x)<4.4&&z>=32.23&&z<=40.53||abs(x)<1.35&&z>17.52&&z<33)continue;
   if(abs(abs(x)-6.31)<.83&&z<19.1||z<4.11&&abs(x)<5.77)continue;
   const drift=.45*sin(x*.74+z*.42)+.36*cos(z*1.14-x*.18);
   const band=.42*z+.27*x+.61*sin(.62*x+.36*z)+.34*cos(.76*z-.32*x);

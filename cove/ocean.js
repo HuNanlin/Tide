@@ -27,7 +27,7 @@ function ground(x,z) {
   else if(z<6.6) y=1.15+(z-4.2)*(.09/2.4);
   else y=1.24 + Math.pow(max(0,z-47),1.35)*.029;
   // The east beach slopes gently to a level arcade and flower field.
-  const beach=fade(7.7,10,x)*(1-fade(42,55,x))*(1-fade(6.4,11,z));
+  const beach=fade(7.7,10,x)*(1-fade(61,68,x))*(1-fade(6.4,11,z));
   if(beach && d>1 && z<.8){
     const f=fade(1,.8-edge,d);
     y+=beach*(.15+.75*(d-1)/(-.2-edge)+detail*.25*(1-f)-y)*fade(1,1.8,d);
@@ -39,11 +39,11 @@ function ground(x,z) {
     y+=(bed-y)*(1-fade(1.03,1.39,q));
   }
   // Cottage, picnic clearing and games hall share one level lawn.
-  const shop=fade(34.8,36,x)*(1-fade(42.35,45,x))*fade(-1.8,-.15,z)*(1-fade(6.45,7.75,z));
-  if(shop===1)return 1.15;
+  const sandDeck=fade(34.8,36,x)*(1-fade(60,63,x))*fade(-1.8,-.15,z)*(1-fade(6.45,7.75,z));
+  if(sandDeck===1)return 1.15;
   const garden=fade(-32,-12,x)*(1-fade(58,72,x))*fade(1.5,5.6,z)*(1-fade(48,72,z));
   const terrace=1.24;
-  if(garden===1)return terrace+shop*(1.15-terrace);
+  if(garden===1)return terrace+sandDeck*(1.15-terrace);
   if(x< -8){
     // A gentle meadow leads to the windward bluff. Keep the lighthouse footprint level.
     const radius=Math.hypot(x+41,z+3),rise=fade(9,40,-x);
@@ -58,7 +58,7 @@ function ground(x,z) {
   const inlandY=y + hill*(4.2 + .89*sin(x*.21+z*.14)+.65*sin(z*.6-x*.2) +.23*sin(x*1.25+z*.38))
     + fade(17,29,z)*(.6*sin(.34*x+.2*z)+.22*sin(.75*x-.23*z));
   const beachY=inlandY+garden*(terrace-inlandY);
-  return beachY+shop*(1.15-beachY);
+  return beachY+sandDeck*(1.15-beachY);
 }
 
 const swash = (x,t) => .6*sin(.926*t+ .15*x+.55*sin(.42*x)) + .22*sin(1.363*t-.31*x) + .13*sin(.534*t+.77*x);
@@ -425,9 +425,15 @@ function sandMaterial(T,uniforms,paths) {
           float turn=smoothstep(5.,24.,p.y);
           float gate=abs(p.x+32.+18.*turn);
           track=max(track,(1.-smoothstep(.68,1.14,gate+.2*grit.b))*smoothstep(.6,2.,p.y)*(1.-smoothstep(44.8,46.,p.y)));
-          float rows=abs(mod(p.y-24.8,3.65)-1.825);
-          float path=1.-smoothstep(.46,.87,rows+.15*grit.b);
-          track=max(track,.83*path*(1.-smoothstep(19.,20.,abs(p.x+50.)))*smoothstep(25.,26.,p.y)*(1.-smoothstep(42.,43.,p.y)));
+          float radius=length(vec2((p.x+50.)/1.55,p.y-35.6));
+          float ring=abs(mod(radius-1.25,2.4)-1.2);
+          float walk=1.-smoothstep(.36,.63,ring+.07*grit.b);
+          track=max(track,.91*walk*smoothstep(1.7,2.1,radius)*(1.-smoothstep(10.35,10.8,radius)));
+          track=max(track,(1.-smoothstep(.55,.96,abs(p.y-35.6)))*(1.-smoothstep(16.,18.,abs(p.x+50.))));
+        }
+        if(p.x>0.&&p.x<10.){
+          float lane=length(vec2(p.x-clamp(p.x,0.,7.2),p.y-33.55+.65*smoothstep(0.,7.2,p.x)));
+          track=max(track,1.-smoothstep(.54,1.12,lane));
         }
         if(p.y>5.8&&p.x>19.){
           float ascent=1.-smoothstep(1.13,1.65,abs(p.x-38.)+.28*(macro.b-.5));

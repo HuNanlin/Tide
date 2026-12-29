@@ -1,13 +1,13 @@
 // Illustrated wayfinding. Label anchors are offset from the actual walkable destinations.
-export function bayAtlas(doc,screen,lobby,garden,go=()=>false,path=()=>[],cape={},counter=[38.7,-1.28]){
+export function bayAtlas(doc,screen,lobby,garden,go=()=>false,path=()=>[],cape={},counter=[6.4,31.3]){
  const $=id=>doc.getElementById(id),el=$('atlas'),chart=$('atlasChart'),title=$('atlasTitle');
  const sites=[
-  ['山顶纪念林',-50,32,150,388,Math.PI,.105],['林间野餐地',0,33.55,490,402,Math.PI,-.13],
+  ['山顶纪念林',-50,18.3,150,350,Math.PI,.112],['林间野餐地',0,33.55,452,412,Math.PI,-.13],
   ['棋牌别墅',lobby.x,lobby.z,768,373,lobby.yaw,lobby.pitch],
   ['灯塔',cape.top?.x??-41,cape.top?.z??-3,226,124,1.51,-.208],['郁金香田',garden.x,garden.z,350,202,-1.39,.18],
   ['海上钓台',-2,-12.8,483,58,0,-.24],['海边小屋',.96,9.13,500,264,Math.PI,-.05],
-  ['沙滩俱乐部',12.2,2.64,635,194,.45,-.16],['露天影院',screen[0],-1.46,761,73,0,.29],
-  ['海湾商店',counter[0],counter[1],825,212,Math.PI,.05],['西岸草甸',-59.6,17.6,100,258,.49,-.15],
+  ['沙滩俱乐部',12.2,2.64,635,194,.45,-.16],['露天影院',screen[0],-1.46,833,107,0,.29],
+  ['海湾商店',counter[0],counter[1],581,387,Math.PI,.086],['西岸草甸',-59.6,17.6,100,258,.49,-.15],
   ['浅湾',1.3,-2.55,495,152,0,-.32]
  ];
  const x=a=>7*(a+72),z=a=>6.7*(a+26);
@@ -26,7 +26,7 @@ export function bayAtlas(doc,screen,lobby,garden,go=()=>false,path=()=>[],cape={
   '<path fill="#fff8d3" d="M5 31 26 4v27Zm26-19 15 19H31Z"/><path fill="#e88152" d="M3 36h50L42 46H14Z"/>'
  ];
  const shore='M-10 166Q90 211 192 144Q246 112 284 146T480 167Q596 125 716 160T941 147';
- const road='M88 286Q112 374 154 388Q280 282 500 270Q662 319 771 379V193M490 407L500 268L490 89M231 134Q280 235 500 268L604 201 769 188M99 277L226 139';
+ const road='M88 286Q112 374 154 388Q280 282 500 270Q662 319 771 379V193M490 407L500 268L490 89M231 134Q280 235 500 268L604 201 769 188L833 107M452 412L581 387M99 277L226 139';
  const forest=Array.from({length:42},(_,i)=>{
   const a=12+(i*131)%900,b=314+(i*53)%174;
   return '<use href="#pine" x="'+a+'" y="'+b+'"/>'

@@ -295,7 +295,7 @@ function handleMove(req, res){
       const p = players.get(m.id);
       if(p?.scene==='cove5'){
         if(!tickets.has(p.id)||m.token!==tickets.get(p.id))return res.writeHead(403).end();
-        const seat=Number.isInteger(m.seat)&&m.seat>=0&&m.seat<48&&m.state===(m.seat>=37&&m.seat<44?'chair':m.seat>=18&&m.seat<32?'angler':'sun')?m.seat:-1;
+        const seat=Number.isInteger(m.seat)&&m.seat>=0&&m.seat<68&&m.state===(m.seat>=37&&m.seat<44?'chair':m.seat>=18&&m.seat<32?'angler':'sun')?m.seat:-1;
         if(seat!==-1&&[...players.values()].some(other=>other.id!==m.id&&other.seat===seat))return res.writeHead(409).end();
         const name=typeof m.nickname==='string'?m.nickname.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g,'').trim():'';
         Object.assign(p,{

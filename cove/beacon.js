@@ -45,7 +45,7 @@ export function beaconRules({random,seq,need,shuffle,size=5}){
  function create(g){
   const order=shuffle(seq(heroes.length)),factions=shuffle([...Array(guards-1).fill(0),...Array(rebels).fill(1),2]);
   factions.splice(g.first,0,0);
-  Object.assign(g,{phase:'draft',cycle:1,marks:[],maxHP:seats.map(i=>i===g.first?[3,6,4,7][size-5]:3),actions:0,attacked:false,calls:[],log:[],factions,
+  Object.assign(g,{phase:'draft',cycle:1,marks:[],maxHP:seats.map(i=>i===g.first?[3,6,4,7][size-5]:3),actions:0,attacked:false,effects:[],calls:[],log:[],factions,
    crew:seats.map(()=>-1),offers:seats.map(i=>order.slice(2*i,2*i+2)),spent:seats.map(()=>false),
    deck:shuffle([9,12,23,15,9,8,6,6].flatMap((n,i)=>Array(n).fill(i))),pile:[],hands:seats.map(()=>[]),
    armor:seats.map(()=>0),exposed:seats.map(i=>i===g.first),known:seats.map(()=>[]),
@@ -138,7 +138,26 @@ export function beaconRules({random,seq,need,shuffle,size=5}){
  function act(g,s,m){
   const moves=legal(g,s);
   need(m.op==='choose'&&Number.isInteger(m.value)&&m.value>=0&&m.value<moves.length);
-  const {type,index,target,hero,card}=moves[m.value],h=g.hands[s];
+  const move=moves[m.value],{type,hero,card}=move;
+  const hp=g.hp.slice(),armor=g.armor.slice(),target=move.target??s;
+  execute(g,s,move);
+  // The effect feed contains only public outcomes. Never serialize the command,
+  // private intelligence, hand index, draw pile or actual stolen cards.
+  const emit=(from,to,kind,label)=>{
+   g.effects.push({step:g.steps+1,from,to,kind,label,hp:g.hp[to]-hp[to],armor:g.armor[to]-armor[to]});
+   if(g.effects.length>12)g.effects.shift()
+  };
+  if(type==='play')emit(s,target,['guard','fire','cut','block','heal','draw','spy','steal'][card],cards[card][0]);
+  if(type==='skill'){
+   const kinds=['draw','steal','guard','cut','draw','spy','heal','guard','draw','heal','guard','guard','steal','guard','cut','heal'];
+   emit(s,target,kinds[hero]==='heal'&&hp[target]===g.hp[target]?'guard':kinds[hero],heroes[hero][1])
+  }
+  if(type==='take')emit(s,s,g.hp[s]<hp[s]?'hit':'guard','承伤');
+  if(type==='block')emit(s,s,'block','格挡');
+  if(!hp[g.turn]&&g.hp[g.turn]>0)emit(g.turn,g.turn,'heal','重返战场')
+ }
+ function execute(g,s,{type,index,target,hero,card}){
+  const h=g.hands[s];
   if(type==='hero'){
    g.crew[s]=hero;record(g,who(s)+'选定'+heroes[hero][0]);g.turn=(s+1)%seats.length;
    if(g.turn===g.first)begin(g,g.first);
@@ -182,7 +201,7 @@ export function beaconRules({random,seq,need,shuffle,size=5}){
   const moves=legal(g,s),end=g.win!==null;
   return {choices:seq(moves.length),moves,required,rounds,cycle:g.cycle,maxHP:g.maxHP.slice(),marks:g.factions[s]===2?g.marks.slice():[],attacked:g.attacked,actions:g.actions,first:g.first,
    crew:g.crew.slice(),hp:g.hp.slice(),armor:g.armor.slice(),spent:g.spent.slice(),hand:g.hands[s].slice(),
-   counts:g.hands.map(h=>h.length),log:g.log.slice(),calls:g.calls.map(c=>({...c})),incoming:g.incoming&&{...g.incoming},
+   counts:g.hands.map(h=>h.length),log:g.log.slice(),effects:g.effects.map(e=>({...e})),calls:g.calls.map(c=>({...c})),incoming:g.incoming&&{...g.incoming},
    sides:g.factions.map((k,i)=>end||visible(g,s,i)?k:null),
    reveal:end?g.factions.map((k,i)=>identity(k,i===g.first)+' · '+heroes[g.crew[i]][0]):null}
  }

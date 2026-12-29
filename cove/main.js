@@ -233,7 +233,7 @@ function start(){
  function marketAction(cmd,index){
   if(!canVisit())return false;
   if(cmd==='shop'||cmd==='viewShop'){
-   frameVisit(market.counter,.77);if(cmd==='shop')chest.openShop();
+   frameVisit(market.counter,.92);if(cmd==='shop')chest.openShop();
    else ui.note('点击小满或柜台，买卖海边好物');return true
   }
   if(cmd==='planted'||cmd==='trees'){
@@ -317,7 +317,7 @@ function start(){
   }else if(atRest()&&player.x>2&&player.x<12&&player.z<3&&player.z> -4){
    const feed=['feed',chest.food()?'喂海鸥 ×'+chest.food():'去买海鸥口粮'];data.menu.unshift(feed);if(data.items.length<2)data.items.push(feed)
   }
-  if(player.x>25&&player.x<43&&player.z<6&&player.z> -5){
+  if(Math.abs(player.x-cinema.center[0])<11&&player.z<6&&player.z> -5){
    const film=['cinema','海边观影'];data.menu.unshift(film);if(data.items.length<2)data.items.push(film)
   }
   if(atRest()&&Math.abs(player.x+50)<22&&player.z>23){
@@ -558,7 +558,7 @@ function start(){
   const lieDown=()=>{
    if(others.occupied(s.id)){ui.note('座位已被占用');return}
    seat=s;posture=angler?'angler':bench?'chair':'sun';shift={start:t,from:player.clone(),to:s,leaving:false};
-   const screen=s.kind==='chair'&&s.x>=20;
+   const screen=s.kind==='chair'&&s.id>=48;
    if(posture==='sun'){
     viewing=null;ui.perspective('first');zoom=0;
     ui.note('拖动画面环顾四周 · 点起身离开')
@@ -767,8 +767,8 @@ function start(){
   if(a==='feed')return chest.food()?chest.handle('use:food'):marketAction('shop');
   if(a==='cinema'){
    if(!canVisit())return;
-   const here=seat?.kind==='chair'&&player.x>20&&player.z<6;
-   if(!here)teleport([35.88,-1.46,1.59,0,.29,'stand']);
+   const here=seat?.kind==='chair'&&seat.id>=48&&player.z<6;
+   if(!here)teleport([cinema.center[0],-1.46,1.59,0,.29,'stand']);
    else {yawGoal=Math.atan2(cinema.center[0]-player.x,player.z-cinema.center[1]);pitchGoal=.19}
    frameVisit(null,here?0:.627);
    mail.remember('movie');ui.note('海边放映 · '+cinema.title(clock.now()));return
@@ -1284,7 +1284,7 @@ function start(){
   }
   fx.guide(route,player,t);
   fx.gesture('self',avatar,motion,player,t,true);
-  const filmWidth=posture==='sun'&&seat?.kind==='chair'&&player.x>=20?.46:0;
+  const filmWidth=posture==='sun'&&seat?.kind==='chair'&&seat.id>=48?.46:0;
   const lens=filmWidth?Math.max(fov,Math.min(110,Math.atan(filmWidth/camera.aspect)*360/Math.PI)):viewing&&framing?Math.max(fov,Math.min(124,Math.atan(framing/camera.aspect)*360/Math.PI)):fov;
   if(Math.abs(lens-zoom-camera.fov)>.012){camera.fov+=(lens-zoom-camera.fov)*(viewing?1:a);camera.updateProjectionMatrix()}
   camera.updateMatrixWorld();
@@ -1316,7 +1316,7 @@ function start(){
   if(seat?.kind==='fishing')return '钓位 · '+seat.name;
   if(path.pier(x,z)&&z<-14)return '海上钓台';
   if(seat)return seat.kind==='mat'?'沙垫日光浴':'躺椅日光浴';
-  if(Math.abs(x-35.88)<6.8&&z<.75)return '海边影院';
+  if(Math.abs(x-cinema.center[0])<11&&z<6)return '海边影院';
   if(x>9.2&&z>-3&&z<7)return '东岸伞滩';
   if(Math.hypot(x-5.54,z+4.28)<2.58)return '东岸潮池';
   if(posture==='chair'&&z>11.6)return '窗前书桌';

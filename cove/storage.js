@@ -213,7 +213,7 @@ export function seaChest({ui,read,write,journal,save,shells,clock,offlineGift=fa
   if(account.trees.length)return '<p>你已有席位，可退回多余的认领码。</p>';
   const offset=mini?50:0,places=getPlots();
   if(!places)return '<p>正在读取名册，请稍后再打开仓库。</p>';
-  return '<b>选择空席 · '+(mini?'东侧盆景台':'西侧乔木林')+'</b><div class="placeGrid">'+places.slice(offset,offset+50).map((a,i)=>
+  return '<b>选择空席 · '+(mini?'内圈盆景台':'外圈乔木林')+'</b><div class="placeGrid">'+places.slice(offset,offset+50).map((a,i)=>
    '<label><input type="radio" name="plot" value="'+(offset+i)+'" '+(a?'disabled':'')+'><span>'+String(offset+i+1).padStart(2,'0')+'</span></label>').join('')+'</div>'
  }
  function handle(c,choice){

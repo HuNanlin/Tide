@@ -242,8 +242,12 @@ export function resort(T,scene,ocean,register){
   restingPlace(x+1.90,z,false,1,schemes[k]);
   parasol(x+.95,z+.39,...schemes[k],6+row);
  }
- // Open kiosk faces the sea. Leave room between the last chair and counter.
- colliders.push([36.55,40.85,2.33,5.45]);
+ // Screen sightlines stay clear of parasols. Leave a central aisle to the water.
+ for(let row=0;row<2;row++)for(const side of [-1,1])for(let j=0;j<5;j++){
+  const x=49+side*(2+j*1.92+row*.42);
+  restingPlace(x,.75+row*3.9,false,side,schemes[(row+(j>>1))%4]);
+ }
+ colliders.push([4.25,8.55,35.2,38.32]);
 
  // Sea glass lanterns. Cables stop short of the projection cone and the
  // shop entrance. The lower lamps cast coloured light along the sand.
@@ -302,6 +306,13 @@ export function resort(T,scene,ocean,register){
  const left=pole(10.41,-.87),mid=pole(15.74,-.87),right=pole(35.57,-.87);
  cord(left,rear[0]);cord(left,mid);cord(mid,pole(18.58,-.87));
  cord(right,rear.at(-1));
+ // Flush lights at the back of each pair keep the screen free of glare.
+ for(const side of [-1,1])for(const row of [0,1])for(const j of [0,2,4]){
+  const x=49+side*(2+j*1.92+row*.42),z=2.03+row*3.9;
+  const y=ground(x,z),c=palette[(row+j/2)%palette.length];
+  wood.shape(post,bronze,x,y+.05,z,.12,.11,.12);
+  lantern(x,y+.12,z,c,.055);wash(x,z,c,1.52)
+ }
  // A small night light sits beside each pair, visible from a reclined seat.
  for(let i=0;i<canopies.length;i++){
   const {x,z}=canopies[i].position,y=ground(x,z);

@@ -37,7 +37,7 @@ export function memorialGrove({chest,options,ui,market,frameVisit,online,gardenK
  }
  function section(offset){
   const seats=plants().slice(offset,offset+50);
-  return '<h3>'+(offset?'东侧 · 盆景台':'西侧 · 乔木林')+'　余 '+seats.filter(t=>!t).length+' / 50</h3><div class="placeGrid">'+seats.map((a,i)=>{
+  return '<h3>'+(offset?'内圈 · 盆景台':'外圈 · 乔木林')+'　余 '+seats.filter(t=>!t).length+' / 50</h3><div class="placeGrid">'+seats.map((a,i)=>{
    const n=i+offset;
    return '<button class="'+(a?a.gardenKey===key?'mine':'taken':'')+'" data-action="sapling'+n+'" title="'+(a?safe(a.nickname+' · '+a.name):'空席')+'">'+String(n+1).padStart(2,'0')+'</button>'
   }).join('')+'</div>'+(seats.some(Boolean)?'<details class="registry"><summary>查看'+(offset?'盆景':'乔木')+'树牌</summary>'+seats.map((a,i)=>a?'<button class="choice" data-action="sapling'+(i+offset)+'"><b>'+(i+offset+1)+' · '+safe(a.name)+'　'+names[a.species]+'</b><small>'+safe(a.nickname)+'　'+stamp(a.at)+'</small></button>':'').join('')+'</details>':'')
@@ -73,11 +73,28 @@ memorialGrove.allocate=rows=>{
  }
  return slots
 };
-memorialGrove.site=i=>[-50+(i<50?-11:11)+(i%10-4.5)*1.92,28.45+Math.floor(i%50/10)*3.65];
+// Keep ownership indexes stable. Reserve the four avenues between arcs.
+const groveSites=Array.from({length:100},(_,i)=>{
+ const [start,count,r]=i<28?[0,28,10.85]:i<50?[28,22,8.45]:i<80?[50,30,6.05]:[80,20,3.65];
+ const j=i-start,half=count/2,side=j%half,k=Math.ceil(half/2),part=side<k?0:1;
+ const arc=(side-part*k+.5)/(part?half-k:k);
+ const theta=Math.floor(j/half)*Math.PI+part*Math.PI/2+.55/r+arc*(Math.PI/2-1.1/r);
+ const dx=1.55*Math.sin(theta),dz=-Math.cos(theta);
+ const x=-50+r*dx,z=35.6+r*dz,yaw=Math.atan2(dx,-dz);
+ return {site:[x,z],view:[x-1.2*dx,z-1.2*dz,1.59,yaw,i<50?-.16:-.28,'stand']};
+});
+memorialGrove.site=i=>groveSites[i].site;
+memorialGrove.visit=i=>groveSites[i].view.slice();
 memorialGrove.prepare=cape=>{
  for(let i=0;i<100;i++){
   const [x,z]=memorialGrove.site(i);
   cape.furniture.push([x-.48,x+.48,z-.44,z+.44])
  }
- for(const x of [-52,-48])cape.furniture.push([x-.14,x+.14,25.83,26.17])
+ cape.furniture.push([-51.28,-48.72,34.32,36.88]);
+ for(const side of [-1,1]){
+  const x=-50+side*2.62;
+  cape.furniture.push([x-.94,x+.94,22.36,22.94]);
+  const lamp=-50+side*2.917;
+  cape.furniture.push([lamp-.28,lamp+.28,21.71,22.3])
+ }
 };

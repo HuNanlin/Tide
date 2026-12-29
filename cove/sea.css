@@ -77,7 +77,7 @@ nav{width:min(95vw,375px);justify-content:space-around;padding:4px 8px}nav butto
 #onboard,#modes{bottom:140px;font-size:11px}#panel{bottom:136px;max-height:calc(100% - 220px)}#panel[data-page=climate]{top:75px;max-height:calc(100% - 152px)}#toast{top:19%;font-size:11px}
 }
 @media(max-height:570px){#onboard{display:none}footer{bottom:10px;height:60px;align-items:center}nav{width:310px}nav button{min-width:48px;height:45px;gap:2px}#panel,#panel[data-page=climate]{top:12px;bottom:auto;max-height:calc(100% - 80px)}#modes{bottom:78px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){*:not(.warFX *){transition:none!important;animation:none!important}}
 /* Compact identity switcher and Beijing clock. */
 #profile{position:absolute;left:174px;gap:9px;border-radius:28px;padding:4px 15px 4px 5px;text-align:left}
 #profile span{display:grid;gap:2px;min-width:56px}
@@ -884,3 +884,49 @@ footer nav button span{padding:0;line-height:16px}
 @media(max-width:860px){.warTable .warBacks{right:-9%;bottom:42%}.warTable .warBacks i{width:8px}.warTable .warGeneral .warName{padding-right:0}.warTable .warSeat.valid .warAim{display:none}}
 @media(max-width:490px){.warTable .warBacks{right:-6%;padding:1px 2px 1px 7px;bottom:54%}.warTable .warBacks i{width:8px;height:11px}.warTable .warBacks small{font-size:10px}}
 
+
+/* Local guesses are visually separate from confirmed faction banners. */
+.warTable .warSeat .warGeneral .warPlayer{display:block;color:#fff3cb;font-weight:700;font-size:clamp(11px,1.62vh,14px);line-height:1.25;background:#130f10b3;border-radius:3px}
+.warTable .warGeneral .warName{padding-right:0}
+.warGuess{margin-top:16px;border-top:1px solid #ebbf7545;padding-top:14px}
+.warGuess small{margin-left:10px;color:#ccb895}
+.warGuess>div{margin-top:10px;display:flex;gap:7px;flex-wrap:wrap}
+.warTable .g护{--mark:#8ce4fa}.warTable .g叛{--mark:#ffa692}.warTable .g谍{--mark:#d7b7ff}.warTable .g疑{--mark:#ffdf91}
+.warTable .warFlag.guessed,.warTable .warGuess .lbtn{color:var(--mark,#efe0c6);background:#231b18;border:1px dashed currentColor;border-radius:5px;font-weight:bold}
+.warTable .warFlag.guessed{line-height:1.42}
+.warTable .warGuess .lbtn{padding:8px 12px;font-size:14px}
+.warTable .warGuess .lbtn:is(:hover,.marked){border-style:solid;background:#513321}
+@media(max-width:860px),(max-height:570px){
+ .warTable .warSeat .warGeneral .warPlayer{font-size:10px;bottom:0}
+ .warTable .warGeneral .warVital{bottom:13px;font-size:10px}
+ .warTable .warGeneral .warName{bottom:26px;font-size:13px}
+}
+.warFX{position:fixed;inset:0;z-index:20000;pointer-events:none;overflow:hidden;color:var(--ink)}
+.warFX *{pointer-events:none}
+.warRay{filter:drop-shadow(0 0 6px var(--ink));animation:warVanish .78s var(--start) both}
+.warRay path[pathLength]{stroke-dasharray:1;animation:warTrace .39s linear var(--start) both}
+.warFX strong,.warFlash,.warOrigin{position:absolute;translate:-50% -50%}
+.warFX strong{padding:5px 12px;font:bold clamp(13px,1.4vw,19px)/1.32 "Microsoft YaHei",sans-serif;white-space:nowrap;border:1px solid currentColor;border-radius:6px;background:linear-gradient(105deg,#1e120eef,#181517fa);box-shadow:0 2px 12px #090000aa,0 0 9px var(--ink);animation:warFloat 1.12s var(--arrive) both}
+.warFlash{display:grid;place-items:center;filter:drop-shadow(0 0 8px var(--ink))}
+.warFlash svg{position:absolute;width:60px;height:60px;color:#fffceb;animation:warImpact .68s var(--arrive) both}
+.warFlash i,.warOrigin{width:90px;height:90px;border:3px double var(--ink);border-radius:50%;box-shadow:0 0 15px var(--ink),inset 0 0 25px var(--ink);animation:warWave .59s var(--arrive) both}
+.warOrigin{animation-delay:var(--start);animation-duration:.38s}
+.warFlash em{position:absolute;width:3px;height:18px;rotate:var(--angle);border-radius:100%;background:linear-gradient(var(--ink),#fff9dd);animation:warSpark .62s var(--arrive) both}
+.fx-heal em{height:12px;width:7px;border-radius:90% 10%;animation-name:warLeaves}
+.fx-heal .warFlash i{background:radial-gradient(#32df9677,transparent);border-style:dotted}
+.fx-cut .warFlash:after,.fx-hit .warFlash:after{content:"";position:absolute;background:#fffbe3;box-shadow:0 0 12px 4px var(--ink);width:6px;height:165px;rotate:48deg;border-radius:100%;animation:warImpact .45s var(--arrive) both}
+.fx-block .warFlash i,.fx-guard .warFlash i{background:linear-gradient(#49d0ff99,#0d4d9422);clip-path:polygon(50% 0,97% 22%,88% 73%,50% 100%,12% 73%,3% 22%);border-radius:0}
+.fx-fire .warFlash i{background:radial-gradient(#fff3ae,#ff722d 33%,#e3380900 70%)}
+@keyframes warTrace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes warVanish{0%,100%{opacity:0}8%,64%{opacity:1}}
+@keyframes warFloat{0%{opacity:0;transform:translateY(8px) scale(.8)}16%,76%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
+@keyframes warWave{0%{opacity:0;scale:.25}22%{opacity:1}100%{opacity:0;scale:1.45}}
+@keyframes warImpact{0%,100%{scale:.35;opacity:0}23%{scale:1.25;opacity:1}70%{scale:.93;opacity:1}}
+@keyframes warSpark{0%{opacity:0;transform:translateY(5px)}19%{opacity:1}100%{opacity:0;transform:translateY(var(--range)) scale(.25)}}
+@keyframes warLeaves{0%{opacity:0;translate:0 32px;transform:translateY(10px)}24%{opacity:1}100%{opacity:0;translate:0 -45px;transform:translateY(var(--range)) rotate(90deg)}}
+.warFX.simple *{animation:none!important}
+.warFX.simple strong{box-shadow:none}
+.warFX.simple .warRay{opacity:.85}
+.warFX.simple .warRay path[pathLength]{stroke-dasharray:none}
+.warFX.simple .warRay path:first-child{opacity:.12}
+@media(max-width:490px){.warHead .warNav{gap:2px}.warHead .warNav .lbtn{font-size:11px;padding:3px 1px;white-space:nowrap}}

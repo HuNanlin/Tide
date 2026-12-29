@@ -1,9 +1,11 @@
 // The same table layout is used for every seat. Rotate the view, never the seat numbers.
-export function warTable(r,{rules,btn,time,bubble,safe,guide,voices,picker,drawer,voiceName,focus,feedback}){
+export function warTable(r,{guesses={},fullEffects,rules,btn,time,bubble,safe,guide,voices,picker,drawer,voiceName,focus,feedback}){
  const {game:g,mine:me,members}=r,n=members.length,{heroes,cards,identity,goals}=rules.party.beacon;
  const mine=g.turn===me,hero=heroes[g.crew[me]],role=g.sides[me],lord=g.first;
  
- const whom=i=>(i+1)+'号'+(i===me?' · 我':'');
+ const general=i=>heroes[g.crew[i]]?.[0]||'';
+ const whom=i=>(i+1)+'号'+(i===me?' · 我':general(i));
+ const report=t=>safe(t.replace(/([1-8])号(?!选定)/g,(v,k)=>v+general(k-1)));
  const title=i=>identity(g.sides[i],i===lord);
  const label=i=>i===lord?'主公 · 正方':g.sides[i]===0?'护卫 · 正方':g.sides[i]===1?'叛军 · 反方':g.sides[i]===2?'间谍 · 独立':'身份未明';
  const portrait=id=>id<0?'<span class="unpicked">将</span>':'<span class="warPortrait" style="background-position:'+((id%4)*100/3)+'% '+(Math.floor(id/4)*100/3)+'%"></span>';
@@ -25,20 +27,21 @@ export function warTable(r,{rules,btn,time,bubble,safe,guide,voices,picker,drawe
   const personal=p.name.split(' · ')[0];
   const backs='<span class="warBacks" aria-label="手牌 '+g.counts[i]+' 张">'+
    '<i></i>'.repeat(Math.min(5,g.counts[i]))+'<small>'+g.counts[i]+'</small></span>';
-  const body=portrait(id)+'<span class="warFlag side'+g.sides[i]+'">'+label(i)+'</span>'+
+  const guess=g.sides[i]===null&&guesses[i];
+  const body=portrait(id)+'<span class="warFlag side'+g.sides[i]+(guess?' guessed g'+guess:'')+'">'+(guess?'猜 · '+guess:label(i))+'</span>'+
    '<span class="warTag">'+(i===me?'我':(i+1)+'号')+'</span>'+
    '<span class="warName">'+(h?h[0]:'待选将')+'</span>'+
    '<span class="warVital">'+(g.hp[i]?'<b>♥</b> '+g.hp[i]+'/'+g.maxHP[i]:'休整')+(g.armor[i]?'　甲 '+g.armor[i]:'')+'</span>'+
-   '<span class="warPlayer">'+(i===me?(i+1)+'号 · ':'')+safe(personal)+'</span>'+backs+
+   '<span class="warPlayer">'+(i+1)+' · '+safe(personal)+'</span>'+backs+
    (opt?'<strong class="warAim">选定</strong>':'')+
    (g.marks.includes(i)?'<span class="warMark">已伤</span>':'');
   return '<article class="warSeat'+state+(i===me?' myself':'')+(opt?' valid':'')+(targets&&!opt?' out':'')+'" style="left:'+x+'%;top:'+y+'%">'+
    (opt?choose(opt,body,'warGeneral'):btn('drawer:seat'+i,body,'warGeneral',targets))+bubble(r,i)+'</article>'
  }).join('');
  const identityLine='<div class="warID side'+role+'"><b>你的身份 · '+title(me)+'</b><span>'+goals[role]+(role===2?'　'+g.marks.length+'/3':'')+'</span></div>';
- const notes=g.log.slice(-2).map(t=>'<div>'+safe(t)+'</div>').join('');
+ const notes=g.log.slice(-2).map(t=>'<div>'+report(t)+'</div>').join('');
  const lead='<div class="warHead"><strong>列国争锋</strong><small>'+n+' 人局　'+r.round+'/'+r.rounds+' 局</small>'+identityLine+
-  '<div class="warNav">'+btn('drawer:guide','规则')+btn('drawer:history','战报')+btn('drawer:voices','报牌 · '+voiceName)+btn('drawer:say','表情')+btn('shrink','收起')+btn('exit','离桌')+'</div></div>';
+  '<div class="warNav">'+btn('drawer:guide','规则')+btn('drawer:history','战报')+btn('effects',fullEffects?'动效 · 全':'动效 · 简')+btn('drawer:voices','报牌 · '+voiceName)+btn('drawer:say','表情')+btn('shrink','收起')+btn('exit','离桌')+'</div></div>';
  const last=g.calls.at(-1);
  const facing=last&&!active?'<div class="warCast type'+last.card+'"><small>'+whom(last.seat)+'</small>'+warArt(last.card)+'<b>'+cards[last.card][0]+'</b></div>':'';
  const center='<div class="warCenter">'+facing+'<small>第 '+g.cycle+' / '+g.rounds+' 轮　·　主公 '+g.hp[lord]+'/'+g.maxHP[lord]+'</small>'+
@@ -58,9 +61,9 @@ export function warTable(r,{rules,btn,time,bubble,safe,guide,voices,picker,drawe
    if(!targets)tools.push(choose(cmd,'确认 · '+active[0]));
    tools.push(btn('focus:clear','取消'))
   }else if(mine){
-   prompt='剩余 '+g.actions+' 次行动　'+(g.attacked?'本回合已攻击':'选手牌或发动武将技');
+   prompt='剩余 '+g.actions+' 次行动　'+(g.attacked?'本回合已攻击':'选牌出战 · 点武将可标身份');
    tools.push(choose(g.moves.find(m=>m.type==='end'),'结束回合','endTurn'))
-  }else prompt=whom(g.turn)+' 正在行动　·　点武将看技能';
+  }else prompt=whom(g.turn)+' 正在行动　·　点武将看技能、标身份';
  }
  let hand='';
  if(g.phase==='draft'){
@@ -87,13 +90,16 @@ export function warTable(r,{rules,btn,time,bubble,safe,guide,voices,picker,drawe
  if(drawer==='guide'){
   heading='身份与胜负';sheet=warGuide(n,heroes,cards)
  }else if(drawer==='voices'){heading='报牌';sheet=voices()}
- else if(drawer==='history'){heading='最近战报';sheet=g.log.slice().reverse().map(t=>'<p>'+safe(t)+'</p>').join('')}
+ else if(drawer==='history'){heading='最近战报';sheet=g.log.slice().reverse().map(t=>'<p>'+report(t)+'</p>').join('')}
  else if(drawer==='say'){heading='牌桌表情';sheet=picker()}
  else if(drawer.startsWith('seat')){
   const i=Number(drawer.slice(4)),h=heroes[g.crew[i]];
   heading=whom(i)+'　'+safe(members[i].name);
   sheet='<div class="warBio">'+portrait(g.crew[i])+'<div><strong>'+(h?h[0]:'待选将')+'</strong><b>'+label(i)+'</b><p>体力 '+g.hp[i]+'/'+g.maxHP[i]+'　护甲 '+g.armor[i]+'　手牌 '+g.counts[i]+'</p>'+
-  (h?'<b>'+h[1]+(g.spent[i]?' · 已用':' · 每局一次')+'</b><p>'+h[2]+'</p>':'')+'</div></div>'
+  (h?'<b>'+h[1]+(g.spent[i]?' · 已用':' · 每局一次')+'</b><p>'+h[2]+'</p>':'')+'</div></div>';
+  if(i!==me&&g.sides[i]===null)sheet+='<section class="warGuess"><strong>猜测身份</strong><small>仅你可见 · 本局有效</small><div>'+
+   ['护卫','叛军','谍报','疑问'].map((v,j)=>btn('guess:'+v[0],['护 · 护卫','叛 · 叛军','谍 · 间谍','疑 · 存疑'][j],'g'+v[0]+(guesses[i]===v[0]?' marked':''))).join('')+
+   btn('guess:clear','清除')+'</div></section>'
  }
  return '<div class="warTable">'+lead+arena+'<div class="warFooter">'+hand+'</div>'+
   (feedback?'<div class="warNotice">'+safe(feedback)+'</div>':'')+
@@ -122,4 +128,51 @@ function warArt(i){
   'M23 19 15 5 29 9 35 4 49 7 40 19Q75 58 32 59Q-9 58 23 19ZM20 20H44M32 29V52M25 32 32 39 39 32M25 42 32 49 39 42'
  ];
  return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="'+paths[i]+'" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+}
+
+// Read seat centres before the snapshot replaces the table, including a finishing blow.
+// One animation per public action, independent of the timer and other redraws.
+let effectSerial=0;
+warTable.animate=(panel,events,fullEffects)=>{
+ if(!events.length||!panel?.querySelectorAll||panel.hidden||document.hidden)return;
+ const seats=[...panel.querySelectorAll('.warField .warSeat')].map(el=>el.getBoundingClientRect());
+ const quiet=!fullEffects;
+ const styles={guard:['#65d6ff',0],fire:['#ff7428',1],cut:['#ff5351',2],block:['#96dfff',3],
+  heal:['#4af5b1',4],draw:['#ffd475',5],spy:['#d09aff',6],steal:['#fdad58',7],hit:['#ff554a',2]};
+ for(const [j,e] of events.entries()){
+  const a=seats[e.from],b=seats[e.to],type=styles[e.kind];
+  if(!a?.width||!b?.width||!type)continue;
+  const [color,icon]=type,id='warTrail'+(++effectSerial);
+  const sx=a.left+a.width/2,sy=a.top+a.height*.46,x=b.left+b.width/2,y=b.top+b.height*.46;
+  const dx=x-sx,dy=y-sy,dist=Math.hypot(dx,dy),bend=Math.min(74,dist*.16);
+  const nx=dx/(dist||1),ny=dy/(dist||1),edge=Math.min(b.width*.35,dist*.23);
+  const path='M'+sx+' '+sy+' Q'+((sx+x)/2-ny*bend)+' '+((sy+y)/2+nx*bend)+' '+(x-edge*nx)+' '+(y-edge*ny);
+  const fx=document.createElement('div');
+  fx.className='warFX fx-'+e.kind+(quiet?' simple':'');fx.setAttribute('aria-hidden','true');
+  const lag=quiet?0:j*165,flight=dist&&!quiet?390:0;
+  const pos='left:'+x+'px;top:'+y+'px;';
+  fx.style.cssText='--ink:'+color+';--start:'+lag+'ms;--arrive:'+(lag+flight)+'ms';
+  let html='';
+  if(dist){
+   const arrow=quiet?' transform="translate('+(x-edge*nx)+' '+(y-edge*ny)+') rotate('+(Math.atan2(dy,dx)*180/Math.PI)+')"':'';
+   html='<svg width="100%" height="100%" fill="none"><defs><linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+sx+'" y1="'+sy+'" x2="'+x+'" y2="'+y+'">'+
+    '<stop stop-color="'+color+'" stop-opacity=".16"/><stop offset=".7" stop-color="'+color+'"/><stop offset="1" stop-color="#fff7c8"/></linearGradient></defs>'+
+    '<g stroke-linecap="round" class="warRay">'+[15,6,2].map((w,i)=>'<path d="'+path+'" pathLength="1" stroke="'+(i===2?'#fffbd6':'url(#'+id+')')+'" stroke-width="'+w+'" opacity="'+(i?1:.28)+'"/>').join('')+
+    '<path'+arrow+' fill="#fff5bf" stroke="'+color+'" stroke-width="2" d="M12 0 -18 -11 -10 0 -18 11Z">'+
+    (quiet?'':'<animateMotion begin="'+lag+'ms" dur=".39s" fill="freeze" rotate="auto" path="'+path+'"/>')+'</path></g></svg>'+
+    (quiet?'':'<i class="warOrigin" style="left:'+sx+'px;top:'+sy+'px"></i>')
+  }
+  if(!quiet){
+   html+='<div class="warFlash" style="'+pos+'"><i></i>'+warArt(icon)+
+    Array.from({length:14},(_,k)=>'<em style="--angle:'+k*25.72+'deg;--range:'+(37+k%4*10)+'px"></em>').join('')+'</div>';
+  }
+  const bottom=y>innerHeight*.62;
+  html+='<strong style="left:'+Math.max(76,Math.min(innerWidth-76,x))+'px;top:'+(y+(bottom?-1:1)*(b.height*.5+13))+'px"></strong>';
+  fx.innerHTML=html;
+  const amount=v=>v>0?' +'+v:' −'+(-v);
+  fx.querySelector('strong').textContent=(dist?(e.from+1)+'→'+(e.to+1)+'  ':'')+e.label+
+    (e.hp?' ♥'+amount(e.hp):'')+(e.armor?' 甲'+amount(e.armor):'');
+  document.body.appendChild(fx);
+  setTimeout(()=>fx.remove(),lag+flight+(quiet?970:1200))
+ }
 }

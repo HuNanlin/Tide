@@ -1,6 +1,6 @@
 // Walkable surfaces and short, obstacle-aware point-and-click routes.
 export function shorelinePaths(ocean,house,nature,state,resort,marina,cape){
- const obstacles=house.colliders.concat([[29,42.8,-11.3,-6.9]],nature.colliders,resort?.colliders||[],marina?.colliders||[],cape?.furniture||[]);
+ const obstacles=house.colliders.concat([[42.1,55.9,-11.3,-6.9]],nature.colliders,resort?.colliders||[],marina?.colliders||[],cape?.furniture||[]);
  // Keep a sparse x index so the larger coastline stays cheap for every footfall.
  const bands=Array.from({length:70},()=>[]);
  for(const a of obstacles)for(let i=0;i<bands.length;i++){
