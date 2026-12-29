@@ -1,34 +1,33 @@
-// Fog Harbour. The server owns all hidden state. Only view() is sent to a seat.
+// 列国争锋. Server-owned identities. All clients receive only their individual view.
 export function beaconRules({random,seq,need,shuffle,size=5}){
- const seats=seq(size),guards=Math.floor((size-1)/2),fog=size-guards-1;
- const tidal=cycle=>size%2===0?1:cycle%2===1?-1:0;
- const required=4;
- const camps=['正方','反方','中立间谍'];
- const identity=(side,leader)=>leader?'正方首领':side==null?'身份未明':['正方护卫','反方叛军','中立间谍'][side];
- const goals=['让灯火达到 10，或终局至少为 5。首领与护卫共同获胜。','让灯火归零，或终局低于 5。叛军共同获胜。','让轮末灯火四次恰好停在 5，独自获胜。'];
+ const seats=seq(size),guards=Math.floor((size-1)/2),rebels=size-guards-1;
+ const required=3,rounds=5;
+ const camps=['正方','反方','间谍'];
+ const identity=(side,leader)=>leader?'主公':side==null?'身份未明':['护卫','叛军','间谍'][side];
+ const goals=['保护主公，守住五轮','击败主公，攻下王城','亲手击伤三名不同玩家'];
  const heroes=[
-  ['砚舟','启封','摸三张牌。'],
-  ['绛帆','借风','从一名对手那里随机拿走两张手牌，牌不足则拿走全部。'],
-  ['柏崖','石堤','获得两层护甲，每层自动挡下一点伤害。'],
-  ['岚锋','破浪','向一人发起两点突袭，可被护网挡下。'],
-  ['稚鸥','顺流','多一次行动并摸一张牌。'],
-  ['夜衡','星图','私下查明所有人的阵营。'],
-  ['荻青','还春','为一人恢复两点体力，自己摸一张牌。'],
-  ['银沙','换舱','洗掉所有手牌，重新摸五张，并获得一层护甲。'],
-  ['临江','鸣钟','所有人各摸一张，你再多摸一张。'],
-  ['白露','守夜','恢复一点体力，获得一层护甲并摸一张。'],
-  ['舟衡','临风','将灯火向中线拨一格，摸两张牌。'],
-  ['青砾','海市','以两张新牌替换最早拿到的两张牌，获得两层护甲。'],
-  ['朔云','巡航','查明一人的阵营并随机拿走其一张手牌。'],
-  ['南弦','护渡','给一名角色一层护甲，对方和自己各摸一张。'],
-  ['照野','连弩','发动一次普通突袭，摸两张牌。'],
-  ['渔火','急救','自己恢复到满体力，再获得一层护甲。']
+  ['公孙远','运筹帷幄','摸 3 张牌'],
+  ['燕红缨','飞燕夺符','随机夺取一人 2 张牌'],
+  ['秦岳','固若金汤','自己获得 2 点护甲'],
+  ['厉破军','破阵斩','攻击一人，造成 2 点伤害'],
+  ['风青羽','疾风连射','摸 1 张牌，行动次数 +1'],
+  ['司星玄','观星识人','私下看清所有身份'],
+  ['苏灵芝','妙手回天','一人回血 2，自己摸 1 张'],
+  ['荆无尘','背水一战','弃光手牌，摸 5 张并加 1 甲'],
+  ['韩子仪','合纵连横','全员摸 1 张，自己多摸 1 张'],
+  ['芈昭华','凤仪天下','自己回血、加甲、摸牌各 1'],
+  ['卫长风','明修栈道','摸 2 张牌，再加 1 甲'],
+  ['蒙骁','整军备战','换掉最左两张牌，加 2 甲'],
+  ['夜凌霜','潜影窃令','查一人身份，夺其 1 张牌'],
+  ['白少衡','同袍共战','给一人加 1 甲，双方各摸 1 张'],
+  ['洛惊鸿','百步穿杨','摸 2 张牌，攻击一人造成 1 伤害'],
+  ['石千钧','浴血重生','自己回血 2，再加 1 甲']
  ];
  const cards=[
-  ['添灯','灯火 +1','☀'],['布雾','灯火 −1','☾'],['断索','攻击一人','⚔'],['护网','遇袭时使用','◈'],
-  ['鱼汤','回复 1 体力','♨'],['开舱','摸两张牌','▤'],['探灯','查一人阵营','◎'],['归潮','向 5 靠近两格','≈']
+  ['铁壁','一人护甲 +1','防御'],['火攻','穿甲伤害 1','攻击'],['斩击','伤 1，敌弃 1','攻击'],['格挡','挡一次攻击','反应'],
+  ['回春','一人回血 1','治疗'],['征兵','自己摸 2 张','补给'],['密探','查一人身份','计策'],['夺粮','夺一张手牌','计策']
  ];
- const help='5 至 8 人，四种身份，三个阵营。只有正方首领公开身份。正方护卫与首领同队，反方叛军自成一队，中立间谍独自取胜。灯火从 5 起，达到 10 正方胜，降至 0 反方胜。所有人各行动一次后结算潮汐。五人和七人局的奇数轮灯火减 1、偶数轮不变，六人和八人局每轮灯火加 1，此时若正好为 5 则中立间谍记一枚潮印，集齐四枚立刻胜。第六轮结束仍未决出胜负时，至少 5 正方胜，低于 5 反方胜。每人从两位不重复的角色中选一位，起手四张，从正方首领开始依次行动。回合开始摸两张，最多打两张主动牌，每回合限用一次断索。每位角色有一个整局可用一次的免费技能，在行动用完前发动。遇袭时可用护网抵消，受伤还会随机失去一张牌。体力耗尽会公开身份，下个回合恢复到两点但只有一次行动。结束回合后需弃至五张。胜方每人获得败方人数对应的分数，败方每人扣除胜方人数对应的分数。';
+ const help='主公和护卫同属正方，主公活过五轮即获胜。叛军是反方，主公体力归零即获胜。间谍独自行动，亲手击伤三名不同玩家就能抢先获胜，击败主公时优先判叛军胜。主公公开，其余身份靠密探查验或负伤休整时公开。开局选将，起手四张，主公先行动，每回合摸两张牌。每回合最多用两张主动牌，斩击和火攻合计限一次，武将技每局一次，不占行动。遭到攻击时可用格挡抵消整次伤害，每点护甲自动抵消一点普通伤害，火攻无视护甲。斩击打伤目标后，目标随机失去一张牌。主公以外的角色体力归零后公开身份，下回合恢复两点体力，只行动一次。回合结束弃至五张，响应限时 15 秒，其他操作 60 秒，超时由陪练代行。';
  const who=i=>(i+1)+'号';
  function record(g,text){
   g.notice=text;g.log.push(text);if(g.log.length>16)g.log.shift()
@@ -44,41 +43,31 @@ export function beaconRules({random,seq,need,shuffle,size=5}){
   }
  }
  function create(g){
-  const order=shuffle(seq(heroes.length)),factions=shuffle([...Array(guards-1).fill(0),...Array(fog).fill(1),2]);
+  const order=shuffle(seq(heroes.length)),factions=shuffle([...Array(guards-1).fill(0),...Array(rebels).fill(1),2]);
   factions.splice(g.first,0,0);
-  Object.assign(g,{phase:'draft',cycle:1,light:5,seals:0,actions:0,attacked:false,calls:[],log:[],factions,
+  Object.assign(g,{phase:'draft',cycle:1,marks:[],maxHP:seats.map(i=>i===g.first?[3,6,4,7][size-5]:3),actions:0,attacked:false,calls:[],log:[],factions,
    crew:seats.map(()=>-1),offers:seats.map(i=>order.slice(2*i,2*i+2)),spent:seats.map(()=>false),
-   deck:shuffle([18,18,15,11,7,7,5,7].flatMap((n,i)=>Array(n).fill(i))),pile:[],hands:seats.map(()=>[]),
-   hp:seats.map(()=>3),armor:seats.map(()=>0),exposed:seats.map(i=>i===g.first),known:seats.map(()=>[]),
+   deck:shuffle([9,12,23,15,9,8,6,6].flatMap((n,i)=>Array(n).fill(i))),pile:[],hands:seats.map(()=>[]),
+   armor:seats.map(()=>0),exposed:seats.map(i=>i===g.first),known:seats.map(()=>[]),
    pressure:seats.map(()=>0),incoming:null});
-  for(const i of seats)draw(g,i,4);
-  record(g,who(g.first)+'是正方首领，先选角色');return g
+  g.hp=g.maxHP.slice();for(const i of seats)draw(g,i,4);
+  record(g,who(g.first)+'是主公，率先选将');return g
  }
  function finish(g,cause,camp){
   const n=g.factions.filter(k=>k===camp).length;
   g.delta=g.factions.map(k=>k===camp?seats.length-n:-n);
-  g.win=g.factions.indexOf(camp);g.reason=camps[camp]+'胜 · '+cause;g.phase='over';record(g,g.reason)
- }
- function check(g){
-  g.light=Math.max(0,Math.min(10,g.light));
-  if(g.light===0)finish(g,'灯火熄灭',1);
-  if(g.light===10)finish(g,'灯塔照亮全港',0);
-  return g.win!==null
+  g.incoming=null;g.win=camp===0?g.first:g.factions.indexOf(camp);g.reason=camps[camp]+'胜 · '+cause;g.phase='over';record(g,g.reason)
  }
  function begin(g,s){
   const weak=!g.hp[s];if(weak)g.hp[s]=2;
   g.phase='play';g.turn=s;g.actions=weak?1:2;g.attacked=false;draw(g,s,2);
-  if(weak)record(g,who(s)+'靠岸休整，本回合只有一次行动')
+  if(weak)record(g,who(s)+'重返战场 · 本回合行动 1 次')
  }
  function next(g,s){
   if(g.hands[s].length>5){g.phase='trim';return}
-  const j=(s+1)%seats.length;
+  const j=(s+1)%size;
   if(j===g.first){
-   const shift=tidal(g.cycle);g.light+=shift;if(check(g))return;
-   const calm=g.light===5;if(calm)g.seals++;
-   record(g,'第 '+g.cycle+' 轮 '+(shift>0?'涨潮 +1':shift<0?'落雾 −1':'平潮')+'，灯火 '+g.light+(calm?' · 潮印 +1':''));
-   if(g.seals===required)return finish(g,'集齐四枚潮印',2);
-   if(g.cycle===6)return finish(g,'终局灯火 '+g.light,g.light>=5?0:1);
+   if(g.cycle===rounds)return finish(g,'主公守住王城',0);
    g.cycle++
   }
   begin(g,j)
@@ -94,14 +83,16 @@ export function beaconRules({random,seq,need,shuffle,size=5}){
    if(hand.includes(3))out.push({type:'block'});
    return [...out,{type:'take'}]
   }
-  const others=seats.filter(i=>s!==i&&g.hp[i]>0),hurt=seats.filter(i=>g.hp[i]>0&&g.hp[i]<3);
+  const others=seats.filter(i=>s!==i&&g.hp[i]>0),hurt=seats.filter(i=>g.hp[i]>0&&g.hp[i]<g.maxHP[i]);
   const add=(move,targets)=>{for(const target of targets)out.push({...move,target})};
   for(const [index,card] of hand.entries()){
    const cmd={type:'play',index,card};
-   if(card===2){if(!g.attacked)add(cmd,others)}
+   if(card===1||card===2){if(!g.attacked)add(cmd,others)}
    else if(card===4)add(cmd,hurt);
    else if(card===6)add(cmd,others.filter(i=>!visible(g,s,i)));
-   else if(card!==3&&(card!==7||g.light!==5))out.push(cmd)
+   else if(card===0)add(cmd,seats.filter(i=>g.hp[i]>0))
+   else if(card===7)add(cmd,others.filter(i=>g.hands[i].length))
+   else if(card===5)out.push(cmd)
   }
   if(!g.spent[s]){
    const hero=g.crew[s],cmd={type:'skill',hero};
@@ -121,21 +112,27 @@ export function beaconRules({random,seq,need,shuffle,size=5}){
   const h=g.hands[i];if(h.length)dest.push(h.splice(Math.floor(random()*h.length),1)[0])
  }
  function resolve(g,s,block){
-  const {from,power}=g.incoming;
+  const {from,power,card}=g.incoming;
   if(block){
-   announce(g,s,3);
-   g.pile.push(g.hands[s].splice(g.hands[s].indexOf(3),1)[0]);record(g,who(s)+'用护网拦下突袭')
+   announce(g,s,3);g.pile.push(g.hands[s].splice(g.hands[s].indexOf(3),1)[0]);
+   record(g,who(s)+'打出格挡 · 抵消攻击')
   }else{
-   const absorbed=Math.min(power,g.armor[s]),loss=power-absorbed;
+   const absorbed=card===1?0:Math.min(power,g.armor[s]),loss=power-absorbed;
    g.armor[s]-=absorbed;g.hp[s]=Math.max(0,g.hp[s]-loss);
-   if(loss)take(g,s,g.pile);
+   const disarm=loss&&card===2&&g.hands[s].length;
+   if(disarm)take(g,s,g.pile);
    if(!g.hp[s])g.exposed[s]=true;
-   record(g,who(s)+(loss?'受伤 −'+loss+' 体力':'用护甲挡下突袭')+(!g.hp[s]?' · 阵营公开':''))
+   record(g,who(s)+(loss?' 体力 −'+loss:' 护甲挡住攻击')+(disarm?' · 失去 1 张牌':'')+(!g.hp[s]?' · '+identity(g.factions[s],s===g.first)+'倒下':''));
+   if(!g.hp[g.first])return finish(g,'主公战败',1);
+   if(loss&&g.factions[from]===2&&!g.marks.includes(s)){
+    g.marks.push(s);
+    if(g.marks.length===required)return finish(g,'击伤三人，夺取王印',2)
+   }
   }
   resume(g,from)
  }
- function attack(g,s,target,power){
-  g.incoming={from:s,power};g.phase='response';g.turn=target;
+ function attack(g,s,target,power,card=null){
+  g.incoming={from:s,power,card};g.phase='response';g.turn=target;
   if(!g.hands[target].includes(3))resolve(g,target,false)
  }
  function act(g,s,m){
@@ -159,52 +156,54 @@ export function beaconRules({random,seq,need,shuffle,size=5}){
    if(hero===3)return attack(g,s,target,2);
    if(hero===4){g.actions++;draw(g,s,1)}
    if(hero===5)g.known[s]=seats.slice();
-   if(hero===6){g.hp[target]=Math.min(3,g.hp[target]+2);draw(g,s,1)}
+   if(hero===6){g.hp[target]=Math.min(g.maxHP[target],g.hp[target]+2);draw(g,s,1)}
    if(hero===8){for(const i of seats)draw(g,i,1);draw(g,s,1)}
-   if(hero===9){g.hp[s]=Math.min(3,g.hp[s]+1);g.armor[s]++;draw(g,s,1)}
-   if(hero===10){g.light+=Math.sign(5-g.light);draw(g,s,2)}
+   if(hero===9){g.hp[s]=Math.min(g.maxHP[s],g.hp[s]+1);g.armor[s]++;draw(g,s,1)}
+   if(hero===10){g.armor[s]++;draw(g,s,2)}
    if(hero===11){const n=Math.min(2,h.length);g.pile.push(...h.splice(0,n));draw(g,s,n);g.armor[s]+=2}
    if(hero===12){g.known[s].push(target);take(g,target,h)}
    if(hero===13){g.armor[target]++;draw(g,s,1);draw(g,target,1)}
    if(hero===14){draw(g,s,2);return attack(g,s,target,1)}
-   if(hero===15){g.hp[s]=3;g.armor[s]++}
+   if(hero===15){g.hp[s]=Math.min(g.maxHP[s],g.hp[s]+2);g.armor[s]++}
    if(hero===7){g.pile.push(...h.splice(0));draw(g,s,5);g.armor[s]++}
    return
   }
   announce(g,s,card);g.actions--;g.pile.push(h.splice(index,1)[0]);note(cards[card][0]);
-  if(card===2){g.attacked=true;return attack(g,s,target,1)}
+  if(target===g.first)g.pressure[s]+=card===0||card===4?-3:3;
+  if(card===1||card===2){g.attacked=true;return attack(g,s,target,1,card)}
+  if(card===0)g.armor[target]++;
   if(card===4)g.hp[target]++;
   if(card===5)draw(g,s,2);
   if(card===6)g.known[s].push(target);
-  const delta=card===0?1:card===1?-1:card===7?Math.sign(5-g.light)*Math.min(2,Math.abs(5-g.light)):0;
-  g.pressure[s]+=delta;g.light+=delta;
-  if(!check(g)&&!g.actions)next(g,s)
+  if(card===7)take(g,target,h);
+  if(!g.actions)next(g,s)
  }
  function view(g,s){
   const moves=legal(g,s),end=g.win!==null;
-  return {choices:seq(moves.length),moves,tide:tidal(g.cycle),required,light:g.light,cycle:g.cycle,seals:g.seals,actions:g.actions,first:g.first,
+  return {choices:seq(moves.length),moves,required,rounds,cycle:g.cycle,maxHP:g.maxHP.slice(),marks:g.factions[s]===2?g.marks.slice():[],attacked:g.attacked,actions:g.actions,first:g.first,
    crew:g.crew.slice(),hp:g.hp.slice(),armor:g.armor.slice(),spent:g.spent.slice(),hand:g.hands[s].slice(),
    counts:g.hands.map(h=>h.length),log:g.log.slice(),calls:g.calls.map(c=>({...c})),incoming:g.incoming&&{...g.incoming},
    sides:g.factions.map((k,i)=>end||visible(g,s,i)?k:null),
    reveal:end?g.factions.map((k,i)=>identity(k,i===g.first)+' · '+heroes[g.crew[i]][0]):null}
  }
  function bot(g,s){
-  const v=view(g,s),camp=v.sides[s],aim=camp===0?10:camp===1?0:5-v.tide;
-  const moveValue=d=>Math.abs(aim-v.light)-Math.abs(aim-v.light-d);
-  const threat=i=>v.sides[i]===camp?-18:v.sides[i]!==null?4:camp===0?-g.pressure[i]:camp===1?g.pressure[i]:Math.abs(g.pressure[i]);
-  function score(m){
-   const {card:c,type:t,target:i,hero}=m;
+  const v=view(g,s),camp=v.sides[s],lord=g.first;
+  // Use only the seat's observations and publicly played actions.
+  const threat=i=>v.sides[i]===camp?-30:camp===2?v.marks.includes(i)?-10:(i===lord?-2:2):
+   camp===1&&i===lord?15:v.sides[i]!=null?6:Math.max(-8,Math.min(8,g.pressure[i]*(camp===0?1:-1)));
+  const aid=i=>camp===0&&i===lord?11:v.sides[i]===camp?3:-24;
+  function score({card:c,type:t,target:i,hero}){
    if(t==='hero')return random();
    if(t==='block')return 30;
    if(t==='take'||t==='end')return 0;
-   if(t==='skill')return [7,5,6,5,10,8,7,2,4,7,5,5,6,6,5,6][hero]+(i==null?0:(hero===6||hero===13)?(v.sides[i]===camp?6:-20):threat(i));
-   if(t==='discard')return c===3?-4:c===0?-moveValue(1)*4:c===1?-moveValue(-1)*4:c===6?1:-1;
-   if(c<2)return moveValue(c===0?1:-1)*12;
-   if(c===2)return 3+threat(i);
-   if(c===4)return v.sides[i]===camp?6:-8;
+   if(t==='skill')return [7,5,6,8,10,8,7,2,4,7,5,5,6,6,6,6][hero]+(i==null?0:(hero===6||hero===13)?aid(i):threat(i));
+   if(t==='discard')return [-2,-6,-5,-8,-4,-3,2,1][c];
+   if(c===0)return (g.armor[i]<2?3:-6)+aid(i);
+   if(c===1||c===2)return (c===1?8:g.armor[i]?1:10)+threat(i);
+   if(c===4)return 6+aid(i);
    if(c===5)return 5;
-   if(c===6)return 2;
-   return moveValue(Math.sign(5-v.light)*Math.min(2,Math.abs(5-v.light)))*8
+   if(c===6)return 3;
+   return 3+threat(i)
   }
   const best=v.moves.map((m,value)=>({value,weight:score(m)+random()*.3})).sort((a,b)=>b.weight-a.weight)[0];
   return {op:'choose',value:best.value}

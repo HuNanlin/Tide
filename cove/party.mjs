@@ -3,7 +3,7 @@ import {beaconRules} from './beacon.js';
 export function partyGames({random,seq,need,shuffle}){
  const ports=[5,6,7,8].map(size=>beaconRules({random,seq,need,shuffle,size})),beacon=ports[0];
  const sizes={beacon:5,spy:4,five:2,reversi:2};
- const labels={beacon:'雾港风云',spy:'谁是卧底',five:'五子棋',reversi:'黑白棋'};
+ const labels={beacon:'列国争锋',spy:'谁是卧底',five:'五子棋',reversi:'黑白棋'};
  const help={beacon:beacon.help,
   spy:'四人各看自己的词，三人同词。轮流写一句话或选一条描述，再匿名投票找出卧底。平票加赛一轮，仍平票则卧底逃脱。平民每人押 1 分。',
   five:'黑先白后，横、竖或斜线连成五子即胜，长连也算。满盘未胜为和局。',

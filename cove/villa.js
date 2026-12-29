@@ -60,7 +60,7 @@ export function villa(T,scene,ocean,register,cape){
   slab(x,.124,z,w+.046,.248,d+.046,walnut);
   slab(x,2.98,z,w+.044,.106,d+.044,honey);
  }
- const titles=['北辰','银沙','月湾','星桥','珊瑚','初晴','南风','云帆','雾港','松涛'];
+ const titles=['北辰','银沙','月湾','星桥','珊瑚','初晴','南风','云帆','金戈','松涛'];
  const lobby={x:38,z:30.5,yaw:PI/2,pitch:-.065,title:'棋牌大厅'};
  const rooms=[],Xs=[14.5,19.5,28.5,33.5,38.5];
  // All text, signage, ocean linocuts and room numbers share one atlas.
@@ -382,13 +382,13 @@ export function villa(T,scene,ocean,register,cape){
  const boardCanvas=document.createElement('canvas');
  boardCanvas.width=768;boardCanvas.height=244;
  const boardInk=boardCanvas.getContext('2d');
- boardInk.fillStyle='#103d3b';boardInk.fillRect(0,0,768,244);
+ boardInk.fillStyle='#501f20';boardInk.fillRect(0,0,768,244);
  boardInk.strokeStyle='#eac380';boardInk.lineWidth=6;boardInk.strokeRect(12,12,744,220);
  boardInk.lineWidth=2;boardInk.strokeRect(23,23,722,198);
  boardInk.textAlign='center';boardInk.fillStyle='#fff2c7';boardInk.font='bold 92px "SimSun",serif';
- boardInk.fillText('雾港风云',384,124);
+ boardInk.fillText('列国争锋',384,124);
  boardInk.fillStyle='#fdcc80';boardInk.font='38px "Microsoft YaHei",sans-serif';
- boardInk.fillText('5–8 人  ·  三阵营  ·  点击入局',384,190);
+ boardInk.fillText('5–8 人  ·  王城攻防  ·  点击入局',384,190);
  const portalInk=new T.CanvasTexture(boardCanvas);portalInk.colorSpace=T.SRGBColorSpace;portalInk.anisotropy=4;
  const portalFace=new T.MeshBasicMaterial({map:portalInk,toneMapped:false});
  const signX=26.9;
@@ -396,7 +396,7 @@ export function villa(T,scene,ocean,register,cape){
  for(const side of [-1,1]){
   slab(signX,3.12,20.5+side*.78,.03,.56,.032,brass);
   const plate=new T.Mesh(new T.PlaneGeometry(2.1,.667),portalFace);
-  plate.name='雾港风云 · 5–8 人  ·  三阵营';plate.position.set(signX+.047*side,2.52,20.5);
+  plate.name='列国争锋 · 5–8 人  ·  三阵营';plate.position.set(signX+.047*side,2.52,20.5);
   plate.rotation.y=side*PI/2;plate.userData.beacon=true;
   root.add(plate);register(plate,'club')
  }
@@ -419,54 +419,61 @@ export function villa(T,scene,ocean,register,cape){
   material.emissiveIntensity=.132+.59*dusk;
   glow.color.setRGB(.88+dusk*1.49,.85+dusk*.39,.78-dusk*.24);
   print.color.setRGB(.94-.09*dusk,.91-.16*dusk,.85-.29*dusk);
-  for(const room of rooms)room.table.visible=hypot(player.x-room.x,player.z-room.z)<(env.low?14:22);
+  for(const room of rooms)room.table.visible=room!==harbourRoom&&hypot(player.x-room.x,player.z-room.z)<(env.low?14:22);
  }
- // Extra stools and a public lamp dial are present only for the current identity game.
+ // Extra stools and a public battle board are present only for the current identity game.
  let harbour,harbourMap,harbourRoom;
  function showHarbour(r){
   const room=r?.kind==='beacon'&&r.round&&r.game?rooms[r.room-1]:null;
-  if(harbourRoom&&room!==harbourRoom){harbourRoom.decor.visible=true;harbour.visible=false}
+  if(harbourRoom&&room!==harbourRoom){harbourRoom.chairs=harbourRoom.baseChairs;harbourRoom.table.visible=true;harbourRoom.decor.visible=true;harbour.visible=false}
   harbourRoom=room;if(!room)return;
   if(!harbour){
-   harbour=new T.Group();harbour.name='雾港风云 · 灯盘';root.add(harbour);
+   harbour=new T.Group();harbour.name='列国争锋 · 点将台';root.add(harbour);
    const dial=document.createElement('canvas');dial.width=dial.height=512;
    harbourMap=new T.CanvasTexture(dial);harbourMap.colorSpace=T.SRGBColorSpace;harbourMap.anisotropy=4;
-   const felt=new T.Mesh(new T.PlaneGeometry(1.349,1.349),new T.MeshBasicMaterial({map:harbourMap}));
-   felt.rotation.x=-PI/2;felt.position.y=.812;harbour.add(felt);
+   const felt=new T.Mesh(new T.CircleGeometry(.948,64),new T.MeshBasicMaterial({map:harbourMap}));
+   felt.rotation.x=-PI/2;felt.position.y=.824;harbour.add(felt);
    const stoolShape=new T.CylinderGeometry(1,1,1,20);
    const fabrics=[walnut,brass,patina].map(color=>new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.23}));
-   for(let j=4;j<8;j++){
-    const stool=new T.Group();stool.name='加座 '+(j+1);harbour.add(stool);
+   for(const [radius,y,h,mat] of [[.38,.37,.74,0],[1.02,.758,.10,0],[.987,.808,.028,1]]){
+    const part=new T.Mesh(stoolShape,fabrics[mat]);part.position.y=y;part.scale.set(radius,h,radius);harbour.add(part)
+   }
+   for(let j=0;j<8;j++){
+    const stool=new T.Group();stool.name='战席 '+(j+1);harbour.add(stool);
     for(const [y,radius,h,mat] of [[.214,.116,.428,0],[.413,.255,.054,1],[.491,.245,.102,2]]){
      const part=new T.Mesh(stoolShape,fabrics[mat]);part.position.y=y;part.scale.set(radius,h,radius);stool.add(part)
     }
    }
   }
   const {game:g,members}=r,c=harbourMap.image.getContext('2d');
-  room.decor.visible=false;harbour.visible=true;
-  harbour.position.set(room.chairs[0].x-14,0,room.chairs[1].z-10);
-  for(let j=4;j<8;j++){
-   const stool=harbour.children[j-3],p=room.chairs[j];
-   stool.visible=members.some(m=>m.spot===j);
-   stool.position.set(p.x-room.chairs[0].x,0,p.z-room.chairs[1].z)
+  room.table.visible=room.decor.visible=false;harbour.visible=true;
+  const original=room.baseChairs??=room.chairs;
+  const x=original[0].x,z=original[1].z;
+  if(room.chairs===original||room.chairs.length!==members.length){
+   room.chairs=members.map((_,j)=>{
+    const a=2*PI*j/members.length;
+    return {...original[j],x:x-1.39*sin(a),z:z+1.39*cos(a),yaw:atan2(sin(a),cos(a))}
+   })
   }
-  c.fillStyle='#103e45';c.fillRect(0,0,512,512);
-  c.strokeStyle='#bf9d63';c.lineWidth=3;c.strokeRect(9,9,494,494);
+  harbour.position.set(x-14,0,z-10);
+  for(let j=0;j<8;j++){
+   const stool=harbour.children[j+4],p=room.chairs[j];
+   stool.visible=!!p;if(p)stool.position.set(p.x-x,0,p.z-z)
+  }
+  c.fillStyle='#402021';c.fillRect(0,0,512,512);
+  c.strokeStyle='#cd9e5b';c.lineWidth=3;
   c.save();c.translate(256,256);c.rotate(room.chairs[members[r.mine].spot].yaw);
   c.textBaseline='middle';c.textAlign='center';
-  for(let j=0;j<10;j++){
-   const a=(j-4.5)*.52;
-   c.beginPath();c.arc(109*sin(a),-109*cos(a),13,0,PI*2);
-   c.fillStyle=j<g.light?'#ffd072':'#275962';c.fill();c.stroke()
-  }
-  c.fillStyle='#ffdf9a';c.font='bold 46px sans-serif';c.fillText('灯 '+g.light,0,-10);
-  c.font='22px sans-serif';c.fillText('潮印 '+g.seals+' / 4',0,38);c.restore();
+  for(const radius of [118,128,245]){c.beginPath();c.arc(0,0,radius,0,PI*2);c.stroke()}
+  c.fillStyle='#ffdf9a';c.font='bold 35px serif';c.fillText('列国争锋',0,-36);
+  c.font='26px sans-serif';c.fillText('主公 '+g.hp[g.first]+' / '+g.maxHP[g.first],0,10);
+  c.font='21px sans-serif';c.fillText('第 '+g.cycle+' 轮',0,52);c.restore();
   members.forEach((m,j)=>{
    const a=-room.chairs[m.spot].yaw;
    c.save();c.translate(256,256);c.rotate(-a);
    c.fillStyle=j===g.turn?'#ffdc8c':'#dcead9';c.fillRect(-40,158,80,65);
-   c.fillStyle='#11323a';c.font='bold 21px sans-serif';c.textAlign='center';c.fillText((j+1)+'号',0,184);
-   c.font='17px sans-serif';c.fillText(g.counts[j]+' 张',0,209);c.restore()
+   c.fillStyle='#11323a';c.font='bold 21px sans-serif';c.textAlign='center';c.fillText((j+1)+'号'+(g.first===j?'主':'') ,0,184);
+   c.font='17px sans-serif';c.fillText(g.hp[j]+'血 '+g.counts[j]+'牌',0,209);c.restore()
   });
   harbourMap.needsUpdate=true
  }

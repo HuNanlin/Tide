@@ -275,7 +275,7 @@ function start(){
  function seatPlayers(r){
   const room=r&&club.rooms[r.room-1];
   tableLamp.visible=!!room;
-  if(room)tableLamp.position.set(room.chairs[0].x,cape.clubFloor+2.24,room.chairs[1].z);
+  if(room){const center=room.baseChairs||room.chairs;tableLamp.position.set(center[0].x,cape.clubFloor+2.24,center[1].z)}
   const bots=new Set();
   if(room)for(const m of r.members)if(m.bot){
    const key=r.serial+':'+m.spot+':'+m.name;bots.add(key);

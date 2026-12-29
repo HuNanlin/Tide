@@ -127,6 +127,7 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
       guard(r.status==='waiting');const cap=r.limit;
       guard(r.members.length===cap||m.fill===true,'还有空位，邀请伙伴或选择陪练');
       while(r.members.length<cap){const i=r.members.length;r.members.push({spot:[0,1,2,3,4,5,6,7].find(n=>!r.members.some(p=>p.spot===n)),id:'bot'+i,name:['白帆','阿棠','小满','云朵','小汐','北岸','星野','小夏'][i]+' · 陪练',bot:true,points:0})}
+      if(r.kind==="beacon")r.members.forEach((m,i)=>m.spot=i);
       if(r.kind==="mahjong")r.members.sort((a,b)=>a.spot-b.spot);
       start(r)
      }else if(op==='next'){guard(r.status==='break');start(r)}

@@ -1,3 +1,4 @@
+import {warTable} from './war.js';
 import {fogCall} from './fogvoice.js';
 export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tableHouse,seatPlayers=()=>{},enter,near,ready}){
  const offline=solo||location.protocol==='file:',now=()=>clock.now();
@@ -12,6 +13,7 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
  const canPlay=r=>r.game.canAct??(r.game.turn===r.mine);
  const bubble=(r,j)=>{const msg=r.signals?.[j];return msg?.until>now()?'<span class="seatSay" data-until="'+msg.until+'">'+phrases[msg.index]+'</span>':''};
  function guide(kind){
+  if(kind==='beacon')return '<div class="warBrief"><b>王城攻防 · 五轮决胜</b><p>主公、护卫守住五轮。叛军击败主公。间谍亲手击伤三名不同玩家。</p><p>每回合摸两张，最多用两张。先选牌，再点武将。点将牌可查看绝技。</p></div>';
   if(kind!=='mahjong')return '<ol class="howTo">'+help[kind].split('。').filter(Boolean).map(x=>'<li>'+x+'</li>').join('')+'</ol>';
   return '<section class="howTo"><h3>血战到底 <small>四人 · 108 张</small></h3>'+
    '<ol><li><b>换三张</b>四家同时选同花色三张，确认后按本局方向交换。</li><li><b>定缺</b>选万、筒、条中的一门。出牌顺序自由，胡牌前须清掉缺门。</li><li><b>行牌</b>点选后再点一次打出。可碰、杠、抢补杠，不可吃。允许一炮多响。</li><li><b>收局</b>胡牌后观战，三家胡牌或牌墙摸完就结算。</li></ol>'+
@@ -38,8 +40,10 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
   const panel=ui.$('panel'),top=panel.scrollTop,opened=ui.$('clubRules')?.open;
   const clue=ui.$('spyClue'),draft=clue?.value,focus=clue&&globalThis.document?.activeElement===clue;
   const host=ui.$('content'),scroll=drawer&&host.querySelector?.('.sheet-'+drawer)?.scrollTop;
+  const hand=host.querySelector?.('.warScroll')?.scrollLeft;
   host.innerHTML=html();
-  const sheet=host.querySelector?.('.mjDrawer');
+  if(hand&&host.querySelector?.('.warScroll'))host.querySelector('.warScroll').scrollLeft=hand;
+  const sheet=host.querySelector?.('.mjDrawer,.warSheet');
   if(sheet&&scroll)sheet.scrollTop=scroll;
   for(const node of host.querySelectorAll?.('[data-win]')||[]){
    if(seenWins.has(node.dataset.win))continue;
@@ -68,6 +72,7 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
   const changed=JSON.stringify(r?.signals)!==JSON.stringify(data?.table?.signals)||key!==lastKey||lastInvite!==inv||!data||!r&&next.change!==data.change;
   if(key!==lastKey){
    beaconPick="";
+   if(drawer.startsWith('seat')&&(!r||r.serial!==data?.table?.serial||r.round!==data?.table?.round))drawer='';
    const old=data?.table;
    if(!(r?.game?.ready&&r.game.canAct&&old?.serial===r.serial&&old.round===r.round&&old.game?.phase===r.game.phase))selected=[];
    from=-1;feedback='';
@@ -137,73 +142,19 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
   room=slot?.room||0;kind='beacon';quickBeacon=false;
   if(!room)feedback='包房都在对局，稍后再试'
  }
- function beaconTable(r){
-  const g=r.game,me=r.mine,{heroes,cards,identity,goals}=rules.party.beacon;
-  const mine=g.turn===me,role=g.sides[me],id=g.crew[me],hero=heroes[id];
-  const seat=i=>(i+1)+'号 '+safe(r.members[i].name.split(' · ')[0]);
-  const nameOf=i=>i===me?'自己':seat(i);
-  const phase={draft:'选将',play:'出牌',response:'应对突袭',trim:'弃牌'}[g.phase];
-  const choose=(m,text,style='gold')=>btn('choice:'+g.moves.indexOf(m),text,style);
-  const pending=g.moves.filter(m=>m.type==='skill'?beaconPick==='skill':m.type==='play'&&beaconPick==='c'+m.index);
-  const players=r.members.map((p,i)=>{
-   const side=g.sides[i],h=heroes[g.crew[i]];
-   return '<article class="'+(i===g.turn?'moving ':'')+(i===me?'self':'')+'">'+bubble(r,i)+
-    '<small>'+seat(i)+(me===i?' · 我':'')+'</small><strong>'+(h?h[0]:'待选')+'</strong>'+
-    '<span class="camp'+side+'">'+identity(side,i===g.first)+'</span>'+
-    '<small class="life">'+(g.hp[i]?'♥'.repeat(g.hp[i])+'♡'.repeat(3-g.hp[i]):'休整')+(g.armor[i]?' ◈'+g.armor[i]:'')+' · '+g.counts[i]+'牌</small>'+
-    (h?'<small>'+h[1]+(g.spent[i]?' · 已用':'')+'</small>':'')+'</article>'
-  }).join('');
-  const forecast=g.tide>0?'涨潮 +1':g.tide<0?'落雾 −1':'平潮 ±0';
-  const lead='<div class="fogMeter"><span>反方</span><div><b style="width:'+g.light*10+'%"></b></div><span>正方</span></div>'+
-   '<div class="fogScore"><span>第 '+g.cycle+' / 6 轮 · '+forecast+'</span><strong>灯火 '+g.light+' / 10</strong><span>潮印 '+g.seals+' / '+g.required+'</span></div>';
-  const header='<div class="fogIdentity camp'+role+'"><strong>'+'你的身份 · '+identity(role,me===g.first)+'</strong>　'+goals[role]+'</div>';
-  let controls='';
-  if(g.phase==='draft'){
-   controls=mine?'<div class="fogDraft">'+g.moves.map(m=>{
-    const [n,t,d]=heroes[m.hero];
-    return choose(m,'<strong>'+n+'</strong><b>'+t+'</b><span>'+d+'</span><small>选定此人</small>','heroPick')
-   }).join('')+'</div>':'<p>每人从两名角色中任选一位。每个技能整局限用一次，不消耗行动。</p>'
-  }else{
-   if(g.phase==='response')controls='<p>'+seat(g.incoming.from)+' 突袭 '+nameOf(g.turn)+'，伤害 '+g.incoming.power+'</p>'+
-    bar(...g.moves.map(m=>choose(m,m.type==='block'?'打出护网':'承受攻击',m.type==='block'?'gold':'')));
-   if(g.phase==='trim'&&mine)controls='<p>请再弃 '+(g.hand.length-5)+' 张，点一张即弃掉。</p>';
-   if(mine&&g.phase==='play'){
-    const skill=g.moves.find(m=>m.type==='skill');
-    controls='<div class="fogTools">'+btn('focus:skill',hero[1]+(g.spent[me]?' · 已用':' · 免费'),beaconPick==='skill'?'lit':'',!skill)+
-     '<span>'+hero[2]+'</span>'+choose(g.moves.find(m=>m.type==='end'),'结束回合','')+'</div>';
-    if(pending.length){
-     const desc=beaconPick==='skill'?hero[1]:cards[pending[0].card][0];
-     controls+=bar('<b>'+desc+'</b>',...pending.map(m=>choose(m,m.target==null?'确认使用':nameOf(m.target))),btn('focus:clear','取消'))
-    }
-   }
-   controls+='<div class="fogHand">'+g.hand.map((c,index)=>{
-    const [n,d,icon]=cards[c],opt=g.moves.find(m=>m.index===index);
-    const tile='<i>'+icon+'</i><b>'+n+'</b><small>'+d+'</small>';
-    if(g.phase==='trim'&&mine)return choose(opt,tile,'fogCard discard');
-    return btn('focus:c'+index,tile,'fogCard c'+c+(beaconPick==='c'+index?' lit':''),!opt)
-   }).join('')+'</div>'
-  }
-  return '<section class="fogBoard"><div class="fogAudio">'+btn('drawer:voices',drawer==='voices'?'收起音色 ▴':'报牌 · '+(voice&&sound?narrators[speaker]:'已关闭')+' ▾')+'</div>'+
-   (drawer==='voices'?'<div class="fogVoices">'+voices()+'</div>':'')+lead+'<div class="fogCrew">'+players+'</div>'+header+
-   '<div class="fogTurn"><b>'+(mine?'轮到你':seat(g.turn))+' · '+phase+(g.phase==='play'?' · 余 '+g.actions+' 次行动':'')+'</b>'+time(r)+'</div>'+
-   controls+'<div class="fogLog">'+g.log.slice(-3).reverse().map(t=>'<span>'+safe(t)+'</span>').join('')+'</div>'+
-   '<details id="clubRules"><summary>玩法、卡牌和十六位角色</summary>'+guide('beacon')+
-   '<p>点选一张亮起的牌，再点目标或确认使用。护网只在遇袭时使用。普通突袭造成 1 点伤害，鱼汤可以给自己或其他人使用。探灯的结果只有你能看到。响应限时 15 秒，其余操作 60 秒，超时由陪练代行。</p>'+
-   heroes.map(([n,t,d])=>'<p><b>'+n+' · '+t+'</b>　'+d+'</p>').join('')+'</details></section>'
- }
  function lobby(){
   const inv=data.invites.filter(m=>m.until>now()).map(m=>'<div class="invite"><b>'+safe(m.from)+'</b> 邀你加入 '+name(m.room)+'<p>'+labels[m.kind]+' · '+m.rounds+' 局</p>'+
    bar(btn('accept:'+m.room,'应邀入座','gold'),btn('decline:'+m.room,'婉拒'))+'</div>').join('');
   if(!ready()||near()<0)return inv+btn('reach','前往棋牌别墅','gold');
-  if(!room)return inv+btn('quick','雾港风云 · 5–8 人 · 三阵营','gold')+'<p>选择一间包房 · 可邀请海湾里的伙伴</p><div class="louGrid">'+data.rooms.map(v=>btn('room:'+v.room,'<small>'+num(v.room)+'</small><strong>'+safe(club.rooms[v.room-1].title)+'</strong><span>'+
+  if(!room)return inv+btn('quick','列国争锋 · 5–8 人 · 王城攻防','gold')+'<p>选择一间包房 · 可邀请海湾里的伙伴</p><div class="louGrid">'+data.rooms.map(v=>btn('room:'+v.room,'<small>'+num(v.room)+'</small><strong>'+safe(club.rooms[v.room-1].title)+'</strong><span>'+
    (v.status==='empty'?'空闲':labels[v.kind]+' · '+(v.status==='waiting'?v.count+'/'+v.limit:'对局中'))+'</span>','room '+v.status)).join('')+'</div>';
   const t=data.rooms[room-1];
   let out=inv+bar(btn('back','‹ 大厅'),'<b>'+name(room)+'</b>',btn('visit','走去看看'));
   if(t.status!=='empty')return out+'<h3>'+labels[t.kind]+' · '+t.rounds+' 局 · '+t.count+'/'+t.limit+' 人</h3>'+
    (t.status==='waiting'&&t.count<t.limit?btn('join','加入牌桌','gold'):'<p>本桌已满或正在对局，暂时无法加入。</p>')+guide(t.kind);
   const allies=Math.floor((capacity-1)/2);
-  const config=kind==='beacon'?'<section class="fogSetup"><div class="bar"><b>开桌人数</b>'+[5,6,7,8].map(n=>btn('capacity:'+n,n+' 人',capacity===n?'lit':'')).join('')+'</div><p>正方首领 1 人　正方护卫 '+(allies-1)+' 人<br>反方叛军 '+(capacity-allies-1)+' 人　中立间谍 1 人</p></section>':'';
-  return out+'<div class="variants">'+Object.entries(labels).map(([k,v],i)=>btn('kind:'+k,'<i>'+['♠','中','帥','✶','灯','谜','●','◐'][i]+'</i>'+v+'<small>'+(k==='beacon'?'5–8':rules.sizes[k])+' 人</small>',k===kind?'lit':'')).join('')+'</div>'+
+  const config=kind==='beacon'?'<section class="fogSetup"><div class="bar"><b>开桌人数</b>'+[5,6,7,8].map(n=>btn('capacity:'+n,n+' 人',capacity===n?'lit':'')).join('')+'</div><p>正方 · 主公 1 人　护卫 '+(allies-1)+' 人<br>反方 · 叛军 '+(capacity-allies-1)+' 人　独立 · 间谍 1 人</p></section>':'';
+  return out+'<div class="variants">'+Object.entries(labels).map(([k,v],i)=>btn('kind:'+k,'<i>'+['♠','中','帥','✶','战','谜','●','◐'][i]+'</i>'+v+'<small>'+(k==='beacon'?'5–8':rules.sizes[k])+' 人</small>',k===kind?'lit':'')).join('')+'</div>'+
    config+bar(...[5,10].map(n=>btn('rounds:'+n,n+' 局',n===rounds?'lit':'')),btn('create','开桌入座','gold'))+guide(kind)
  }
  function guests(r){
@@ -514,7 +465,7 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
    if(r.status==='waiting')content=waiting(r,host);
    else if(r.status!=='playing')content=results(r,host)+(g.events?.length?'<details id="clubRules"><summary>本局牌谱</summary>'+g.events.map(e=>'<div>'+safe(r.members[e.seat].name)+' '+e.action+' '+tile(e.tile)+fanText(e)+'</div>').join('')+'</details>':'');
    else if(g.kind==='mahjong'){if(!ask)return mahjong(r)}
-   else if(g.kind==='beacon')content=beaconTable(r);
+   else if(g.kind==='beacon'){if(!ask)return warTable(r,{rules,btn,time,bubble,safe,guide,voices,picker,drawer,voiceName:voice&&sound?narrators[speaker]:'关',focus:beaconPick,feedback})}
    else content=guests(r)+'<div class="turnLabel">'+(mine?'轮到你':safe(r.members[g.turn].name)+' 思考中')+'　'+g.notice+time(r)+'</div>'+
     (g.choices?partyTable(g,r.mine):g.board?board(g,mine,r.mine===1):hand(g,mine))+
     '<details id="clubRules"><summary>规则与计时</summary>'+guide(r.kind)+'<p>超时由陪练代走一步。'+(g.kind==='landlord'?'只比较点数，花色仅作装饰。':'')+'</p></details>';
