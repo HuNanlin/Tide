@@ -303,7 +303,7 @@ function handleMove(req, res){
           kind:accounts.enabled?p.kind:outfits.includes(m.kind)?m.kind:'otter',nickname:accounts.enabled?p.nickname:Array.from(name).slice(0,10).join('')||'潮客',
           x:bounded(m.x,-74,61),z:bounded(m.z,-19.1,47),angle:bounded(m.angle,-Math.PI,Math.PI),
           bite:m.bite===true,caught:m.caught===true,action:gestures.includes(m.action)?m.action:'',progress:bounded(m.progress,0,1),
-          aimX:bounded(m.aimX,-74,61),aimZ:bounded(m.aimZ,-46,47),nonce:bounded(m.nonce,0,1e9),seat,seen:Date.now()
+          jump:bounded(m.jump,0,2.5),aimX:bounded(m.aimX,-74,61),aimZ:bounded(m.aimZ,-46,47),nonce:bounded(m.nonce,0,1e9),seat,seen:Date.now()
         });
         if(m.lines&&shareInk(p,m.lines,m.inkSeq)===false)return res.writeHead(429).end();
         broadcast({type:'move',...p},p.id);
@@ -337,7 +337,7 @@ function serveStatic(req, res, pathname){
   // /beach => 沙滩版（同一台服务器，同一批玩家）
   if (rel === '/beach' || rel === '/beach/') rel = '/beach/index.html';
   // Serve only game assets. Private state, tools and local archives stay private.
-  if(!/^\/(?:cove\/(?:index\.html|sea\.css|[a-z]+\.js|(?:calendar|games|tables)\.mjs)|vendor\/three\.module\.js|beach\/(?:index\.html|app\.js|scene\.js)|index\.html|app\.js|style\.css|Tide\.html)$/.test(rel)){
+  if(!/^\/(?:cove\/(?:index\.html|sea\.css|[a-z]+\.js|(?:calendar|games|tables|party)\.mjs)|vendor\/three\.module\.js|beach\/(?:index\.html|app\.js|scene\.js)|index\.html|app\.js|style\.css|Tide\.html)$/.test(rel)){
     res.writeHead(403).end('forbidden');return;
   }
   const file = path.join(ROOT, path.normalize(rel).replace(/^(\.\.[/\\])+/, ''));

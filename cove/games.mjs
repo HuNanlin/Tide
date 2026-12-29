@@ -1,9 +1,12 @@
 // Rules shared by the server and the offline practice lounge. Never serialize raw games.
+import {partyGames} from './party.mjs';
 export function bayGames(random=Math.random){
- const sizes={landlord:3,mahjong:4,chess:2,jump:2};
+
  const seq=n=>Array.from({length:n},(_,i)=>i),valid=(i,n)=>Number.isInteger(i)&&i>=0&&i<n;
  const sort=a=>a.sort((x,y)=>x-y),counts=(a,n=34)=>{const c=Array(n).fill(0);for(const x of a)c[x]++;return c};
  const need=(ok,msg='这一步不合规则')=>{if(!ok)throw Error(msg)};
+ const party=partyGames({random,seq,need,shuffle});
+ const sizes={landlord:3,mahjong:4,chess:2,jump:2,...party.sizes};
  function shuffle(a){
   for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   return a
@@ -98,12 +101,25 @@ export function bayGames(random=Math.random){
  }
 
  const suit=i=>Math.floor(i/9),missing=(g,s,i)=>suit(i)===g.lack[s];
- function price(g,s,h,extra=0){
+ const parallel=g=>g.kind==='mahjong'&&['exchange','lack'].includes(g.phase);
+ function canAct(g,s){
+  return g.win===null&&valid(s,sizes[g.kind])&&(parallel(g)?(g.phase==='exchange'?!g.swaps[s]:g.lack[s]<0):s===g.turn)
+ }
+ // The cursor just picks a pending seat for unattended play.
+ function collected(g){
+  const pending=seq(4).map(i=>(i+g.first)%4).find(j=>canAct(g,j));
+  g.turn=pending??g.first;return pending===undefined
+ }
+ const price=(g,s,h)=>score(g,s,h)?.base||0;
+ function score(g,s,h,extra=0){
   if(h.some(i=>missing(g,s,i))||!hu(h))return 0;
   const all=h.concat(g.melds[s].flat()),c=counts(h);
   const pairs=h.length===14&&c.every(n=>n%2===0);
-  const fan=(pairs?2:+c.every(n=>n%3!==1))+(new Set(all.map(suit)).size===1?2:0)+counts(all).filter(n=>n===4).length+extra;
-  return 2**Math.min(3,fan)
+  const roots=counts(all).filter(n=>n===4).length,pure=new Set(all.map(suit)).size===1;
+  const trip=!pairs&&c.every(n=>n%3!==1);
+  const fan=(pairs?2:+trip)+(pure?2:0)+roots+extra,paidFan=Math.min(3,fan);
+  const patterns=[pure?'清一色':'',pairs?'七对':trip?'碰碰胡':'',roots?roots+'根':''].filter(Boolean);
+  return {base:2**paidFan,fan,paidFan,patterns:patterns.length?patterns:['平胡']}
  }
  function pay(g,from,to,n,kong=false){
   g.balance[from]-=n;g.balance[to]+=n;
@@ -141,11 +157,12 @@ export function bayGames(random=Math.random){
  }
  function winTile(g,s,self){
   const by=self?s:g.last.by,rob=!self&&g.last.rob;
-  const n=price(g,s,self?g.hands[s]:[...g.hands[s],g.last.tile],+(g.afterKong||rob));
-  need(n);
+  const detail=score(g,s,self?g.hands[s]:[...g.hands[s],g.last.tile],+(g.afterKong||rob));
+  const n=detail.base,before=g.balance[s];need(n);
   if(self){for(const j of active(g))if(j!==s)pay(g,j,s,n+1)}
   else pay(g,by,s,n);
   record(g,s,self?(g.afterKong?'杠上花':'自摸'):rob?'抢杠胡':g.afterKong?'杠上炮':'胡',self?g.drawn:g.last.tile,self?null:by);
+  Object.assign(g.events.at(-1),detail,{points:g.balance[s]-before});
   g.winners.push(s);
   g.notice=(s+1)+'号'+(self?'自摸':rob?'抢杠胡':'胡牌')+' +'+(self?(n+1)*active(g).length:n);
   g.log.push(g.notice)
@@ -182,16 +199,16 @@ export function bayGames(random=Math.random){
   if(g.phase==='exchange'){
    const t=m.tiles;
    need(m.op==='exchange'&&Array.isArray(t)&&t.length===3&&t.every(x=>valid(x,27)&&suit(x)===suit(t[0])),'请选择同一门的三张牌');
-   minus(h,t);g.swaps[s]=t.slice();g.turn=(s+1)%4;
-   if(g.turn===g.first){
+   minus(h,t);g.swaps[s]=t.slice();
+   if(collected(g)){
     g.hands=g.hands.map((a,j)=>sort(minus(a,g.swaps[j]).concat(g.swaps[(j+4-g.direction)%4])));
     g.phase='lack'
    }
    return
   }
   if(g.phase==='lack'){
-   need(m.op==='lack'&&valid(m.suit,3));g.lack[s]=m.suit;g.turn=(s+1)%4;
-   if(g.turn===g.first){g.phase='discard';g.drawn=g.hands[g.first].at(-1);g.opening=true}
+   need(m.op==='lack'&&valid(m.suit,3));g.lack[s]=m.suit;
+   if(collected(g)){g.phase='discard';g.drawn=g.hands[g.first].at(-1);g.opening=true}
    return
   }
   if(g.phase==='response'){
@@ -216,11 +233,10 @@ export function bayGames(random=Math.random){
    g.melds[s].push([i,i,i,i]);kong(g,s,i,'hidden');return
   }
   need(m.op==='discard'&&valid(i,27));
-  need(missing(g,s,i)||!h.some(x=>missing(g,s,x)),'请先打完定缺的花色');
   g.hands[s]=minus(h,[i]);g.opening=false;reactions(g,s,i)
  }
  function offers(g,s){
-  if(s!==g.turn||g.win!==null)return [];
+  if(!canAct(g,s))return [];
   if(g.phase==='response')return g.queue[0].options;
   if(g.phase==='lack')return seq(3).map(suit=>({op:'lack',suit}));
   const h=g.hands[s],out=[];
@@ -297,10 +313,11 @@ export function bayGames(random=Math.random){
   g.repeat[key]=(g.repeat[key]||0)+1;
   if(g.repeat[key]>=3||g.steps>=399){g.win=-1;g.reason='和局'}
  }
- function create(kind,round=1){
+ function create(kind,round=1,previous){
   need(Object.hasOwn(sizes,kind));
   const n=sizes[kind],first=(round-1)%n;
   const g={kind,first,turn:first,win:null,reason:'',notice:'',last:null,steps:0,factor:1,phase:'move'};
+  if(party.sizes[kind])return party.create(g,previous);
   if(kind==='landlord'){
    const deck=shuffle(seq(54).map(i=>i<52?i%13:i-39));
    Object.assign(g,{phase:'bid',bid:0,boss:-1,bids:[null,null,null],hands:seq(3).map(()=>sort(deck.splice(0,17))),bottom:deck})
@@ -320,8 +337,9 @@ export function bayGames(random=Math.random){
   return g
  }
  function act(g,s,m){
-  need(g.win===null&&s===g.turn&&m&&typeof m.op==='string','未轮到你');
-  if(m.op==='resign'&&g.board){g.win=1-s;g.reason='认输'}
+  need(canAct(g,s)&&m&&typeof m.op==='string','未轮到你');
+  if(party.sizes[g.kind])party.act(g,s,m);
+  else if(m.op==='resign'&&g.board){g.win=1-s;g.reason='认输'}
   else if(g.kind==='landlord')cardsTurn(g,s,m);
   else if(g.kind==='mahjong')tilesTurn(g,s,m);
   else boardTurn(g,s,m);
@@ -330,13 +348,15 @@ export function bayGames(random=Math.random){
  function view(g,s){
   const {kind,phase,turn,win,reason,notice,last,steps,factor}=g;
   const v={kind,phase,turn,win,reason,notice,last,steps,factor};
+  if(party.sizes[kind])return {...v,...party.view(g,s)};
   if(g.board)return {...v,board:g.board,legal:turn===s&&win===null?moves(g):[]};
   v.hand=g.hands[s];v.counts=g.hands.map(a=>a.length);
   if(kind==='landlord')return {...v,bid:g.bid,bids:g.bids,boss:g.boss,bottom:phase==='bid'?[]:g.bottom,
    hint:turn===s&&phase==='play'&&win===null?suggest(g,s):[]};
-  return {...v,events:g.events.slice(),first:g.first,direction:g.direction,lack:phase==="lack"?g.lack.map((x,j)=>j===s?x:-1):g.lack,winners:g.winners,balance:g.balance,wall:g.deck.length,melds:g.melds,river:g.river,drawn:s===turn&&!g.opening?g.drawn:null,options:offers(g,s)}
+  return {...v,canAct:canAct(g,s),ready:parallel(g)?seq(4).map(j=>!canAct(g,j)):null,events:g.events.slice(),first:g.first,direction:g.direction,lack:phase==="lack"?g.lack.map((x,j)=>j===s?x:-1):g.lack,winners:g.winners,balance:g.balance,wall:g.deck.length,melds:g.melds,river:g.river,drawn:s===turn&&!g.opening?g.drawn:null,options:offers(g,s)}
  }
  function bot(g,s=g.turn){
+  if(party.sizes[g.kind])return party.bot(g,s);
   if(g.kind==='landlord'){
    if(g.phase==='bid')return {op:'bid',value:g.bid?0:1};
    const cards=suggest(g,s);return cards.length?{op:'play',cards}:{op:'pass'}
@@ -369,6 +389,7 @@ export function bayGames(random=Math.random){
   return move
  }
  function points(g){
+  if(g.delta)return g.delta;
   if(g.kind==="mahjong")return g.balance.slice();
   return seq(sizes[g.kind]).map(i=>{
    if(g.win===-1)return 0;
@@ -376,5 +397,5 @@ export function bayGames(random=Math.random){
    return i===g.win?sizes[g.kind]-1:-1
   })
  }
- return {create,act,bot,view,points,sizes,holes,camps,pattern,hu,moves,checked}
+ return {party,canAct,parallel,create,act,bot,view,points,sizes,holes,camps,pattern,hu,moves,checked}
 }

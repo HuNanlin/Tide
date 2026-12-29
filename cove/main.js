@@ -28,6 +28,8 @@ import {createOcean} from './ocean.js';
 import {createNature} from './nature.js';
 import {createHouse} from './house.js';
 import {buildPier} from './pier.js';
+import {bayLeap} from './leap.js';
+import {bayAtlas} from './atlas.js';
 import {visitors} from './visitors.js';
 import {hud} from './interface.js';
 import {climate} from './climate.js';
@@ -150,6 +152,8 @@ function start(){
   pool:[4.74,-2.15,1.11,.265,-.415,'sit'],
   lantern:[-2,-18.79,1.11,.51,-.36,'sit']
  };
+ const atlas=bayAtlas(document,cinema.center,club.lobby,cape.garden);
+ let jumpStart=null,jump=0,takeoffY=0;
  let yaw=0,pitch=-.12,yawGoal=0,pitchGoal=-.12,posture='sit',fov=60,zoom=0,mode='',route=[],tour=0;
  let motion=null,nonce=0,arrival=null,seat=null,watch=null,observed=null,returnView=null,shift=null,pan=0,panHeight=0;
  let doorGoal=1,transition=0,snapshot=false,manualLamp=false,stepDist=0,foot=1;
@@ -465,6 +469,7 @@ function start(){
   canvas.classList.add('ink');ui.note(handheld?'拖写 · 双指转向':'左键写字 · 右键转向',3900);
  }
  function setPose([x,z,h,y,p,s]){
+  jumpStart=null;jump=0;
   returnView=null;shift=null;seat=null;climb=null;lookout=0;pan=panHeight=focusBoard=0;player.set(x,path.surface(x,z)+h,z);posture=s;
   avatar.reset();lastDirection=y;
   yaw=yawGoal=y;pitch=pitchGoal=p;zoom=0;lastSeen=performance.now();lastMove=t;shadowAt=-1;
@@ -1016,6 +1021,11 @@ function start(){
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom-e.deltaY*.026,-6,30);lastSeen=performance.now()},{passive:false});
  const moves=['w','a','s','d','arrowup','arrowleft','arrowdown','arrowright'];
  addEventListener('keydown',e=>{
+  if(e.target?.id==='spyClue'){
+   if(e.key==='Enter'&&!e.isComposing&&!e.repeat){e.preventDefault();lounge.handle('tell')}
+   if(e.key==='Escape')e.target.blur();
+   return
+  }
   if(e.target?.id==='seedName'||e.target?.name==='seedSpecies'){if(e.key==='Escape')ui.open('');return}
   if(e.target?.id==='patCode'||e.target?.id==='patName'){
    if(e.key==='Enter'&&!e.isComposing&&!e.repeat){e.preventDefault();gifts.handle(e.target.id==='patCode'?'redeem':'plant')}
@@ -1036,14 +1046,26 @@ function start(){
   if(k==='g'&&!e.repeat){ui.open(ui.page==='social'?'':'social');return}
   if(k==='b'&&!e.repeat){ui.open(ui.page==='schedule'?'':'schedule');return}
   if(k==='c'&&!e.repeat){ui.open(ui.page==='profile'?'':'profile');return}
-  if(k==='q'&&!e.repeat){enterQuiet();return}
+  if(k==='z'&&!e.repeat){enterQuiet();return}
   if(k==='p'&&!e.repeat){ui.open(ui.page==='views'?'':'views');return}
   if(k==='v'&&!e.repeat){tap('perspective');return}
   if(k==='h'&&!e.repeat){ui.hide(!ui.off);return}
   if(k==='f'&&!e.repeat){tap('full');return}
   if(ui.page)return;
   if(k==='e'&&!e.repeat){tap('interact');return}
-  if(k===' '){e.preventDefault();if(!e.repeat)tap('rest');return}
+  if(k==='m'&&!e.repeat){atlas.toggle();return}
+  if(k==='x'&&!e.repeat){tap('rest');return}
+  if(k==='q'||k==='r'){
+   e.preventDefault();if(!e.repeat){walkLook=null;held.add(k);yawGoal+=(k==='r'?1:-1)*.052}return
+  }
+  if(k===' '){
+   e.preventDefault();
+   if(!e.repeat&&!shift&&!motion&&jumpStart===null&&mode!=='draw'){
+    if(posture!=='stand'){stop();stand()}
+    if(!shift){jumpStart=t;takeoffY=path.surface(player.x,player.z)}
+   }
+   return
+  }
   if(moves.includes(k)){
    e.preventDefault();if(e.repeat&&held.has(k))return;if(mode==='draw'){route=[];fx.goal([],t);liftPen()}else stop();stand();held.add(k);
   }
@@ -1053,6 +1075,8 @@ function start(){
  // Pause at the tree gap and tide pools. Angles point out to sea at stops.
  const stroll=[[0,7.08,0],[-5.74,2.86,-.32],[-8,.18,.5],[1.3,-2.55,.47],[4.74,-2.15,.265],[7.12,-1.15,-.64],[.8,1.45,-.1],[-2,-15.25,0],[0,1.7,.13]];
  function move(dt){
+  if(!ui.page&&!quiet)yawGoal+=dt*1.95*(Number(held.has('r'))-Number(held.has('q')));
+  if(posture!=='stand'||shift||motion){jumpStart=null;jump=0}
   let dx=0,dz=0,speed=0,moved=0;
   const pressed=(a,b)=>Number(held.has(a)||held.has(b));
   const forward=pressed('w','arrowup')-pressed('s','arrowdown'),right=pressed('d','arrowright')-pressed('a','arrowleft');
@@ -1110,11 +1134,22 @@ function start(){
    moved=Math.hypot(x-player.x,z-player.z);stepDist+=moved;
    if(moved>.0001){lastMove=t;lastSeen=performance.now();lastDirection=Math.atan2(player.x-x,z-player.z)}
    if(mode==='draw'&&(path.pier(player.x,player.z)||path.stairs(player.x,player.z)||player.z>6.6))stop();
-   if(stepDist>.49){
+   if(stepDist>.49&&jumpStart===null){
     if(!path.deck(x,z)&&!path.pier(x,z)&&!path.stairs(x,z)&&Math.abs(x)<33){
      if(ocean.waterAt(x,z,t))ocean.ripple(x,z,t);else pier.foot(x,z,Math.atan2(dx,-dz),t,foot);
     }
     stepDist=0;foot=-foot;
+   }
+  }
+  if(jumpStart!==null){
+   const floor=path.surface(player.x,player.z);
+   const flight=bayLeap(takeoffY,floor,t-jumpStart);
+   jump=flight.height;
+   if(flight.landed){
+    jumpStart=null;stepDist=0;
+    const wet=ocean.waterAt(player.x,player.z,t);
+    if(wet)ocean.ripple(player.x,player.z,t);
+    soundscape.land(wet)
    }
   }
   if(arrival&&!route.length){
@@ -1136,10 +1171,11 @@ function start(){
   const h={angler:1.17,sun:(seat?.seatY||.03)+(seat?.kind==='mat'?.28:.68),stand:balcony?1.87:1.59,sit:1.11,seat:1.12,chair:seat?.kind==='bench'?1.22:player.z>11.5?1.32:1.17,lounger:.94,bed:.96}[posture];
   const bob=options.motion==='normal'&&t-lastMove<.1&&speed>0?.013*Math.sin((stepDist+Number(foot>0)*.49)*Math.PI*2/.98):0;
   player.y+=(path.surface(player.x,player.z)+h+bob-player.y)*(1-Math.exp(-dt*8));
+  if(jump>0)player.y=path.surface(player.x,player.z)+h;
   const a=options.motion==='still'?1:1-Math.exp(-dt*13.5);
   const maxTurn=(walkLook||arrival||shift||motion||mode==='draw')?dt*2.85:Infinity;
   yaw+=clamp((yawGoal-yaw)*a,-maxTurn,maxTurn);pitch+=clamp((pitchGoal-pitch)*a,-maxTurn,maxTurn);
-  const detail={...motion,...(seat?{yaw:seat.yaw||0,seatY:seat.seatY,recline:seat.recline}:{})};
+  const detail={...motion,jump,...(seat?{yaw:seat.yaw||0,seatY:seat.seatY,recline:seat.recline}:{})};
   if(salutation){
    const u=clamp((clock.now()-salutation.at)/2400,0,1);
    if(u>=1)salutation=null;
@@ -1317,7 +1353,7 @@ function start(){
   state.chime+=dt;state.cat+=dt;state.crab+=dt;
   if(tableUse?.online&&(!others.online()||roomNow>=tableUse.until)){stop();ui.note('茶桌已释放')}
   if(chest.bag().wear!==lastWear){lastWear=chest.bag().wear;avatar.setWear(lastWear)}
-  move(dt);quests.tick(t);mail.tick(t,dt);
+  move(dt);atlas.update(player,yaw,!!ui.page);quests.tick(t);mail.tick(t,dt);
   state.ritual=mode==='ritual'?motion:null;
   state.deskOccupied=!!deskSpot()||others.occupied(37);
   state.teaStart=tasks.tea?.start||0;state.incense=!!tasks.incense&&tasks.incense.end>now;
@@ -1326,7 +1362,7 @@ function start(){
   for(let i=1;i<desks.length;i++){
    const d=desks[i];d.chair.visible=d===desk||others.occupied(d.id);
   }fx.tick(t);
-  others(t,player,avatar.heading,posture==='stand'&&t-lastMove<.12?'walk':posture,path.surface,mode==="draw"?{action:"draw"}:motion,desk||seat);
+  others(t,player,avatar.heading,posture==='stand'&&t-lastMove<.12?'walk':posture,path.surface,mode==="draw"?{action:"draw"}:{...motion,jump},desk||seat);
   if(t-shadowAt>(quiet?1:motion?.action&&motion.action!=='fish'?.052:env.low?.5:.14)){shadowAt=t;renderer.shadowMap.needsUpdate=true}
   if(t-lastUi>.21){
    lastUi=t;ui.view(sky.clock,place(),sky.label+' · '+ocean.phase,sky.symbol,mode,quiet?'':message(now),posture==='stand'?'坐下':'起身',atDesk());

@@ -136,7 +136,7 @@ export function hud(options,action,solo=false){
   if(p==='climate')html='<h2>海湾天气</h2><div class="weatherNow"><strong id="weatherNow">'+action('conditions')+'</strong><time>北京时间</time></div><p>天气和潮位随北京时间变化，全湾同步。</p>';
   if(p==='guide')html='<h2>设置</h2><h3>画质</h3>'+grid([['auto','自动'],['high','精细'],['low','省电']],'quality')+'<h3>镜头</h3>'+grid([['normal','自然'],['still','减晃']],'motion',true)+
    '<h3>海浪与配乐音量</h3><p>右上角浪形按钮控制海浪，音符控制配乐。靠近影院后，电影伴奏渐强。</p>'+grid([['soft','轻'],['normal','适中'],['full','清晰']],'volume')+
-   '<details><summary>操作与快捷键</summary><p>点地行走，拖动环顾，滚轮或双指缩放。<br>写沙时右键或双指转向。</p><p>WASD 行走　空格 起坐　Esc 退出<br>I 小仓库　E 附近互动　V 视角　C 角色　G 招呼　B 公告<br>F 全屏　H 隐藏　P 取景　Q 静驻</p></details>';
+   '<details><summary>操作与快捷键</summary><p>点地行走，拖动环顾，滚轮或双指缩放。<br>写沙时右键或双指转向。</p><p>WASD 行走　空格 跳跃　Q / R 左右转　X 起坐　M 地图　Esc 退出<br>I 小仓库　E 附近互动　V 视角　C 角色　G 招呼　B 公告<br>F 全屏　H 隐藏　P 取景　Z 静驻</p></details>';
   if(p==='book')html='<h2>潮汐随笔</h2><p>潮水退了。风吹过花田，灯塔下的小路露了出来。</p>'+grid([['tower','去灯塔'],['journal','小记']],'',true)+'<button class="choice postal" data-post="desk">夹页里的信封</button>';
   if(p==='card')html='<h2>海湾明信片</h2>'+grid([['snap','保存当前风景']]);
   if(p==='journal')html='<h2>海边小记</h2>'+action('notes')+grid([['kept','海湾纪念册']],'',true)+'<button class="choice postal" data-post="box">窗边信匣</button>';

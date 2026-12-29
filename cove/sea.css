@@ -607,3 +607,54 @@ nav{width:min(95vw,375px);justify-content:space-around;padding:4px 8px}nav butto
 #postDraft{width:100%;min-height:145px;resize:vertical;padding:14px;background:#fff6e4;color:#253d36;line-height:1.85;font-size:16px;user-select:text;touch-action:auto;border-radius:9px;box-sizing:border-box}
 @media(max-height:480px){#panel[data-page=post]{max-height:90dvh;bottom:5dvh}}
 
+
+/* Bay atlas & club */
+#atlas{position:absolute;right:var(--edge);top:calc(64px + max(20px,4vh));border-radius:16px;font-size:12px;display:grid;gap:0;overflow:hidden;padding:0;z-index:4;box-shadow:0 4px 20px #082b3030}
+#atlas[hidden]{display:none}
+#atlasTitle{padding:8px 12px}
+#atlasChart svg{display:block;width:100%;height:auto;stroke:none}
+#atlasChart{width:min(17vw,200px)}
+#atlas[aria-expanded=true]{top:47%;right:50%;transform:translate(50%,-50%);z-index:10;background:#153d40}
+#atlas[aria-expanded=true] #atlasChart{width:min(94vw,135dvh,940px)}
+#atlas[aria-expanded=false] svg text{display:none}
+#atlas[aria-expanded=false] #atlasPlayer path{transform:scale(2.35)}
+#atlas[aria-expanded=false] svg circle{r:12}
+@media(max-width:740px),(max-height:540px){#atlas{top:68px}#atlas[aria-expanded=false] #atlasChart{display:none}#atlasTitle{font-size:11px}}
+.seatName{position:relative}
+.seatSay{position:absolute;z-index:6;top:100%;background:#fff9e3;color:#214844;box-shadow:0 5px 14px #022b304d;border-radius:4px 14px 14px;padding:8px;font:600 clamp(12px,1.4vw,17px) system-ui;white-space:nowrap;text-shadow:none}
+.mjSeat.d0 .seatSay{top:auto;bottom:100%}
+.mjDrawer .sayGrid,.sayGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:9px 0}
+.sayGrid button{padding:5px;font-size:14px;min-height:40px}
+.mjDrawer .voicePick{width:100%;justify-content:space-between;border-radius:12px;margin-bottom:8px;padding:12px}
+.voicePick.lit,.huSeal{background:linear-gradient(120deg,#ffefb3,#efba69);color:#582d14}
+.huSeal{padding:6px 10px;border-radius:9px;box-shadow:0 0 20px #f3b24970;font-weight:700;text-shadow:none;text-align:center;max-width:100%;font-size:clamp(11px,1.15vw,17px);z-index:3}
+@media(prefers-reduced-motion:no-preference){.huSeal,.seatSay{animation:huRise .4s ease-out both}}
+@keyframes huRise{from{transform:translateY(8px) scale(.76);opacity:.1}65%{transform:scale(1.06)}to{transform:none;opacity:1}}
+@media(min-width:800px) and (min-height:550px){.mjRoom{--tile:min(6.58vw,10.7dvh,100px);--pip:min(2.55vw,4dvh,42px)}.mjRoom.live .mjRiver{display:flex;background:#092b30a6;border-radius:7px}.mjRoom.live .mjRiver:empty{display:none}}
+.mjDrawer{z-index:12}.mjDrawer .lbtn{color:#f6edda}.mjDrawer .lit{color:#173432}
+.warTable{padding:20px 14px;margin:14px 0;background:linear-gradient(140deg,#225e5c,#103a41);border:1px solid #edce885e;border-radius:16px;text-align:center}
+.warTable h3{color:#ffe19b;font:700 24px KaiTi,serif}.warTable .bar{flex-wrap:wrap}
+.stoneInfo{text-align:center;font-size:13px;margin-top:8px}
+.stones{display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(100%,60dvh,530px);margin:12px auto;background:#e4bc7d;padding:6px;border-radius:10px;box-shadow:0 6px 16px #14242666}
+.stones.n8{background:#388271}
+.stones .stone{position:relative;aspect-ratio:1;opacity:1;min-width:0;min-height:0;padding:0;border-radius:0;border:1px solid #132e302b;background:transparent}
+.n15 .stone{border:none;background:linear-gradient(#895e39,#895e39) center/1px 100% no-repeat,linear-gradient(#895e39,#895e39) center/100% 1px no-repeat}
+.stone:enabled:hover,.n8 .stone:enabled{background-color:#f7eab249}
+.stone:not(.s0):after{content:"";position:absolute;inset:5%;border-radius:50%;background:radial-gradient(circle at 30% 23%,#687575,#141c22 60%);box-shadow:1px 2px 3px #13292e80}
+.stone.s2:after{background:radial-gradient(circle at 30% 23%,white,#f8f6ee 55%,#c6c4b6)}
+.stone.last:before{content:"";position:absolute;inset:39%;background:#ef7349;z-index:2;border-radius:50%}
+
+
+#atlasPlayer,#atlasRoute{pointer-events:none}
+#atlas[aria-expanded=true] [data-place]:hover text{fill:#b93218;stroke:#fff}
+.spyLine{display:flex;gap:6px;margin:12px 0}
+.spyLine input{padding:10px 12px;background:#fffcf1;color:#183638;flex:1;min-width:0;border-radius:12px;border:0}
+
+
+#ui #returnClub:not([hidden]):has(.pocketRack){flex-direction:column;gap:5px;padding:7px 10px 11px;border-radius:14px;z-index:6;bottom:calc(88px + env(safe-area-inset-bottom))}
+.pocketRack{--pip:min(5.65vw,4.6dvh,37px);display:flex;gap:2px}
+.pocketRack .mjMini{height:calc(1.38 * var(--pip));overflow:hidden}
+#ui:has(#returnClub:not([hidden]) .pocketRack) #nearby{bottom:calc(151px + min(8vw,6.6dvh,54px) + env(safe-area-inset-bottom))}
+#ui:has(#atlas[aria-expanded=true]:not([hidden])) #returnClub:not([hidden]),#ui:has(#panel:not([hidden])) #returnClub:not([hidden]):has(.pocketRack){display:none}
+@media(max-height:510px){#ui #returnClub:not([hidden]):has(.pocketRack){bottom:69px;gap:2px;font-size:11px;padding:5px 7px 8px}#ui:has(#returnClub:not([hidden]) .pocketRack) #nearby{bottom:calc(111px + 7dvh)}.pocketRack{--pip:min(5vw,6.2dvh)}}
+

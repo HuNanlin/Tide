@@ -22,7 +22,7 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
   if(r){
    const mine=r.members.findIndex(p=>p.id===id);
    const members=r.members.map((p,i)=>({...p,rank:1+r.members.filter(q=>q.points>p.points).length,delta:r.delta?.[i]??0}));
-   table={...label(r),members,mine,until:r.until,serial:r.serial,history:r.history,
+   table={...label(r),members,mine,signals:{...r.signals},botDue:r.botDue,until:r.until,serial:r.serial,history:r.history,
     game:r.g?rules.view(r.g,mine):null}
   }
   return {type:'club',change,rooms,table,invites:inbox(id)}
@@ -46,24 +46,36 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
   else Object.assign(r.members[i],{id:'auto'+i,bot:true,name:r.members[i].name+' · 托管'});
   if(id===r.host)r.host=r.members.find(p=>!p.bot)?.id;
   if(r.members.every(p=>p.bot)){all.delete(r.room);clean(r.room)}
+  else if(r.status==='playing'&&rules.parallel(r.g))r.botDue=now()+700;
   else if(r.status==='playing'&&r.g.turn===i)r.until=now()+850;
   update(r,true)
  }
- function deadline(r){r.until=now()+(r.members[r.g.turn].bot?(r.kind==="mahjong"&&r.g.phase==="discard"?1250:700):r.g.phase==='response'?15000:60000)}
+ function deadline(r){
+  r.phaseRev=change+1;r.botDue=0;
+  if(rules.parallel(r.g)){r.botDue=now()+700;r.until=now()+60000;return}
+  r.until=now()+(r.members[r.g.turn].bot?(r.kind==="mahjong"&&r.g.phase==="discard"?1250:700):r.g.phase==='response'?15000:60000)}
  function start(r){
   if(r.round&&rules.sizes[r.kind]===2)r.members.reverse();
-  r.g=rules.create(r.kind,++r.round);r.status='playing';r.delta=null;clean(r.room);deadline(r);update(r,true)
+  r.signals={};r.g=rules.create(r.kind,++r.round,r.g);r.status='playing';r.delta=null;clean(r.room);deadline(r);update(r,true)
  }
- function advance(r,move){
-  const g=r.g;rules.act(g,g.turn,move);
-  if(g.win===null){deadline(r);update(r);return}
+ function advance(r,move,seat=r.g.turn){
+  const g=r.g,phase=g.phase;rules.act(g,seat,move);
+  if(g.win===null){if(!rules.parallel(g)||phase!==g.phase)deadline(r);update(r);return}
   r.delta=rules.points(g);r.members.forEach((p,i)=>p.points+=r.delta[i]);
   if(r.kind==='mahjong')onResult(r.members.map((p,i)=>({id:p.id,bot:p.bot,points:r.delta[i],hu:g.winners.includes(i)})));
   r.history.push({round:r.round,reason:g.reason,who:g.win<0?'':r.members[g.win].name,score:r.members.map(p=>({name:p.name,total:p.points}))});
   r.status=r.round===r.rounds?'final':'break';r.until=now()+(r.status==='final'?300000:45000);update(r,true)
  }
  function tick(){
-  for(const r of all.values())if(now()>=r.until){
+  for(const r of all.values()){
+   if(r.status==='playing'&&rules.parallel(r.g)){
+    const g=r.g,phase=g.phase,timeout=now()>=r.until;
+    if(!timeout&&(!r.botDue||now()<r.botDue))continue;
+    r.botDue=0;
+    for(let i=0;i<4&&phase===g.phase;i++)if((timeout||r.members[i].bot)&&rules.canAct(g,i))advance(r,rules.bot(g,i),i);
+    continue
+   }
+   if(now()<r.until)continue;
    if(r.status==='playing')advance(r,rules.bot(r.g));
    else if(r.status==='break')start(r);
    else {all.delete(r.room);clean(r.room);update(r,true)}
@@ -89,7 +101,12 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
   }else{
    guard(r&&r.room===room,'当前不在这间房');
    const host=label(r).host===id;
-   if(op==='invite'){
+   if(op==='say'){
+    const seat=r.members.findIndex(p=>p.id===id),at=now();
+    guard(r.status==='playing'&&m.serial===r.serial&&Number.isInteger(m.index)&&m.index>=0&&m.index<30);
+    guard(!r.signals[seat]||at-r.signals[seat].at>=1800,'请歇一歇再发');
+    r.signals[seat]={index:m.index,at,until:at+4200};change++;inform(r.members.filter(p=>!p.bot).map(p=>p.id))
+   }else if(op==='invite'){
     guard(r.status==='waiting'&&r.members.length<rules.sizes[r.kind],'本桌已满');
     const target=m.target;guard(users.get(target)?.scene==='cove5'&&!owns(target),'对方已离线或在牌桌中');
     const t=now();guard(t-(lastInvite.get(id)??-Infinity)>=1200,'请稍后再邀请');
@@ -97,9 +114,9 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
     lastInvite.set(id,t);mail.set(target,[...prev,{...label(r),serial:r.serial,from:name(id),until:t+90000}]);
     change++;inform([target])
    }else{
-    guard(m.rev===r.rev,'桌况已更新');
+    guard(m.rev===r.rev||(op==='act'&&r.status==='playing'&&rules.parallel(r.g)&&Number.isInteger(m.rev)&&m.rev>=r.phaseRev&&m.rev<r.rev&&m.serial===r.serial),'桌况已更新');
     if(op==='act'){
-     guard(r.status==='playing'&&r.members[r.g.turn].id===id,'未轮到你');advance(r,m.move)
+     guard(r.status==='playing','尚未开局');advance(r,m.move,r.members.findIndex(p=>p.id===id))
     }else{
      guard(host,'由房主操作');
      if(op==='start'){

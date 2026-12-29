@@ -22,16 +22,16 @@ export function shorelineAudio(){
    if(!ac.createStereoPanner)return bus;
    const p=ac.createStereoPanner();p.pan.value=value;p.connect(bus);return p
   }
-  const surf=pan(waves,0),keys=pan(music,-.22),strings=pan(music,.21),screen=pan(movie,0);
+  const surf=pan(waves,0),keys=pan(filter(music,'lowpass',2750),-.13),strings=pan(filter(music,'lowpass',2050),.12),screen=pan(movie,0);
   function filter(bus,type,freq,q=.58){
    const f=ac.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;f.connect(bus);return f
   }
   // A short asymmetric room tail gives space between the two acoustic voices.
   for(const [bus,lag,side] of [[keys,.107,.4],[strings,.149,-.45],[screen,.086,.35]]){
    const d=ac.createDelay(.2);d.delayTime.value=lag;
-   const tap=fader(pan(bus===screen?movie:music,side),.15);
+   const tap=fader(pan(bus===screen?movie:music,side),.065);
    bus.connect(d);d.connect(filter(tap,'lowpass',2400));
-   d.connect(fader(d,.24))
+   d.connect(fader(d,.14))
   }
   let seed=69272;
   function noise(size,brown){
@@ -58,7 +58,7 @@ export function shorelineAudio(){
   function wave(partials){
    return ac.createPeriodicWave(new Float32Array(partials.length+1),new Float32Array([0,...partials]))
   }
-  const felt=wave([1,.51,.235,.084,.093,.036,.015,.01]),bow=wave([1,.57,.31,.19,.15,.235,.13,.105,.057,.061,.037,.025,.021,.013,.01]);
+  const felt=wave([1,.32,.112,.043,.021,.012,.004,.002]),bow=wave([1,.36,.19,.097,.045,.031,.022,.016,.01,.008,.006,.005,.003,.002,.001]);
   function voice(bus,t,n,level,shape,length,attack,decay){
    const o=ac.createOscillator(),v=fader(bus);
    if(shape)o.setPeriodicWave(shape);
@@ -71,24 +71,30 @@ export function shorelineAudio(){
    return o
   }
   function key(bus,t,n,v,len=2.29){
-   const body=voice(bus,t,n,v,felt,len,.012,.051);
-   body.detune.setValueAtTime(5,t);body.detune.setTargetAtTime(-1.4,t+.012,.071);
-   voice(bus,t+.002,n+.024,v*.39,null,len*1.19,.016,.07);
-   voice(bus,t,n+19.07,v*.15,null,.244,.006,.004)
+   // Keep the fundamental at concert pitch. Let the upper partials die first.
+   const level=v*.84*Math.min(1,2**((72-n)/24));
+   voice(bus,t,n,level,felt,len,.018,.048);
+   voice(bus,t+.003,n+12,level*.12,null,.36,.016,.009)
   }
   function violin(bus,t,n,length,level,from){
-   const attack=Math.min(.112,length*.29),o=voice(bus,t,n,level,bow,length,attack,.77);
-   // Small initial bow scoop and a delayed, irregular vibrato.
-   o.detune.setValueAtTime(from?Math.max(-70,Math.min(60,31*(from-n))):-15,t);
+   const attack=Math.min(.112,length*.29),o=voice(bus,t,n,level*.62,bow,length,attack,.58);
+   // Start on the written pitch with a subtle delayed vibrato.
+   o.detune.setValueAtTime(0,t);
    o.detune.linearRampToValueAtTime(0,t+.078);
    for(let i=1;i*.032+.078<length;i++){
     const d=i*.032,w=clamp((d-.14)*3.1);
-    o.detune.linearRampToValueAtTime(w*(11+2*Math.sin(n+d*2))*Math.sin(33.3*d+.38*Math.sin(d*4)),t+.078+d)
+    o.detune.linearRampToValueAtTime(w*(3+.6*Math.sin(n+d*2))*Math.sin(33.3*d+.38*Math.sin(d*4)),t+.078+d)
    }
    const friction=ac.createBufferSource(),gain=fader(bus);
    friction.buffer=white;friction.connect(filter(gain,'bandpass',2100,.86));
-   gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(level*.09,t+.07);
+   gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(level*.024,t+.07);
    gain.gain.exponentialRampToValueAtTime(.0001,t+.36);friction.start(t);friction.stop(t+.36)
+  }
+  function land(wet){
+   const t=ac.currentTime,g=fader(master),step=ac.createBufferSource();
+   step.buffer=white;step.connect(filter(g,'lowpass',wet?1300:420));
+   g.gain.setValueAtTime(.00001,t);g.gain.linearRampToValueAtTime(.12,t+.017);
+   g.gain.exponentialRampToValueAtTime(.0001,t+.19);step.start(t,1,.2)
   }
   function pulse(at,strong,metal){
    const p=ac.createBufferSource(),g=fader(screen);
@@ -97,7 +103,7 @@ export function shorelineAudio(){
    g.gain.exponentialRampToValueAtTime(.00001,at+.047);
    p.start(at,.024);p.stop(at+.05)
   }
-  return {ac,master,music,movie,waves,keys,strings,screen,surf,roller,foam,depth,air,key,violin,pulse,voice,fader}
+  return {ac,master,music,movie,waves,keys,strings,screen,surf,roller,foam,depth,air,key,violin,pulse,voice,fader,land}
  }
  // Original silent-film accompaniment, separate from the classical playlist.
  const harbor=[
@@ -106,7 +112,7 @@ export function shorelineAudio(){
   [43,50,57,59,66],[45,52,55,60,64],[47,54,57,62,69],[40,47,55,59,66],
   [36,43,55,59,64],[35,42,54,57,62],[38,45,55,60,64],[43,50,55,59,62]
  ];
- let track=0,phrase,filmNext=0,filmBeat=0,scene='';
+ let track=6,phrase,filmNext=0,filmBeat=0,scene='';
  function skip(index){
   if(phrase){
    for(const bus of [phrase.keys,phrase.strings])target(bus.gain,0,audio.ac.currentTime,.045);
@@ -115,7 +121,7 @@ export function shorelineAudio(){
   track=Number.isInteger(index)&&program[index]?index:(track+1)%program.length;
   return program[track].title
  }
- function score(a,now,film){
+ function score(a,now,film,indoor,reach){
   if(phrase&&now>=phrase.start+program[track].duration)skip();
   if(!phrase)phrase={start:now+.055,index:0,prev:0,keys:a.fader(a.keys,1),strings:a.fader(a.strings,1)};
   const p=phrase,notes=program[track].notes;
@@ -126,8 +132,8 @@ export function shorelineAudio(){
    if(when<now-.08)continue; // Don't replay a backlog after a hidden tab.
    const t=Math.max(now+.005,when);
    if(bow){
-    a.violin(p.strings,t,n,duration+.064,v,p.prev);p.prev=n
-   }else a.key(p.keys,t,n,v,Math.min(3.85,.86+duration*1.14))
+    a.violin(p.strings,t,n,duration+.064,v*(indoor?.68:1-.2*reach),p.prev);p.prev=n
+   }else a.key(p.keys,t,n,v*(indoor?.97:1-.13*reach),Math.min(3.85,(indoor?1:.7)+duration*1.14))
   }
   if(!film?.level){scene='';return}
   if(scene!==film.cue){
@@ -193,6 +199,7 @@ export function shorelineAudio(){
    report();
    return running&&(!channel||wanted[channel])
   },
+  land(wet){if(running&&audio)audio.land(wet)},
   ring(){
    if(!running)return;
    const t=audio.ac.currentTime;
@@ -225,7 +232,7 @@ export function shorelineAudio(){
    if(a.screen.pan&&film)target(a.screen.pan,.62*Math.sin(film.angle-yaw),now);
    target(a.music.gain,(1-near)**3*(indoor?1.14:1),now,.36);
    target(a.movie.gain,1.43*near*near,now,.38);
-   score(a,now,film)
+   score(a,now,film,indoor,reach)
   }
  }
 }

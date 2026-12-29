@@ -1,12 +1,17 @@
 export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tableHouse,seatPlayers=()=>{},enter,near,ready}){
  const offline=solo||location.protocol==='file:',now=()=>clock.now();
- const labels={landlord:'斗地主',mahjong:'四川麻将',chess:'象棋',jump:'跳棋'};
- const help={
+ const labels={landlord:'斗地主',mahjong:'四川麻将',chess:'象棋',jump:'跳棋',...rules.party.labels};
+ const help={...rules.party.help,
   landlord:'三人 · 叫分 1–3，最高分为地主，全不叫由首家以 1 分坐庄。顺子从五张起，连对三对起，支持飞机、四带二、炸弹和王炸。炸弹翻倍，地主输赢双倍，农民共同胜负。',
-  mahjong:'四川血战到底 · 108 张万筒条。依次换同门三张、定缺，先打完缺门。可碰杠不可吃，可抢补杠、一炮多响。胡后退出，三家胡或牌尽结算。平胡 1 分，碰碰胡、每根、杠上花或杠上炮、抢杠胡各加一番，清一色、七对各加两番，三番封顶。自摸每家多付 1，点炮者付。直杠收点杠者 2，暗杠、补杠向未胡者各收 2、1。牌尽查花猪赔 8，未听赔听牌者最大牌分，未听退杠。',
+  mahjong:'四川血战到底 · 108 张万筒条。四人同步换同门三张，再同步定缺。出牌不限花色，胡牌前清掉缺门。可碰杠不可吃，可抢补杠、一炮多响。胡后退出，三家胡或牌尽结算。平胡 1 分，碰碰胡、每根、杠上花或杠上炮、抢杠胡各加一番，清一色、七对各加两番，三番封顶。自摸每家多付 1，点炮者付。直杠收点杠者 2，暗杠、补杠向未胡者各收 2、1。牌尽查花猪赔 8，未听赔听牌者最大牌分，未听退杠。',
   chess:'两人 · 红先，点棋子再点亮格。将死、困毙或认输结束，胜 +1 负 −1。三次重复或连续 120 步无吃子和局，每局换边。',
   jump:'两人 · 点一枚弹珠，再选相邻空穴或连续跳跃的终点。先占满对面十穴获胜，对方滞留的棋子计作占位。胜 +1 负 −1，三次重复和局，每局换边。'
  };
+ const phrases='👋大家好 🫖喝杯茶 😄今天手气好 🥰合作愉快 🙏多多关照 🤝好久不见 🤔让我想想 😅差一点 🫣不敢看 😂笑死我了 😭太难了 😎稳住 🤫悄悄听牌 🥳漂亮 👏打得好 😮还有这手 🐢慢慢来 ⏳稍等一下 🧊冷静冷静 🔥状态来了 🍀借点好运 🌊时来运转 🐟摸条大鱼 🍵喝口水 🐼别紧张 🤯看不懂了 🙈手滑了 💪再来一把 🌙晚安啦 🫶谢谢大家'.split(' ');
+ const canPlay=r=>r.game.canAct??(r.game.turn===r.mine);
+ const bubble=(r,j)=>{const msg=r.signals?.[j];return msg?.until>now()?'<span class="seatSay" data-until="'+msg.until+'">'+phrases[msg.index]+'</span>':''};
+ const picker=()=>'<div class="sayGrid">'+phrases.map((p,i)=>btn('say:'+i,p)).join('')+'</div>';
+ const fanText=e=>e.patterns?' · '+e.patterns.join(' ' )+' '+e.fan+'番'+(e.fan>e.paidFan?'（按'+e.paidFan+'番）':'')+' +'+e.points+'分':'';
  const safe=x=>String(x).replace(/[&<>"']/g,k=>'&#'+k.charCodeAt(0)+';');
  const sign=x=>x>0?'+'+x:String(x);
  const num=i=>String(i).padStart(2,'0');
@@ -19,21 +24,30 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
  function refresh(){
   if(ui.page!=='club')return;
   const panel=ui.$('panel'),top=panel.scrollTop,opened=ui.$('clubRules')?.open;
-  ui.$('content').innerHTML=html();if(opened&&ui.$('clubRules'))ui.$('clubRules').open=true;panel.scrollTop=top
+  const clue=ui.$('spyClue'),draft=clue?.value,focus=clue&&globalThis.document?.activeElement===clue;
+  ui.$('content').innerHTML=html();
+  if(draft&&ui.$('spyClue')){ui.$('spyClue').value=draft;if(focus)ui.$('spyClue').focus()}
+  if(opened&&ui.$('clubRules'))ui.$('clubRules').open=true;panel.scrollTop=top
  }
  function badge(){
   const b=ui.$('returnClub'),r=data?.table,n=data?.invites.filter(m=>m.until>now()).length;
   b.hidden=!n&&!r;
-  b.textContent=r?(r.status==='playing'&&r.game.turn===r.mine?'返回牌桌 · 轮到你 · ':'返回牌桌 · ')+num(r.room)+' 室':n?'棋牌邀请 · '+n:'';
-  b.classList.toggle('turn',!!n||!!r&&r.status==='playing'&&r.game.turn===r.mine)
+  b.textContent=r?(r.status==='playing'&&canPlay(r)?'返回牌桌 · 轮到你 · ':'返回牌桌 · ')+num(r.room)+' 室':n?'棋牌邀请 · '+n:'';
+  if(r?.kind==='mahjong'&&r.status==='playing'){
+   const row=r.game.hand.map(i=>mini(i)).join('');
+   b.innerHTML='<span>'+b.textContent+'</span><span class="pocketRack">'+row+'</span>'
+  }
+  b.classList.toggle('turn',!!n||!!r&&r.status==='playing'&&canPlay(r))
  }
  function apply(next){
   if(data&&next.change<data.change)return;
   const r=next.table,key=r?r.serial+':'+r.rev:'';
   const inv=next.invites.map(v=>v.serial+':'+v.until).join(',');
-  const changed=key!==lastKey||lastInvite!==inv||!data||!r&&next.change!==data.change;
+  const changed=JSON.stringify(r?.signals)!==JSON.stringify(data?.table?.signals)||key!==lastKey||lastInvite!==inv||!data||!r&&next.change!==data.change;
   if(key!==lastKey){
-   selected=[];from=-1;feedback='';
+   const old=data?.table;
+   if(!(r?.game?.ready&&r.game.canAct&&old?.serial===r.serial&&old.round===r.round&&old.game?.phase===r.game.phase))selected=[];
+   from=-1;feedback='';
    if(ask==='give'||!r||lastKey.split(':')[0]!==String(r.serial))ask='';
    if(!r)room=0
   }
@@ -77,7 +91,7 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
  }
  function tick(){
   if(!offline&&!data)return;
-  if(practice&&data?.table&&now()>=data.table.until){practice.tick();apply(practice.snapshot('self'))}
+  if(practice&&data?.table&&(now()>=data.table.until||data.table.botDue&&now()>=data.table.botDue)){practice.tick();apply(practice.snapshot('self'))}
   const sec=Math.floor(now()/1000);if(lastTick===sec)return;lastTick=sec;
   if(data?.invites.some(m=>m.until<=now())){data.invites=data.invites.filter(m=>m.until>now());badge();refresh()}
   if(ui.page!=='club')return;
@@ -85,6 +99,7 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
   if(r?.status==='waiting'){
    const key=JSON.stringify(others.list().map(p=>p.name));if(key!==lastPeers){lastPeers=key;refresh()}
   }
+  ui.$("content")?.querySelectorAll?.(".seatSay").forEach(el=>{if(+el.dataset.until<=now())el.remove()});
   const el=ui.$('turnTime');if(el&&r)el.textContent=seconds(r)
  }
  const seconds=r=>Math.max(0,Math.ceil((r.until-now())/1000))+' s';
@@ -99,13 +114,13 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
   let out=inv+bar(btn('back','‹ 大厅'),'<b>'+name(room)+'</b>',btn('visit','走去看看'));
   if(t.status!=='empty')return out+'<h3>'+labels[t.kind]+' · '+t.rounds+' 局 · '+t.count+'/'+t.limit+' 人</h3><p>'+help[t.kind]+'</p>'+
    (t.status==='waiting'&&t.count<t.limit?btn('join','加入牌桌','gold'):'<p>本桌已满或正在对局，暂时无法加入。</p>');
-  return out+'<div class="variants">'+Object.entries(labels).map(([k,v],i)=>btn('kind:'+k,'<i>'+['♠','中','帥','✶'][i]+'</i>'+v+'<small>'+rules.sizes[k]+' 人</small>',k===kind?'lit':'')).join('')+'</div>'+
+  return out+'<div class="variants">'+Object.entries(labels).map(([k,v],i)=>btn('kind:'+k,'<i>'+['♠','中','帥','✶','帆','谜','●','◐'][i]+'</i>'+v+'<small>'+rules.sizes[k]+' 人</small>',k===kind?'lit':'')).join('')+'</div>'+
    bar(...[5,10].map(n=>btn('rounds:'+n,n+' 局',n===rounds?'lit':'')),btn('create','开桌入座','gold'))+'<p>'+help[kind]+'</p>'
  }
  function guests(r){
   const seats=r.members.map((p,i)=>'<div class="seatName '+(i===r.mine?'mine ':'')+(r.game?.turn===i&&r.status==='playing'?'active':'')+'"><small>'+
    (r.game?.board?i?(r.kind==='chess'?'黑方':'青方'):'红方':r.game?.boss===i?'地主':(i+1)+' 号位')+(p.id===r.host?' · 房主':'')+'</small><b>'+safe(p.name)+(i===r.mine?' (我)':'')+'</b><span>'+sign(p.points)+' 分'+
-   (r.game?.counts?'　'+r.game.counts[i]+' 张':'')+'</span></div>').join('');
+   (r.game?.counts?'　'+r.game.counts[i]+' 张':'')+'</span>'+bubble(r,i)+'</div>').join('');
   return '<div class="louSeats">'+seats+'</div>'
  }
  function waiting(r,host){
@@ -118,16 +133,21 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
  }
  const ranks=['3','4','5','6','7','8','9','10','J','Q','K','A','2','小王','大王'];
  const tile=i=>i<27?'一二三四五六七八九'[i%9]+'万筒条'[Math.floor(i/9)]:'东南西北中发白'[i-27];
- let live=true,ac,voice=!!gameCalls(),sound=true,drawer='',heard='',lastCue=0;
+ let live=false,ac,voice=!!gameCalls(),sound=true,drawer='',heard='',lastCue=0;
+ const narrators=['知夏','晴川','小满','向晨','松岳'],styles=['温和女声','活力女声','轻柔女声','清朗男声','沉稳男声'];
+ let speaker=1,requestId=0;
+ try{const old=localStorage.getItem('tide.mahjong.voice');if(old==='off')voice=false;else if(old!==null&&narrators[old])speaker=+old}catch{}
+ const voices=()=>'<h3>报牌声音</h3><p>点选即可试听并保存，仅自己生效。</p>'+narrators.map((name,i)=>btn('speaker:'+i,'<strong>'+name+'</strong> '+styles[i]+(voice&&speaker===i?'　✓':'　▷'),'voicePick'+(voice&&speaker===i?' lit':''))).join('')+btn('voice',voice?'关闭报牌':'打开报牌');
  let recording,loading,playing,deferred;
  function unlock(){
   if(!sound||!globalThis.AudioContext)return;
   try{
    ac??=new AudioContext();if(ac.state==='suspended')ac.resume().catch(()=>{});
-   if(!loading&&gameCalls()){
+   if(!loading&&voice&&gameCalls(speaker)){
+    const id=++requestId;
     loading=true;
-    const bytes=Uint8Array.from(atob(gameCalls()),x=>x.charCodeAt(0));
-    ac.decodeAudioData(bytes.buffer).then(b=>{recording=b;if(deferred&&now()-deferred.at<1200)speak(deferred.index,deferred.side);deferred=null}).catch(()=>{voice=false;feedback='语音包暂不可用';refresh()})
+    const bytes=Uint8Array.from(atob(gameCalls(speaker)),x=>x.charCodeAt(0));
+    ac.decodeAudioData(bytes.buffer).then(b=>{if(id!==requestId)return;recording=b;if(deferred&&now()-deferred.at<1200)speak(deferred.index,deferred.side);deferred=null}).catch(()=>{if(id!==requestId)return;loading=false;voice=false;feedback='语音包暂不可用';refresh()})
    }
   }catch{}
  }
@@ -170,9 +190,10 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
  function observe(r,prev){
   const playing=r?.round>0;
   if(r?.rev!==prev?.rev||r?.serial!==prev?.serial)club.showGame?.(r,artwork);
-  if(!playing&&prev?.round){live=true;seatPlayers(null)}
+  if(!playing&&prev?.round){live=false;seatPlayers(null)}
   if(playing&&(!prev?.round||prev.round!==r.round||prev.serial!==r.serial||r.members.some((m,i)=>m.id!==prev.members[i]?.id)))seatPlayers(r);
   const g=r?.game,e=g?.events?.at(-1);
+  if(g?.kind==='mahjong'&&prev?.status==='playing'&&r.status!=='playing'&&g.winners.length<3)speak(34,0);
   if(!playing||prev?.round!==r.round){drawer='';heard='';lastCue=0}
   if(g?.kind==='mahjong'&&r.status==='playing'){
    if(g.phase==='exchange'&&(prev?.round!==r.round||!prev?.game))speak(35,0);
@@ -271,34 +292,35 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
  }
  const mini=(v,lit=false)=>'<i class="mjMini s'+suitOf(v)+(lit?' mjNew':'')+'" title="'+tile(v)+'">'+face(v)+'</i>';
  function mahjong(r){
-  const g=r.game,me=r.mine,mine=g.turn===me,events=g.events||[],last=events.at(-1);
+  const g=r.game,me=r.mine,mine=canPlay(r),events=g.events||[],last=events.at(-1);
   const rel=j=>(j-me+4)%4,who=j=>j===me?'我':safe(r.members[j].name.split(' · ')[0]);
-  const play=e=>who(e.seat)+' '+e.action+' '+tile(e.tile)+(e.from!=null?' ← '+who(e.from):'');
+  const play=e=>who(e.seat)+' '+e.action+' '+tile(e.tile)+(e.from!=null?' ← '+who(e.from):'')+fanText(e);
   const exchange=g.phase==='exchange',lack=g.phase==='lack',response=g.phase==='response';
-  const forced=mine&&g.phase==='discard'&&g.hand.some(v=>suitOf(v)===g.lack[me]);
+  const progress=g.ready?g.ready.filter(Boolean).length+'/4 已确认':'';
+  const medal=e=>e?.patterns?'<div class="huSeal" role="status"><b>'+e.action+'</b>'+fanText(e)+'</div>':'';
   function station(m,j){
    const d=rel(j),out=g.river.filter(x=>x.by===j),won=g.winners.includes(j),action=events.findLast(x=>x.seat===j);
-   const tags=(g.first===j?'<b>庄</b> ':'')+(won?'已胡':g.lack[j]>=0?'缺'+'万筒条'[g.lack[j]]:'')+' '+sign(g.balance[j]);
+   const tags=(g.first===j?'<b>庄</b> ':'')+(g.ready?(g.ready[j]?'已确认':'选择中'):won?'已胡':g.lack[j]>=0?'缺'+'万筒条'[g.lack[j]]:'')+' '+sign(g.balance[j]);
    const melds=g.melds[j].map(a=>{
     const v=a[0],kind=events.findLast(e=>e.seat===j&&e.tile===v&&['碰','明杠','补杠','暗杠'].includes(e.action))?.action;
     return '<span>'+ (kind||(a.length===4?'杠':'碰'))+mini(v)+'×'+a.length+'</span>'
    }).join('');
-   return '<div class="mjSeat d'+d+(g.turn===j?' active':'')+(won?' won':'')+'"><div class="mjPlayer"><div class="mjPortrait">'+['🦦','🐈','🐇','🐼'][m.spot]+'</div><div><strong>'+who(j)+'</strong><small>'+positions[d]+' '+tags+'</small></div></div>'+
+   return '<div class="mjSeat d'+d+((g.ready?!g.ready[j]:g.turn===j)?' active':'')+(won?' won':'')+'">'+bubble(r,j)+'<div class="mjPlayer"><div class="mjPortrait">'+['🦦','🐈','🐇','🐼'][m.spot]+'</div><div><strong>'+who(j)+'</strong><small>'+positions[d]+' '+tags+'</small></div></div>'+
     (d&&!won?'<div class="mjBack" aria-label="余牌 '+g.counts[j]+' 张">'+'<i></i>'.repeat(g.counts[j])+'</div>':'')+
-    '<div class="mjSets">'+melds+'</div>'+(action?'<div class="mjAction">'+action.action+' '+tile(action.tile)+'</div>':'')+'</div>'+
+    '<div class="mjSets">'+melds+'</div>'+medal(action)+(action&&!won?'<div class="mjAction">'+action.action+' '+tile(action.tile)+'</div>':'')+'</div>'+
     '<div class="mjRiver d'+d+'">'+out.map((x,k)=>mini(x.tile,k===out.length-1&&last?.seat===j&&last.action==='打出')).join('')+'</div>'
   }
   const hand=g.hand.map((v,i)=>({v,i}));
   if(g.drawn!=null){const idx=g.hand.lastIndexOf(g.drawn);if(idx>=0)hand.push(...hand.splice(idx,1))}
   const tiles=hand.map(({v,i},k)=>{
-   const picked=selected.includes(i),off=!mine||response||lack||forced&&suitOf(v)!==g.lack[me]||exchange&&!picked&&selected.length&&(selected.length===3||suitOf(v)!==suitOf(g.hand[selected[0]]));
-   return '<button class="mjTile s'+suitOf(v)+(picked?' picked':'')+(g.drawn!=null&&k===hand.length-1?' drawn':'')+(forced&&off?' dim':'')+'" title="'+tile(v)+'" aria-label="'+tile(v)+'" aria-pressed="'+picked+'" data-club="card:'+i+'" '+(off?'disabled':'')+'>'+face(v)+'</button>'
+   const picked=selected.includes(i),off=!mine||response||lack||exchange&&!picked&&selected.length&&(selected.length===3||suitOf(v)!==suitOf(g.hand[selected[0]]));
+   return '<button class="mjTile s'+suitOf(v)+(picked?' picked':'')+(g.drawn!=null&&k===hand.length-1?' drawn':'')+'" title="'+tile(v)+'" aria-label="'+tile(v)+'" aria-pressed="'+picked+'" data-club="card:'+i+'" '+(off?'disabled':'')+'>'+face(v)+'</button>'
   }).join('');
   const buttons=mine?g.options.map((o,i)=>btn('offer:'+i,o.op==='lack'?'缺'+'万筒条'[o.suit]:({pong:'碰',hu:'胡',kong:'杠'})[o.op]+(o.tile!=null?' '+tile(o.tile):''),'call '+o.op)).join('')+
    (exchange?btn('exchange','确认换牌','call',selected.length!==3):lack?'':response?btn('pass','过','pass'):btn('discard','出牌','call',!selected.length)):'';
-  const tip=g.winners.includes(me)?'已胡 · 观战中':!mine?'等待 '+who(g.turn)+(exchange?' 换牌':lack?' 定缺':response?' 响应':' 出牌'):exchange?['','传给下家','传给对家','传给上家'][g.direction]+' · 选同门三张 '+selected.length+'/3':lack?'请选择定缺花色':response?play(last):forced?'先打完缺门 · '+'万筒条'[g.lack[me]]:'点选手牌，再点一次打出';
-  const overlay=drawer?'<aside class="mjDrawer">'+btn('drawer:hide','收起')+(drawer==='help'?'<p>'+help.mahjong+'</p><p>收起后点「返回牌桌」继续游戏。离桌会让陪练接手本轮。</p>'+btn('exit','离桌…','quit'):events.slice().reverse().map(e=>'<div>'+mini(e.tile)+play(e)+'</div>').join('')||'尚未出牌')+'</aside>':'';
-  return '<div class="mjRoom'+(live?' live':'')+'"><div class="mjHead"><strong>血战到底 <small>'+r.round+'/'+r.rounds+' 局</small></strong>'+btn('live',live?'牌桌':'实景')+btn('sound',sound?'音效开':'音效关')+(gameCalls()?btn('voice',voice?'报牌开':'报牌关'):'')+btn('drawer:history','牌谱')+btn('drawer:help','菜单')+btn('shrink','收起')+'</div>'+
+  const tip=g.winners.includes(me)?'已胡 · 观战中':!mine&&g.ready?'已提交 · '+progress:!mine?'等待 '+who(g.turn)+(exchange?' 换牌':lack?' 定缺':response?' 响应':' 出牌'):exchange?['','传给下家','传给对家','传给上家'][g.direction]+' · 选同门三张 '+selected.length+'/3':lack?'选定缺门 · '+progress:response?play(last):'点选手牌，再点一次打出';
+  const overlay=drawer?'<aside class="mjDrawer">'+btn('drawer:hide','收起')+(drawer==='voices'?voices():drawer==='say'?picker():drawer==='help'?'<p>'+help.mahjong+'</p><p>收起后点「返回牌桌」继续游戏。离桌会让陪练接手本轮。</p>'+btn('exit','离桌…','quit'):events.slice().reverse().map(e=>'<div>'+mini(e.tile)+play(e)+'</div>').join('')||'尚未出牌')+'</aside>':'';
+  return '<div class="mjRoom'+(live?' live':'')+'"><div class="mjHead"><strong>血战到底 <small>'+r.round+'/'+r.rounds+' 局</small></strong>'+btn('live',live?'牌桌':'实景')+btn('sound',sound?'音效开':'音效关')+(gameCalls()?btn('drawer:voices',voice?narrators[speaker]+' ▾':'报牌关'):'')+btn('drawer:say','表情')+btn('drawer:history','牌谱')+btn('drawer:help','菜单')+btn('shrink','收起')+'</div>'+
    '<div class="mjFelt">'+r.members.map(station).join('')+'<div class="mjCompass dir'+rel(g.turn)+'"><strong>'+g.wall+'</strong>张'+time(r)+'</div>'+
    (last?'<div role="status" class="mjLatest '+(now()-lastCue<650?'fresh':'')+'">'+mini(last.tile,true)+play(last)+'</div>':'')+'</div>'+
    '<div class="mjControls"><span>'+(feedback?safe(feedback):tip)+'</span>'+buttons+'</div><div class="mjRack">'+tiles+'</div>'+overlay+'</div>'
@@ -341,9 +363,22 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
   }
   return '<div class="'+(chess?'xiangqi':'starboard')+'">'+out+'</div>'
  }
+ function partyTable(g,me){
+  const p=rules.party,choose=(i,v)=>btn('choice:'+i,v,'gold');
+  if(g.cells){
+   const counts=[1,2].map(k=>g.cells.filter(x=>x===k).length);
+   return '<div class="stoneInfo">你执'+(me?'白':'黑')+'　● 黑 '+counts[0]+'　○ 白 '+counts[1]+'</div><div class="stones n'+g.n+'" style="--n:'+g.n+'">'+g.cells.map((v,i)=>{
+    const ok=g.choices.includes(i);
+    return '<button aria-label="'+(i%g.n+1)+' 列 '+(Math.floor(i/g.n)+1)+' 行" data-club="choice:'+i+'" class="stone s'+v+(g.last===i?' last':'')+'" '+(ok?'':'disabled')+'></button>'
+   }).join('')+'</div>'
+  }
+  if(g.heroes)return '<section class="warTable"><small>第 '+(g.log.length+1)+' 航　 /　护粮 '+g.wins[0]+'　截粮 '+g.wins[1]+'</small><h3>'+p.generals[g.heroes[me]]+' · 你是'+['护粮','截粮'][g.role]+'方</h3><p>'+p.skills[g.heroes[me]]+'</p><p>'+(g.phase==='recon'?(g.excluded!=null?'江雾 · 一艘敌船没选'+p.routes[g.excluded]+(g.boat&&g.choices.length>1?btn('scout','派快艇查明（仅一次）'):''):'密报 · 一艘敌船原定走'+p.routes[g.intel])+'，可能变道。你在'+p.routes[g.own]+'，余 '+g.scouts+' 次改道。':'暗选航线 · 本局余 '+g.scouts+' 次改道')+'</p>'+bar(...g.choices.map(i=>choose(i,(g.phase==='recon'?(g.own===i?'坚守 ':'改道 '):'')+p.routes[i])))+'</section><p>双方各两人。护粮两船避开截击即胜，只拦到一船时，护粮方的 ★ 技能数须更多才能赢。</p>'+g.log.slice().reverse().map(x=>'<p>'+x+'</p>').join('');
+  return '<section class="warTable"><small>第 '+g.pass+' 轮　/　仅你可见</small><h3>你的词　'+g.word+'</h3>'+(g.choices.length?(g.phase==='vote'?'选出你怀疑的卧底':'写一句或选一条，不要说出你的词。<div class="spyLine"><input id="spyClue" placeholder="自定义描述，最多 32 字" maxlength="32" autocomplete="off">'+btn('tell','发言','gold')+'</div>'):'')+bar(...g.choices.map(i=>choose(i,g.phase==='vote'?'投 '+(i+1)+' 号':g.clues[i])))+'</section>'+g.talk.map(x=>'<p>'+(x.seat+1)+' 号　'+safe(x.text)+'</p>').join('')
+ }
  function results(r,host){
   const done=r.status==='final',top=[...r.members].sort((a,b)=>b.points-a.points);
-  return '<h3>'+(done?'本轮最终排名':'第 '+r.round+' 局 · '+r.game.reason)+'</h3><div class="results">'+top.map(v=>'<div><b>'+v.rank+'</b><span>'+safe(v.name)+'</span><small>本局 '+sign(v.delta)+'</small><strong>'+sign(v.points)+' 分</strong></div>').join('')+'</div>'+
+  return '<h3>'+(done?'本轮最终排名':'第 '+r.round+' 局 · '+r.game.reason)+'</h3>'+ (r.game.events||[]).filter(e=>e.patterns).map(e=>'<p class="huSeal">'+safe(r.members[e.seat].name)+'　'+e.action+fanText(e)+'</p>').join('')+'<div class="results">'+top.map(v=>'<div><b>'+v.rank+'</b><span>'+safe(v.name)+'</span><small>本局 '+sign(v.delta)+'</small><strong>'+sign(v.points)+' 分</strong></div>').join('')+'</div>'+
+   (r.game.reveal?r.game.reveal.map((v,i)=>'<p>'+(i+1)+' 号　'+safe(r.members[i].name)+'　'+v+'</p>').join(''):'')+
    '<div class="ledger">'+r.history.map(h=>'<div>第 '+h.round+' 局　'+h.reason+'　'+safe(h.who)+'</div>').join('')+'</div>'+
    bar(host?btn(done?'again':'next',done?'再来一轮':'下一局','gold'):'等待房主',done?'':'自动开始 '+time(r))
  }
@@ -355,11 +390,12 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
   else{
    const host=r.members[r.mine].id===r.host,g=r.game,mine=g?.turn===r.mine;
    if(r.status==='waiting')content=waiting(r,host);
-   else if(r.status!=='playing')content=results(r,host)+(g.events?.length?'<details id="clubRules"><summary>本局牌谱</summary>'+g.events.map(e=>'<div>'+safe(r.members[e.seat].name)+' '+e.action+' '+tile(e.tile)+'</div>').join('')+'</details>':'');
+   else if(r.status!=='playing')content=results(r,host)+(g.events?.length?'<details id="clubRules"><summary>本局牌谱</summary>'+g.events.map(e=>'<div>'+safe(r.members[e.seat].name)+' '+e.action+' '+tile(e.tile)+fanText(e)+'</div>').join('')+'</details>':'');
    else if(g.kind==='mahjong'){if(!ask)return mahjong(r)}
    else content=guests(r)+'<div class="turnLabel">'+(mine?'轮到你':safe(r.members[g.turn].name)+' 思考中')+'　'+g.notice+time(r)+'</div>'+
-    (g.board?board(g,mine,r.mine===1):hand(g,mine))+
+    (g.choices?partyTable(g,r.mine):g.board?board(g,mine,r.mine===1):hand(g,mine))+
     '<details id="clubRules"><summary>规则与计时</summary><p>'+help[r.kind]+' 超时由陪练代走一步。'+(g.kind==='landlord'?'只比较点数，花色仅作装饰。':'')+'</p></details>';
+   if(r.status==='playing'&&g.kind!=='mahjong')content+=btn('drawer:say',drawer==='say'?'收起表情':'表情')+(drawer==='say'?picker():'');
    content+=bar(btn('exit','离桌','link'),g?.board&&mine&&r.status==='playing'?btn('give','认输','link'):'') 
   }
   if(ask&&r)content='<p>'+(ask==='exit'?(r.status==='playing'||r.status==='break'?'离开后由陪练接手，无法回到本轮。':'确定离开本桌？'):'确认认输，结束本局？')+'</p>'+bar(btn('cancel','继续游戏','gold'),btn('confirm',ask==='exit'?'确认离桌':'确认认输'));
@@ -370,10 +406,20 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
   if(pending)return;
   const [k,arg]=cmd.split(':'),i=+arg,r=data?.table,g=r?.game;
   feedback='';
+  if(k==='say'){drawer='';return send('say',{index:i})}
   if(k==='shrink'){ui.open('');ui.note('座位已保留，点「返回牌桌」继续');return}
   if(k==='live'){live=!live;return refresh()}
   if(k==='sound'){sound=!sound;if(!sound&&playing)playing.src.stop();unlock();return refresh()}
-  if(k==='voice'){voice=!voice;if(voice)sound=true;else if(playing)playing.src.stop();unlock();return refresh()}
+  if(k==='speaker'||k==='voice'){
+   if(playing){playing.src.stop();playing=null}
+   if(k==='speaker'&&narrators[i]){
+    if(speaker!==i){speaker=i;recording=null;loading=false;requestId++}
+    voice=true
+   }else voice=!voice;
+   try{localStorage.setItem('tide.mahjong.voice',voice?String(speaker):'off')}catch{}
+   deferred=null;if(voice){sound=true;unlock();speak(30,0)}
+   return refresh()
+  }
   if(k==='drawer'){drawer=arg==='hide'||drawer===arg?'':arg;return refresh()}
   if(r?.kind==='mahjong'||kind==='mahjong')unlock();
   if(k==='sync')return sync();
@@ -397,8 +443,11 @@ export function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,ru
   if(k==='invite')return send(k,{target:arg});
   if(k==='fill'||k==='start')return send('start',{fill:k==='fill'});
   if(k==='next'||k==='again')return send(k);
-  if(g&&r.status==='playing'&&r.mine===g.turn){
+  if(g&&r.status==='playing'&&canPlay(r)){
    const act=move=>send('act',{move});
+    if(k==='tell')return act({op:'describe',text:ui.$('spyClue')?.value});
+    if(k==='scout')return act({op:'scout'});
+    if(k==='choice')return act({op:'choose',value:i});
    if(k==='bid')return act({op:'bid',value:i});
    if(k==='cell'){
     if(g.legal.some(([a,b])=>a===from&&b===i))return act({op:'move',from,to:i});

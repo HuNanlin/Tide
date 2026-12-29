@@ -105,7 +105,8 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
    const moved=Math.hypot(g.x-x,g.z-z),h=surface(g.x,g.z);
    const a=p.action||'',duration=fx.durations[a]||999;
    const phase=clamp((p.progress||0)+Math.min(.18,(performance.now()-g.at)/1000)/duration,0,1);
-   const m={draw:a==="draw",action:a,progress:phase,yaw:g.yaw,x:p.aimX,z:p.aimZ,nonce:p.nonce,bite:p.bite,caught:p.caught,seatY:spot?.seatY,recline:spot?.recline};
+   g.jump=((g.jump||0)*.3+(p.jump||0)*.7);
+   const m={jump:g.jump,draw:a==="draw",action:a,progress:phase,yaw:g.yaw,x:p.aimX,z:p.aimZ,nonce:p.nonce,bite:p.bite,caught:p.caught,seatY:spot?.seatY,recline:spot?.recline};
    if(g.salutation){
     const phase=(clock.now()-g.salutation.at)/2400;
     if(phase>=1)g.salutation=null;
@@ -124,7 +125,7 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
   if(pending||t-last<.075)return;
   const msg={id,token,x:+player.x.toFixed(3),z:+player.z.toFixed(3),angle:+Math.atan2(Math.sin(angle),Math.cos(angle)).toFixed(3),
    state:pose,seat:seat?.id??-1,nickname:options.nickname,kind:options.kind,action:detail?.action||'',nonce:detail?.nonce||0,
-   bite:!!detail?.bite,caught:!!detail?.caught,aimX:detail?.x||0,aimZ:detail?.z||0,progress:Math.round((detail?.progress||0)*100)/100};
+   jump:+(detail?.jump||0).toFixed(3),bite:!!detail?.bite,caught:!!detail?.caught,aimX:detail?.x||0,aimZ:detail?.z||0,progress:Math.round((detail?.progress||0)*100)/100};
   if(!packet&&strokes.length)packet={lines:strokes.splice(0,48),seq:++inkSeq,attempts:0};
   if(packet){msg.lines=packet.lines;msg.inkSeq=packet.seq;packet.attempts++}
   const body=JSON.stringify(msg);if(!msg.lines&&body===sent&&t-last<8)return;

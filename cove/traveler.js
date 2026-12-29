@@ -567,7 +567,8 @@ export function traveler(T,scene,path,house,nature,env){
    arm.quaternion.slerp(qa,w);fore.quaternion.slerp(qa.invert().multiply(qb),w);
   }
   function update(x,floor,z,yaw,posture,moved,t,dt,detail={}){
-   root.position.set(x,floor,z);
+   const airborne=posture==='stand'?detail.jump||0:0;
+   root.position.set(x,floor+airborne,z);
    const p=clamp(detail.progress||0,0,1),action=detail.action;
    const rate=first?1:1-Math.exp(-dt*12),phase=t+offset;
    const walk=moved>1e-5&&posture==='stand';
@@ -669,7 +670,7 @@ export function traveler(T,scene,path,house,nature,env){
     const lift=k>.5?sin((k-.5)*2*PI):0;
     const reachZ=weight*(k<=.5?(.26-1.04*k):.26*cos(k*2*PI))+.086*crouch;
     const stepY=stand?clamp(path.surface(x+cos(heading)*s*.091+sin(heading)*reachZ,z+sin(heading)*s*.091-cos(heading)*reachZ)-floor,-.07,.07):0;
-    const drop=clamp(h-.092-stepY-.111*lift*weight,.106,.50);
+    const drop=clamp(h-.092-stepY-.111*lift*weight-airborne*(left?.145:.085),.106,.50);
     const knee=-2*Math.acos(clamp(2*Math.hypot(reachZ,drop),0,1));
     const a=Math.atan2(reachZ,drop)-knee*.5;
     const isChair=chair||unwind&&(previous==='seat'||previous==='chair'||previous==='angler');
@@ -740,8 +741,8 @@ export function traveler(T,scene,path,house,nature,env){
     const u=(path.surface(x+.08,z)-path.surface(x-.08,z))/.16;
     const v=(path.surface(x,z+.08)-path.surface(x,z-.08))/.16;
     normal.set(-u,1,-v).normalize().applyAxisAngle(up,heading);
-    shade.quaternion.setFromUnitVectors(front,normal);shade.position.y=.014;
-    shade.scale.setScalar(sit?1.23:.91);
+    shade.quaternion.setFromUnitVectors(front,normal);shade.position.y=.014-airborne;
+    shade.scale.setScalar(sit?1.23:.91-.25*airborne);
    }
    head.getWorldPosition(d);root.worldToLocal(d);
    tag.label.position.set(d.x,d.y+(lie?.428:bayCrew.anchor[kind] ? .59:gear.hat==='beanie'||kind==='deer'?.558:.461),d.z);
@@ -837,7 +838,7 @@ export function traveler(T,scene,path,house,nature,env){
     delta.set(lean*(cos(yaw)-.42*sin(yaw)),0,lean*(sin(yaw)+.42*cos(yaw))).sub(rodEye);
     rodEye.addScaledVector(delta,Math.min(1-Math.exp(-dt*17),.34*dt/Math.max(.001,delta.length())));
    }else rodEye.set(0,0,0);
-   root.visible=false;camera.position.copy(player).add(rodEye);
+   root.visible=false;camera.position.copy(player).add(rodEye);camera.position.y+=detail.jump||0;
    camera.position.y-=ritualWeight*.175;
    camera.rotation.set(pitch-.135*ritualWeight,-yaw,0,'YXZ');reset=true;return;
   }
@@ -861,7 +862,7 @@ export function traveler(T,scene,path,house,nature,env){
   focus+=(eye-focus)*(reset?1:settle);
   const side=clubbed&&(z<28.32||z>32.68)?(phone?.36:.59):(bench?-.35*Math.sign((z-36.7)*x):bed?.39:lounge?.08:posture==='seat'?.61:indoors?.25:.43)*(phone?.48:1);
   shoulder+=(lerp(side,detail.action==='light'?.23:-.29,ritualWeight)-shoulder)*(reset?1:Math.min(settle,dt*lerp(16,3.6,byBench)));
-  base.set(x,floor+focus,z);
+  base.set(x,floor+focus+(detail.jump||0),z);
   target.copy(base);target.x+=draw?face*1.13:-forward*shoulder;target.z+=draw?forward*1.13:face*shoulder;
   if(draw)target.y=floor+.07;
   armLen+=((draw?2.31:arm)-armLen)*(reset?1:settle);
