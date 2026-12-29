@@ -69,7 +69,7 @@ export function hud(options,action,solo=false){
   const rows=upcoming.map(e=>'<div><time>'+((now+28800000)/86400000%1+(e.start-now)/86400000>=1?'明日 ':'')+time(e.start)+'</time><b>'+e.title+'</b><small>'+e.place+'</small></div>').join('');
   return '<h2>海湾公告</h2><div class="showtime"><b>'+headline+'</b><div><small>距'+(current?'下一场「'+next.title+'」':'开场')+'</small><time id="eta">'+remaining(next.start-now)+'</time></div></div>'+
    '<button class="choice" data-action="nightWalk">海湾莲灯会　20:00–21:00 ›</button><p>每天晚上，岛民们在海边聚集。和他们聊聊，或点水面放一盏莲灯。</p>'+
-   '<button class="choice" data-action="cinema">海边影院　免费入场 ›</button><p>白天轮播海湾短片和经典机位。18:58 三人搭设夜场灯架，19:00 至次日 06:00 每刻钟轮映《鲁布和曼迪游康尼岛》《火车大劫案》《小火车大劫案》。幕间加映《归帆》。</p>'+
+   '<button class="choice" data-action="cinema">海边影院　免费入场 ›</button><p>全天免费连映两部 1895 年的法国公版默片《海水浴》和《铁匠》。走近银幕就能看，18:58 放映队搭灯架，19:00 亮灯开夜场。</p>'+
    '<h3>场次 · 北京时间</h3><div class="lineup">'+rows+'</div>'+
    grid([['watchshow','直达现场'],['board','走到公告牌']],'',true);
  }
@@ -136,7 +136,7 @@ export function hud(options,action,solo=false){
   if(p==='climate')html='<h2>海湾天气</h2><div class="weatherNow"><strong id="weatherNow">'+action('conditions')+'</strong><time>北京时间</time></div><p>天气和潮位随北京时间变化，全湾同步。</p>';
   if(p==='guide')html='<h2>设置</h2><h3>画质</h3>'+grid([['auto','自动'],['high','精细'],['low','省电']],'quality')+'<h3>镜头</h3>'+grid([['normal','自然'],['still','减晃']],'motion',true)+
    '<h3>海浪与配乐音量</h3><p>右上角浪形按钮控制海浪，音符控制配乐。靠近影院后，电影伴奏渐强。</p>'+grid([['soft','轻'],['normal','适中'],['full','清晰']],'volume')+
-   '<details><summary>操作与快捷键</summary><p>点地行走，拖动环顾，滚轮或双指缩放。<br>写沙时右键或双指转向。</p><p>WASD 行走　空格 跳跃　Q / R 左右转　X 起坐　M 地图　Esc 退出<br>I 小仓库　E 附近互动　V 视角　C 角色　G 招呼　B 公告<br>F 全屏　H 隐藏　P 取景　Z 静驻</p></details>';
+   '<details><summary>操作与快捷键</summary><p>点地行走，拖动环顾，滚轮或双指缩放。<br>写沙时右键或双指转向。</p><p>WASD 行走　空格 跳跃　Q / R 左右转　X 起坐　M 地图　Esc 关闭地图或退出<br>点击地图地标自动走过去，关掉地图也会继续走。<br>I 小仓库　E 附近互动　V 视角　C 角色　G 招呼　B 公告<br>F 全屏　H 隐藏　P 取景　Z 静驻</p></details>';
   if(p==='book')html='<h2>潮汐随笔</h2><p>潮水退了。风吹过花田，灯塔下的小路露了出来。</p>'+grid([['tower','去灯塔'],['journal','小记']],'',true)+'<button class="choice postal" data-post="desk">夹页里的信封</button>';
   if(p==='card')html='<h2>海湾明信片</h2>'+grid([['snap','保存当前风景']]);
   if(p==='journal')html='<h2>海边小记</h2>'+action('notes')+grid([['kept','海湾纪念册']],'',true)+'<button class="choice postal" data-post="box">窗边信匣</button>';

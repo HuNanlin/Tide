@@ -152,7 +152,10 @@ function start(){
   pool:[4.74,-2.15,1.11,.265,-.415,'sit'],
   lantern:[-2,-18.79,1.11,.51,-.36,'sit']
  };
- const atlas=bayAtlas(document,cinema.center,club.lobby,cape.garden);
+ const atlas=bayAtlas(document,cinema.center,club.lobby,cape.garden,(dest,heading,look,name)=>{
+  if(!canVisit()||shift||jumpStart!==null)return false;
+  return walkTo(dest,heading,look,'前往'+name)
+ },()=>route,cape,market.counter);
  let jumpStart=null,jump=0,takeoffY=0;
  let yaw=0,pitch=-.12,yawGoal=0,pitchGoal=-.12,posture='sit',fov=60,zoom=0,mode='',route=[],tour=0;
  let motion=null,nonce=0,arrival=null,seat=null,watch=null,observed=null,returnView=null,shift=null,pan=0,panHeight=0;
@@ -276,7 +279,7 @@ function start(){
   const bots=new Set();
   if(room)for(const m of r.members)if(m.bot){
    const key=r.serial+':'+m.spot+':'+m.name;bots.add(key);
-   if(!clubGuests.has(key))clubGuests.set(key,{p:room.chairs[m.spot],actor:avatar.createGuest(['otter','cat','bunny','panda'][m.spot],m.name)})
+   if(!clubGuests.has(key))clubGuests.set(key,{p:room.chairs[m.spot],actor:avatar.createGuest(['otter','cat','bunny','panda'][m.spot%4],m.name)})
   }
   for(const [key,v] of clubGuests)if(!bots.has(key)){v.actor.dispose();clubGuests.delete(key)}
   if(!room){if(seat?.kind==='club')stand();ui.perspective(options.perspective);return}
@@ -503,8 +506,9 @@ function start(){
    turnTo(heading,look,.62);
    lastDirection=heading;lastUi=-1;
   };
-  if(Math.hypot(player.x-dest.x,player.z-dest.z)<.16){finish();return}
-  if(travelTo(dest,finish))arrival.title=title;
+  if(Math.hypot(player.x-dest.x,player.z-dest.z)<.16){finish();return true}
+  if(!travelTo(dest,finish))return false;
+  arrival.title=title;return true;
  }
  // Keep a third-person follow camera outside the stair rail. A straight
  // backwards camera ray can hit the core during a reverse turn.
@@ -773,7 +777,7 @@ function start(){
   if(a==='chestCmd')return chest.handle(item);
   if(a==='clubHtml')return lounge.html();
   if(a==='clubCmd')return lounge.handle(item);
-  if(a==='club')return lounge.open(item?.userData?.room);
+  if(a==='club')return lounge.open(item?.userData?.room,item?.userData?.beacon);
   if(a==='patronHtml')return gifts.html();
   if(a==='patronCmd')return gifts.handle(item);
   if(a==='kept')return gifts.handle('book');
@@ -1021,6 +1025,7 @@ function start(){
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom-e.deltaY*.026,-6,30);lastSeen=performance.now()},{passive:false});
  const moves=['w','a','s','d','arrowup','arrowleft','arrowdown','arrowright'];
  addEventListener('keydown',e=>{
+  if(ui.$('olWindow').open)return;
   if(e.target?.id==='spyClue'){
    if(e.key==='Enter'&&!e.isComposing&&!e.repeat){e.preventDefault();lounge.handle('tell')}
    if(e.key==='Escape')e.target.blur();
@@ -1041,6 +1046,7 @@ function start(){
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();lastSeen=performance.now();ui.dismiss();
   if(quiet){leaveQuiet();return}
+  if(k==='escape'&&atlas.isOpen()&&!ui.page){atlas.toggle();return}
   if(k==='escape'){ui.hide(false);ui.open('');stop();if(seat&&seat.kind!=='club')stand();zoom=0;return}
   if(k==='i'&&!e.repeat){ui.open(ui.page==='chest'?'':'chest');return}
   if(k==='g'&&!e.repeat){ui.open(ui.page==='social'?'':'social');return}
@@ -1336,8 +1342,8 @@ function start(){
  let frameHandle=0,sampleFrames=0,sampleMs=0;
  function frame(ms){
   if(document.hidden)return;
-  const elapsed=ms-lastT;const idle=ms-lastSeen>35000;
-  if(loaded&&elapsed<(quiet?82:idle&&mode!=='wander'?49:env.low?30:13)){frameHandle=requestAnimationFrame(frame);return}
+  const elapsed=ms-lastT;const idle=ms-lastSeen>35000&&!cinema.watching();
+  if(loaded&&elapsed<(quiet&&!cinema.watching()?82:idle&&mode!=='wander'?49:env.low?30:13)){frameHandle=requestAnimationFrame(frame);return}
   lastT=ms;const dt=Math.min(elapsed*.001,.11);t+=dt;
   if(transition){ui.$('fade').style.transition='opacity .44s ease-out';ui.$('fade').style.opacity='0';transition=0}
   const now=Date.now(),roomNow=clock.now();

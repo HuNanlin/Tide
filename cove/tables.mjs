@@ -6,10 +6,10 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
  const name=id=>(users.get(id)?.nickname||'潮客')+' · '+(users.get(id)?.badge||id).slice(-4).toUpperCase();
  // Logical sides alternate. Physical arrival spots stay assigned until the guest leaves.
  const human=(id,members=[])=>({id,name:name(id),points:0,bot:false,
-  spot:[0,1,2,3].find(i=>!members.some(p=>p.spot===i))});
+  spot:[0,1,2,3,4,5,6,7].find(i=>!members.some(p=>p.spot===i))});
  let serial=0,change=0;
  const label=r=>({room:r.room,kind:r.kind,rounds:r.rounds,round:r.round,status:r.status,host:r.host,
-  count:r.members.length,limit:rules.sizes[r.kind],rev:r.rev});
+  count:r.members.length,limit:r.limit,rev:r.rev});
  function inbox(id){
   const messages=mail.get(id)||[];
   const fresh=messages.filter(x=>x.until>now()&&all.get(x.room)?.status==='waiting'&&all.get(x.room).serial===x.serial);
@@ -53,10 +53,12 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
  function deadline(r){
   r.phaseRev=change+1;r.botDue=0;
   if(rules.parallel(r.g)){r.botDue=now()+700;r.until=now()+60000;return}
-  r.until=now()+(r.members[r.g.turn].bot?(r.kind==="mahjong"&&r.g.phase==="discard"?1250:700):r.g.phase==='response'?15000:60000)}
+  const delay=r.kind==='beacon'&&r.g.calls.at(-1)?.step===r.g.steps?1000:
+   r.kind==="mahjong"&&r.g.phase==="discard"?1250:700;
+  r.until=now()+(r.members[r.g.turn].bot?delay:r.g.phase==='response'?15000:60000)}
  function start(r){
-  if(r.round&&rules.sizes[r.kind]===2)r.members.reverse();
-  r.signals={};r.g=rules.create(r.kind,++r.round,r.g);r.status='playing';r.delta=null;clean(r.room);deadline(r);update(r,true)
+  if(r.round&&r.limit===2)r.members.reverse();
+  r.signals={};r.g=rules.create(r.kind,++r.round,r.g,r.limit);r.status='playing';r.delta=null;clean(r.room);deadline(r);update(r,true)
  }
  function advance(r,move,seat=r.g.turn){
   const g=r.g,phase=g.phase;rules.act(g,seat,move);
@@ -90,11 +92,13 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
   if(op==='create'){
    guard(!r,'请先离开当前房间');guard(slots.includes(room)&&!all.has(room),'房间已有人');
    guard(typeof m.kind==='string'&&Object.hasOwn(rules.sizes,m.kind)&&[5,10].includes(m.rounds),'请选择玩法和局数');
-   const q={host:id,serial:++serial,room,kind:m.kind,rounds:m.rounds,round:0,status:'waiting',members:[human(id)],history:[],until:now()+600000};
+   const limit=m.kind==='beacon'?(m.limit??5):rules.sizes[m.kind];
+   if(m.kind==='beacon')guard([5,6,7,8].includes(limit),'请选择五至八人');
+   const q={limit,host:id,serial:++serial,room,kind:m.kind,rounds:m.rounds,round:0,status:'waiting',members:[human(id)],history:[],until:now()+600000};
    all.set(room,q);mail.delete(id);update(q,true)
   }else if(op==='accept'||op==='join'){
    guard(!r,'已在其他房间');const q=all.get(room);
-   guard(q?.status==='waiting'&&q.members.length<rules.sizes[q.kind],'该桌已满或已经开局');
+   guard(q?.status==='waiting'&&q.members.length<q.limit,'该桌已满或已经开局');
    if(m.rev!==undefined&&op==='join')guard(m.rev===q.rev,'桌况有变化，请重新选房');
    if(op==='accept')guard(inbox(id).some(x=>x.room===room),'邀请已失效');
    q.members.push(human(id,q.members));q.until=now()+600000;mail.delete(id);update(q,true)
@@ -107,7 +111,7 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
     guard(!r.signals[seat]||at-r.signals[seat].at>=1800,'请歇一歇再发');
     r.signals[seat]={index:m.index,at,until:at+4200};change++;inform(r.members.filter(p=>!p.bot).map(p=>p.id))
    }else if(op==='invite'){
-    guard(r.status==='waiting'&&r.members.length<rules.sizes[r.kind],'本桌已满');
+    guard(r.status==='waiting'&&r.members.length<r.limit,'本桌已满');
     const target=m.target;guard(users.get(target)?.scene==='cove5'&&!owns(target),'对方已离线或在牌桌中');
     const t=now();guard(t-(lastInvite.get(id)??-Infinity)>=1200,'请稍后再邀请');
     const prev=inbox(target);guard(!prev.some(x=>x.room===room),'邀请已发出，等对方回应');
@@ -120,9 +124,9 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
     }else{
      guard(host,'由房主操作');
      if(op==='start'){
-      guard(r.status==='waiting');const cap=rules.sizes[r.kind];
+      guard(r.status==='waiting');const cap=r.limit;
       guard(r.members.length===cap||m.fill===true,'还有空位，邀请伙伴或选择陪练');
-      while(r.members.length<cap){const i=r.members.length;r.members.push({spot:[0,1,2,3].find(n=>!r.members.some(p=>p.spot===n)),id:'bot'+i,name:['白帆','阿棠','小满','云朵'][i]+' · 陪练',bot:true,points:0})}
+      while(r.members.length<cap){const i=r.members.length;r.members.push({spot:[0,1,2,3,4,5,6,7].find(n=>!r.members.some(p=>p.spot===n)),id:'bot'+i,name:['白帆','阿棠','小满','云朵','小汐','北岸','星野','小夏'][i]+' · 陪练',bot:true,points:0})}
       if(r.kind==="mahjong")r.members.sort((a,b)=>a.spot-b.spot);
       start(r)
      }else if(op==='next'){guard(r.status==='break');start(r)}

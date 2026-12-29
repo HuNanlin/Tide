@@ -103,7 +103,7 @@ export function bayGames(random=Math.random){
  const suit=i=>Math.floor(i/9),missing=(g,s,i)=>suit(i)===g.lack[s];
  const parallel=g=>g.kind==='mahjong'&&['exchange','lack'].includes(g.phase);
  function canAct(g,s){
-  return g.win===null&&valid(s,sizes[g.kind])&&(parallel(g)?(g.phase==='exchange'?!g.swaps[s]:g.lack[s]<0):s===g.turn)
+  return g.win===null&&valid(s,g.kind==='beacon'?g.size:sizes[g.kind])&&(parallel(g)?(g.phase==='exchange'?!g.swaps[s]:g.lack[s]<0):s===g.turn)
  }
  // The cursor just picks a pending seat for unattended play.
  function collected(g){
@@ -313,10 +313,12 @@ export function bayGames(random=Math.random){
   g.repeat[key]=(g.repeat[key]||0)+1;
   if(g.repeat[key]>=3||g.steps>=399){g.win=-1;g.reason='和局'}
  }
- function create(kind,round=1,previous){
+ function create(kind,round=1,previous,limit){
   need(Object.hasOwn(sizes,kind));
-  const n=sizes[kind],first=(round-1)%n;
+  const n=kind==='beacon'?(limit??previous?.size??5):sizes[kind],first=(round-1)%n;
+  if(kind==='beacon')need([5,6,7,8].includes(n));
   const g={kind,first,turn:first,win:null,reason:'',notice:'',last:null,steps:0,factor:1,phase:'move'};
+  if(kind==='beacon')g.size=n;
   if(party.sizes[kind])return party.create(g,previous);
   if(kind==='landlord'){
    const deck=shuffle(seq(54).map(i=>i<52?i%13:i-39));

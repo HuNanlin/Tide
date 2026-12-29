@@ -271,8 +271,8 @@ export function villa(T,scene,ocean,register,cape){
   const x=Xs[i%5],s=i<5?-1:1,z=20.5+5.15*s,out=20.5+8*s,door=20.5+2.24*s;
   const tint=[0x23685a,0x27565e,0x2c6355,0x38576e,0x486c44,0x864732,0x26695e,0x306266,0x734e3a,0x36705c][i];
   const spot=(a,b)=>({x:x+a+14,z:z+b+10,yaw:atan2(-a,b),pitch:-.425});
-  const spots=[spot(-1.04,-s*1.07),spot(1.04,s*1.07),spot(1.04,-s*1.07),spot(-1.04,s*1.07)];
-  rooms.push({...spot(0,-s*2.02),title:titles[i],spots,chairs:[[0,1.14],[1.14,0],[0,-1.14],[-1.14,0]].map(([a,b],j)=>({...spot(a,b),pitch:-.34,seatY:.54,kind:"club",approach:spots[[0,2,1,3][j]]}))});
+  const spots=[spot(-1.04,-s*1.07),spot(1.04,s*1.07),spot(1.04,-s*1.07),spot(-1.04,s*1.07),spot(1.53,1.52),spot(1.53,-1.52),spot(-1.53,-1.52),spot(-1.53,1.52)];
+  rooms.push({...spot(0,-s*2.02),title:titles[i],spots,chairs:[[0,1.14],[1.14,0],[0,-1.14],[-1.14,0],[1.045,1.045],[1.045,-1.045],[-1.045,-1.045],[-1.045,1.045]].map(([a,b],j)=>({...spot(a,b),pitch:-.56,seatY:.54,kind:"club",approach:spots[[0,2,1,3,4,5,6,7][j]]}))});
   if(i%5!==0)wall(x-2.5,z,.147,5.72,chalk);
   if(i%5===1)wall(x+2.5,z,.147,5.72,chalk);
   for(const k of [-1,1]){
@@ -378,6 +378,28 @@ export function villa(T,scene,ocean,register,cape){
   const decor=detail.mesh(root,'桌面摆设 '+titles[i],material,false);
   decor.userData.room=i+1;register(decor,'club');rooms[i].decor=decor;
  }
+ // A double-sided hanging sign across the central gallery, above head height.
+ const boardCanvas=document.createElement('canvas');
+ boardCanvas.width=768;boardCanvas.height=244;
+ const boardInk=boardCanvas.getContext('2d');
+ boardInk.fillStyle='#103d3b';boardInk.fillRect(0,0,768,244);
+ boardInk.strokeStyle='#eac380';boardInk.lineWidth=6;boardInk.strokeRect(12,12,744,220);
+ boardInk.lineWidth=2;boardInk.strokeRect(23,23,722,198);
+ boardInk.textAlign='center';boardInk.fillStyle='#fff2c7';boardInk.font='bold 92px "SimSun",serif';
+ boardInk.fillText('雾港风云',384,124);
+ boardInk.fillStyle='#fdcc80';boardInk.font='38px "Microsoft YaHei",sans-serif';
+ boardInk.fillText('5–8 人  ·  三阵营  ·  点击入局',384,190);
+ const portalInk=new T.CanvasTexture(boardCanvas);portalInk.colorSpace=T.SRGBColorSpace;portalInk.anisotropy=4;
+ const portalFace=new T.MeshBasicMaterial({map:portalInk,toneMapped:false});
+ const signX=26.9;
+ slab(signX,2.52,20.5,.09,.71,2.18,walnut);
+ for(const side of [-1,1]){
+  slab(signX,3.12,20.5+side*.78,.03,.56,.032,brass);
+  const plate=new T.Mesh(new T.PlaneGeometry(2.1,.667),portalFace);
+  plate.name='雾港风云 · 5–8 人  ·  三阵营';plate.position.set(signX+.047*side,2.52,20.5);
+  plate.rotation.y=side*PI/2;plate.userData.beacon=true;
+  root.add(plate);register(plate,'club')
+ }
  const house=shell.mesh(root,'青瓦木作与拱廊',material,true);
  house.receiveShadow=true;
  details.mesh(root,'铜环与松绿门扇',material,false);
@@ -399,44 +421,120 @@ export function villa(T,scene,ocean,register,cape){
   print.color.setRGB(.94-.09*dusk,.91-.16*dusk,.85-.29*dusk);
   for(const room of rooms)room.table.visible=hypot(player.x-room.x,player.z-room.z)<(env.low?14:22);
  }
- // Reuse a single public tabletop texture for the occupied room.
- let board,feltCanvas,backs,current;
- function showGame(r,artwork){
-  const target=r?.kind==='mahjong'&&r.round?rooms[r.room-1]:null;
-  if(current&&target!==current){current.decor.visible=true;board.visible=backs.visible=false}
-  current=target;if(!target)return;
-  if(!board){
-   feltCanvas=document.createElement('canvas');feltCanvas.width=feltCanvas.height=1024;
-   const map=new T.CanvasTexture(feltCanvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
-   board=new T.Mesh(new T.PlaneGeometry(1.35,1.35),new T.MeshBasicMaterial({map}));
-   board.rotation.x=-PI/2;
-   backs=new T.InstancedMesh(new T.BoxGeometry(.051,.083,.038),new T.MeshStandardMaterial({color:0x47b8a0,roughness:.45,emissive:0x143531}),56);
-   backs.frustumCulled=false;root.add(board,backs)
-  }
-  const g=r.game,c=feltCanvas.getContext('2d'),x=target.chairs[0].x-14,z=target.chairs[1].z-10;
-  target.decor.visible=false;board.visible=backs.visible=true;board.position.set(x,.812,z);
-  c.fillStyle='#106354';c.fillRect(0,0,1024,1024);c.textAlign='center';c.textBaseline='middle';
-  c.strokeStyle='#cdb375';c.lineWidth=3;c.strokeRect(12,12,1000,1000);c.strokeRect(428,428,168,168);
-  c.fillStyle='#fff1c8';c.font='bold 46px sans-serif';c.fillText(g.wall+' 张',512,512);
-  let count=0;
-  const dummy=new T.Object3D();
-  function stamp(v,a,b){
-   c.fillStyle='#fff7ef';c.beginPath();c.roundRect(a,b,41,56,4);c.fill();
-   c.drawImage(artwork(v),a,b,41,56)
-  }
-  r.members.forEach((m,j)=>{
-   const theta=m.spot*PI/2;c.save();c.translate(512,512);c.rotate(-theta);
-   if(j===g.turn){c.fillStyle='#ffda60';c.fillRect(-70,87,140,9)}
-   g.river.filter(q=>q.by===j).slice(-28).forEach(({tile},i)=>stamp(tile,-152+i%7*44,170+Math.floor(i/7)*59));
-   g.melds[j].flat().forEach((v,i)=>stamp(v,-358+i*45,412));c.restore();
-   if(j===r.mine||g.winners.includes(j))return;
-   for(let k=0;k<g.counts[j];k++){
-    const offset=(k-(g.counts[j]-1)/2)*.054;
-    dummy.position.set(x+.642*sin(theta)+offset*cos(theta),.855,z+.642*cos(theta)-offset*sin(theta));
-    dummy.rotation.y=theta;dummy.updateMatrix();backs.setMatrixAt(count++,dummy.matrix)
+ // Extra stools and a public lamp dial are present only for the current identity game.
+ let harbour,harbourMap,harbourRoom;
+ function showHarbour(r){
+  const room=r?.kind==='beacon'&&r.round&&r.game?rooms[r.room-1]:null;
+  if(harbourRoom&&room!==harbourRoom){harbourRoom.decor.visible=true;harbour.visible=false}
+  harbourRoom=room;if(!room)return;
+  if(!harbour){
+   harbour=new T.Group();harbour.name='雾港风云 · 灯盘';root.add(harbour);
+   const dial=document.createElement('canvas');dial.width=dial.height=512;
+   harbourMap=new T.CanvasTexture(dial);harbourMap.colorSpace=T.SRGBColorSpace;harbourMap.anisotropy=4;
+   const felt=new T.Mesh(new T.PlaneGeometry(1.349,1.349),new T.MeshBasicMaterial({map:harbourMap}));
+   felt.rotation.x=-PI/2;felt.position.y=.812;harbour.add(felt);
+   const stoolShape=new T.CylinderGeometry(1,1,1,20);
+   const fabrics=[walnut,brass,patina].map(color=>new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.23}));
+   for(let j=4;j<8;j++){
+    const stool=new T.Group();stool.name='加座 '+(j+1);harbour.add(stool);
+    for(const [y,radius,h,mat] of [[.214,.116,.428,0],[.413,.255,.054,1],[.491,.245,.102,2]]){
+     const part=new T.Mesh(stoolShape,fabrics[mat]);part.position.y=y;part.scale.set(radius,h,radius);stool.add(part)
+    }
    }
+  }
+  const {game:g,members}=r,c=harbourMap.image.getContext('2d');
+  room.decor.visible=false;harbour.visible=true;
+  harbour.position.set(room.chairs[0].x-14,0,room.chairs[1].z-10);
+  for(let j=4;j<8;j++){
+   const stool=harbour.children[j-3],p=room.chairs[j];
+   stool.visible=members.some(m=>m.spot===j);
+   stool.position.set(p.x-room.chairs[0].x,0,p.z-room.chairs[1].z)
+  }
+  c.fillStyle='#103e45';c.fillRect(0,0,512,512);
+  c.strokeStyle='#bf9d63';c.lineWidth=3;c.strokeRect(9,9,494,494);
+  c.save();c.translate(256,256);c.rotate(room.chairs[members[r.mine].spot].yaw);
+  c.textBaseline='middle';c.textAlign='center';
+  for(let j=0;j<10;j++){
+   const a=(j-4.5)*.52;
+   c.beginPath();c.arc(109*sin(a),-109*cos(a),13,0,PI*2);
+   c.fillStyle=j<g.light?'#ffd072':'#275962';c.fill();c.stroke()
+  }
+  c.fillStyle='#ffdf9a';c.font='bold 46px sans-serif';c.fillText('灯 '+g.light,0,-10);
+  c.font='22px sans-serif';c.fillText('潮印 '+g.seals+' / 4',0,38);c.restore();
+  members.forEach((m,j)=>{
+   const a=-room.chairs[m.spot].yaw;
+   c.save();c.translate(256,256);c.rotate(-a);
+   c.fillStyle=j===g.turn?'#ffdc8c':'#dcead9';c.fillRect(-40,158,80,65);
+   c.fillStyle='#11323a';c.font='bold 21px sans-serif';c.textAlign='center';c.fillText((j+1)+'号',0,184);
+   c.font='17px sans-serif';c.fillText(g.counts[j]+' 张',0,209);c.restore()
   });
-  backs.count=count;backs.instanceMatrix.needsUpdate=true;board.material.map.needsUpdate=true
+  harbourMap.needsUpdate=true
+ }
+ // One shared set of instanced pieces, one batched face atlas. No private hands from remote seats.
+ let current,board,body,backs,faces,cloth;
+ function showGame(r,artwork){
+  showHarbour(r);
+  const target=r?.kind==='mahjong'&&r.round&&r.game?rooms[r.room-1]:null;
+  if(current&&target!==current){current.decor.visible=true;board.visible=false}
+  current=target;if(!current)return;
+  const texture=canvas=>{const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
+  if(!board){
+   board=new T.Group();board.name='牌局 · 实景';root.add(board);
+   const clothCanvas=document.createElement('canvas');clothCanvas.width=clothCanvas.height=512;
+   cloth=texture(clothCanvas);
+   const felt=new T.Mesh(new T.PlaneGeometry(1.35,1.35),new T.MeshBasicMaterial({map:cloth}));
+   felt.rotation.x=-PI/2;board.add(felt);
+   const atlas=document.createElement('canvas');atlas.width=9*112;atlas.height=3*156;
+   const ctx=atlas.getContext('2d');ctx.fillStyle='#fffced';ctx.fillRect(0,0,atlas.width,atlas.height);
+   for(let i=0;i<27;i++)ctx.drawImage(artwork(i),i%9*112+2,Math.floor(i/9)*156+3,108,150);
+   const boxes=(height,color)=>new T.InstancedMesh(new T.BoxGeometry(.047,height,.065),new T.MeshStandardMaterial({color,roughness:.48,emissive:color,emissiveIntensity:.27}),144);
+   body=boxes(.024,0xfff5dc);backs=boxes(.011,0x1ea388);
+   const geo=new T.BufferGeometry(),indices=[];
+   for(let i=0;i<144*4;i+=4)indices.push(i,i+1,i+2,i,i+2,i+3);
+   geo.setIndex(indices);
+   for(const [name,n] of [['position',3],['uv',2]])geo.setAttribute(name,new T.BufferAttribute(new Float32Array(144*4*n),n));
+   faces=new T.Mesh(geo,new T.MeshBasicMaterial({map:texture(atlas),toneMapped:false}));
+   for(const mesh of [body,backs,faces]){mesh.frustumCulled=false;board.add(mesh)}
+  }
+  const g=r.game,c=cloth.image.getContext('2d'),dummy=new T.Object3D(),vtx=new T.Vector3();
+  const geo=faces.geometry,{position,uv}=geo.attributes;
+  target.decor.visible=false;board.visible=true;board.position.set(target.chairs[0].x-14,.812,target.chairs[1].z-10);
+  c.fillStyle='#106354';c.fillRect(0,0,512,512);
+  c.strokeStyle='#cdb375';c.lineWidth=2;c.strokeRect(5,5,502,502);
+  let count=0,drawn=0;
+  const ivory=new T.Color(0xffffff),amber=new T.Color(0xffbe43);
+  r.members.forEach((m,j)=>{
+   const theta=m.spot*PI/2,own=j===r.mine;
+   c.save();c.translate(256,256);c.rotate(-theta);
+   if(own){c.fillStyle='#fff1c8';c.font='bold 23px sans-serif';c.textAlign='center';c.fillText(g.wall+' 张',0,7)}
+   c.fillStyle=g.winners.includes(j)?'#ed986b':j===g.turn?'#ffe37c':'#71b9a0';c.fillRect(-35,40,70,5);
+   function piece(a,b,value,tilt=0,height=.018,latest=false){
+    dummy.rotation.set(tilt,theta,0,'YXZ');
+    const place=(mesh,y)=>{
+     dummy.position.set(a*cos(theta)+b*sin(theta),height,b*cos(theta)-a*sin(theta));
+     dummy.translateY(y);dummy.updateMatrix();mesh.setMatrixAt(count,dummy.matrix)
+    };
+    place(backs,-.012);place(body,.0055);body.setColorAt(count++,latest?amber:ivory);
+    if(value==null)return;
+    const col=value%9,row=Math.floor(value/9);
+    for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){
+     vtx.set((u-.5)*.044,.0127,(.5-v)*.062).applyMatrix4(dummy.matrix);
+     position.setXYZ(drawn,vtx.x,vtx.y,vtx.z);
+     uv.setXY(drawn++,(col+.025+.95*u)/9,1-(row+.02+.96*(1-v))/3)
+    }
+   }
+   const river=g.river.filter(q=>q.by===j),last=g.events?.at(-1);
+   river.forEach(({tile},i)=>piece((i%7-3)*.05,.216+Math.floor(i/7)*.068,tile,0,.018,i===river.length-1&&last?.seat===j&&last.action==='打出'));
+   g.melds[j].flat().forEach((v,i)=>piece(-.398+i*.051,.552,v));
+   const wall=Math.max(0,Math.ceil((g.wall-j)/4));
+   for(let k=0;k<wall;k++)piece((Math.floor(k/2)-3)*.051,.465,null,PI,.018+(k%2)*.036);
+   const n=g.counts[j];
+   for(let k=0;k<n;k++)piece((k-(n-1)/2)*.053,.638,own?g.hand[k]:null,1.39,.036);
+   c.restore()
+  });
+  for(const mesh of [body,backs]){mesh.count=count;mesh.instanceMatrix.needsUpdate=true}
+  body.instanceColor.needsUpdate=true;geo.setDrawRange(0,drawn*1.5);
+  position.needsUpdate=uv.needsUpdate=cloth.needsUpdate=true
  }
  return {rooms,lobby,near,update,showGame};
 }

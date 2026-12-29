@@ -1,14 +1,11 @@
-// East beach outdoor screening. The same Beijing-time slot is used on every client.
-export function beachCinema(T,scene,ocean,avatar,register,renderer){
- const films=[
-  ['鲁布和曼迪游康尼岛','01831480','00694289',1903],
-  ['火车大劫案','00000765','00694220',1903],
-  ['小火车大劫案','02612215','00694236',1905]
- ];
+// Local public-domain silent prints. Frames 0–832 and 833–1927, 24 fps.
+export function beachCinema(T,scene,ocean,avatar,register){
+ const films=[['海水浴','Baignade_en_mer.webm'],['铁匠','Les_Forgerons_(1895).webm']];
  const {sin,cos,PI}=Math,clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
  const clock=now=>{
   const s=(now/1000+28800)%86400,age=(s-68400+86400)%86400;
-  return {age,open:age<39600,setup:s>=68280&&s<68400,progress:(s-68280)/120,slot:Math.floor(age/900)%3,seek:age%900}
+  const seek=age%(1928/24);
+  return {age,open:age<39600,setup:s>=68280&&s<68400,progress:(s-68280)/120,slot:Number(seek>=833/24),seek}
  };
  const root=new T.Group(),rig=new T.Group(),drape=new T.Group(),lights=new T.Group();
  scene.add(root);root.add(rig,lights);rig.add(drape);
@@ -118,133 +115,83 @@ export function beachCinema(T,scene,ocean,avatar,register,renderer){
   label(u<10?'浅湾原创默片':u<31?'天黑之前，小船丢了回家的航线。':u<57?'每隔几秒，海面就亮起一道光。':'循着那束光，它终于找到了港湾。',450,517,26);
   label(reason,450,570,19,'#bfdcdb')
  }
- const lens=new T.PerspectiveCamera(51,1.5,.15,2350);
- let target=null,lastShot=-1;
- function views(sec,low){
-  if(!target){
-   target=new T.WebGLRenderTarget(low?384:600,low?256:400,{stencilBuffer:false});
-   target.texture.colorSpace=T.SRGBColorSpace
-  }
-  if(sec-lastShot<(low?.22:.12)&&sec>=lastShot&&screen.material.map===target.texture)return;
-  lastShot=sec;
-  const shot=Math.floor(sec/12)%4,p=smooth(sec%12/12);
-  if(shot===1){lens.position.set(-13+17*p,6.5-2*p,-23);lens.lookAt(-1,1.7,8)}
-  if(shot===2){lens.position.set(-24-4*p,9+5*p,-16+7*p);lens.lookAt(-41,7,-2)}
-  if(shot===3){lens.position.set(8+16*p,6.8,-7);lens.lookAt(19+10*p,1.4,9)}
-  const old=renderer.getRenderTarget(),shadow=renderer.shadowMap.needsUpdate;
-  try{
-   root.visible=false;renderer.shadowMap.needsUpdate=false;
-   renderer.setRenderTarget(target);renderer.render(scene,lens)
-  }finally{
-   renderer.setRenderTarget(old);root.visible=true;renderer.shadowMap.needsUpdate=shadow
-  }
-  screen.material.map=target.texture
- }
- function poster(sec,setup,progress){
-  const sky=c.createLinearGradient(0,0,0,400);
-  sky.addColorStop(0,setup?'#432859':'#78cdd0');sky.addColorStop(.9,setup?'#ff9376':'#ffedbd');
-  c.fillStyle=sky;c.fillRect(0,0,900,600);
-  disc(686,239+16*sin(sec*.21),111,'#fff3c1');
-  for(let k=0;k<5;k++){
-   c.fillStyle=['#61b4b9','#389899','#287987','#185a70','#113e56'][k];
-   c.beginPath();c.moveTo(0,600);
-   for(let x=0;x<=906;x+=6)c.lineTo(x,325+k*42+sin(x*.018+sec*.83+k)*13+cos(x*.007-sec*.6)*19);
-   c.lineTo(900,600);c.fill()
-  }
-  c.save();c.translate(580+sin(sec*.22)*148,380+8*cos(sec*1.4));c.rotate(.08*sin(sec*1.4));
-  c.fillStyle='#183951';c.beginPath();c.moveTo(-64,0);c.lineTo(59,0);c.lineTo(42,20);c.lineTo(-47,20);c.fill();
-  for(const s of [-1,1]){c.fillStyle=s<0?'#fffce4':'#ef6740';c.beginPath();c.moveTo(s*4,-8);c.lineTo(s*4,s<0?-137:-110);c.lineTo(s*59,-8);c.fill()}
-  c.restore();
-  for(let i=0;i<5;i++){
-   const x=870-(sec*34+72*i)%970,y=59+31*cos(i+sec*.5),a=10*sin(sec*4+i);
-   c.strokeStyle='#fffdf0';c.lineWidth=4;c.beginPath();c.moveTo(x-19,y-a);c.lineTo(x,y);c.lineTo(x+19,y-a);c.stroke()
-  }
-  label('T I D E    /    O P E N   A I R',290,104,21,setup?'#fff7d4':'#174757');
-  label(setup?'夜 场 将 启':'等 潮 海 湾',290,193,74,setup?'#fff7d4':'#174757');
-  label(setup?'放映队正在搭灯架':'拾贝  ·  喂海鸥  ·  逛小铺',290,249,30,'#154259');
-  label(setup?'距开场 '+Math.ceil((1-progress)*120)+' 秒':'每晚 19:00   海边免费放映',450,545,35)
- }
  const video=document.createElement('video');
- video.muted=true;video.defaultMuted=true;video.playsInline=true;video.crossOrigin='anonymous';video.preload='auto';
- let id=-1,failed=false,lastPaint=-1,lastCheck=-1,lastSource=-1,showing=false,attempt=0;
- function release(){
-  id=-1;attempt++;video.onloadedmetadata=video.onerror=null;video.pause();video.removeAttribute('src');video.load();showing=false
+ video.muted=video.defaultMuted=video.playsInline=video.loop=true;
+ video.preload='auto';
+ let active=false,failed=false,showing=false,loading=false,lastPaint=-1,retry=false,startedAt=0,lastTime=-1;
+ let texture;
+ function play(){
+  if(!active||!video.src)return;
+  if(Number.isFinite(video.duration)&&video.duration>0)video.currentTime=clock(latest).seek%video.duration;
+  video.play().then(()=>{retry=false}).catch(()=>{if(active)retry=true})
  }
- function start(slot,seek,age){
-  release();id=slot;lastSource=age;failed=false;
-  const key=attempt,no=films[slot][1];
-  let triedCatalog=false;
-  video.onerror=async()=>{
-   if(key!==attempt)return;
-   failed=true;
-   if(triedCatalog||document.documentElement?.hasAttribute('data-solo'))return;
-   triedCatalog=true;
-   try{
-    // Only the same archive's silent catalog item, never a third-party reissue.
-    const res=await fetch('https://www.loc.gov/item/'+films[slot][2]+'/?fo=json',{credentials:'omit',signal:AbortSignal.timeout(8000)});
-    if(!res.ok)return;
-    const meta=await res.json();
-    const mp4=(meta.resources||[]).flatMap(r=>r.files||[]).flat().map(f=>f?.url).find(url=>typeof url==='string'&&url.startsWith('https://tile.loc.gov/')&&url.includes(no)&&url.endsWith('.mp4')&&url!==video.src);
-    if(mp4&&key===attempt){failed=false;video.src=mp4}
-   }catch{}
-  };
-  video.onloadedmetadata=()=>{
-   if(key!==attempt)return;
-   if(Number.isFinite(video.duration)&&seek>=video.duration)return;
-   try{video.currentTime=seek}catch{}
-   video.play().catch(()=>{if(key===attempt)failed=true})
-  };
-  video.src='https://tile.loc.gov/streaming-services/iiif/service:mbrs:ntscrm:'+no+':'+no+'/full/,240/0/full/default.mp4'
+ video.onloadedmetadata=play;
+ video.onerror=()=>{failed=true};
+ // A browser that suppresses muted autoplay can resume on the next gesture.
+ const resume=()=>{if(active&&retry)play()};
+ let latest=0;
+ async function prepare(){
+  if(loading||video.src)return;
+  loading=true;
+  try{
+   const {localReel}=await import('./reels.js');
+   video.src=localReel()
+  }catch{failed=true}finally{loading=false}
  }
  function update(now,t,dt,player,low=false){
-  const {open,setup,slot,seek,progress,age}=clock(now),sec=now/1000;
+  latest=now;
+  const {open,setup,progress}=clock(now);
   root.visible=true;
   if(setup)stage(t,dt,progress);
   else{
    if(crew.length)for(const actor of crew.splice(0))actor.dispose();
    bridge.position.z=0;bridge.scale.y=1;bridge.visible=lights.visible=open
   }
-  const near=Math.hypot(player.x-X,player.z-Z)<22;
-  if(!open){
-   if(id!==-1)release();
-   if(!setup&&near&&renderer&&sec%48>=12){views(sec,low);return}
-   screen.material.map=map;
-   const stamp=Math.floor(sec*(near?12:1));
-   if(stamp!==lastPaint){lastPaint=stamp;poster(sec,setup,progress);map.needsUpdate=true}
+  const distance=Math.hypot(player.x-X,player.z-Z);
+  if(distance<34&&!failed)prepare();
+  const near=distance<(active?30:26)&&!document.hidden;
+  if(near!==active){
+   active=near;startedAt=now;lastTime=-1;
+   if(near){
+    document.addEventListener?.('pointerdown',resume);
+    if(video.readyState>=1)play()
+   }else{
+    document.removeEventListener?.('pointerdown',resume);video.pause();
+    if(texture){texture.dispose();texture=null}
+   }
+  }
+  if(near&&video.currentTime!==lastTime){lastTime=video.currentTime;startedAt=now}
+  showing=near&&!failed&&!video.paused&&video.readyState>=2&&now-startedAt<3500;
+  if(showing){
+   if(!texture){
+    texture=new T.VideoTexture(video);texture.colorSpace=T.SRGBColorSpace;
+    texture.generateMipmaps=false;texture.minFilter=T.LinearFilter
+   }
+   screen.material.map=texture;screen.scale.x=video.videoWidth/video.videoHeight/1.5;
    return
   }
-  screen.material.map=map;
-  if(!near){if(id!==-1)release();if(open){
-    if(Math.floor(now/1000)!==lastPaint){lastPaint=Math.floor(now/1000);short(now/1000,'海岸露天影院 · 免费入场');map.needsUpdate=true}
-   }return}
-  if(id!==-1&&!failed&&!showing&&age-lastSource>24&&video.readyState<2)failed=true;
-  if(slot!==id||age<lastSource||age-lastSource>900||(failed&&age-lastSource>120))start(slot,seek,age);
-  if(t-lastCheck<1/20)return;lastCheck=t;
-  const ended=Number.isFinite(video.duration)&&seek>=video.duration;
-  if(!failed&&!ended&&video.readyState>=2&&!video.paused&&Math.abs(video.currentTime-seek)>3&&!video.seeking){
-   try{video.currentTime=seek}catch{}
+  screen.material.map=map;screen.scale.x=1;
+  const fallback=near&&(failed||retry||now-startedAt>=3500);
+  const stamp=fallback?Math.floor(now*(low?.012:.024)):near?-2:-3;
+  if(stamp===lastPaint)return;lastPaint=stamp;
+  if(fallback)short(now/1000,retry?'点一下继续放映':'海湾加映 · 归帆');
+  else{
+   c.fillStyle='#143941';c.fillRect(0,0,900,600);
+   c.strokeStyle='#e3bf7d';c.lineWidth=3;c.strokeRect(30,30,840,540);
+   label('浅 湾 露 天 影 院',450,158,42);label('海水浴   /   铁匠',450,312,72);
+   label('卢米埃尔  ·  1895  ·  法国',450,395,31);
+   label(near?'正在放映':'公版默片连映   ·   免费入场',450,513,25)
   }
-  showing=false;
-  if(!failed&&!ended&&video.readyState>=2&&!video.paused&&!video.seeking&&Math.abs(video.currentTime-seek)<4){
-   const w=Math.min(900,546*video.videoWidth/video.videoHeight);
-   c.fillStyle='#080f17';c.fillRect(0,0,900,600);
-   try{c.drawImage(video,(900-w)/2,0,w,546);showing=true}catch{failed=true}
-  }
-  if(showing)label(films[slot][0]+'   ·   '+films[slot][3]+'      /      美国国会图书馆',450,584,20);
-  else short(seek,ended?'幕间短片 · 下一场 '+films[(slot+1)%3][0]:failed||age-lastSource>10?'片源暂不可用 · 加映《归帆》':'正在连接片源 · '+films[slot][0]);
   map.needsUpdate=true
  }
  function title(now){
-  const s=clock(now);
-  return s.setup?'放映队搭台中':!s.open?'海湾短片 · 经典机位巡游':showing?films[s.slot][0]:'《归帆》 · 今晚连映三部公版片'
+  const slot=showing?Number(video.currentTime>=833/24):clock(now).slot;
+  return failed?'归帆':films[slot][0]+' · 1895'
  }
- // All three archive masters are silent films. Their live accompaniment,
- // the day reels and the original short each have a distinct local cue.
  function soundtrack(now,{x,z}){
-  const {open,setup,slot}=clock(now);
-  const distance=Math.hypot(X-x,Z-z);
-  const cue=setup?'setup':!open?'day':showing&&id===slot?['boardwalk','express','miniature'][slot]:'return';
+  const {open,setup,slot}=clock(now),distance=Math.hypot(X-x,Z-z);
+  const cue=setup?'setup':!open?'day':showing?['boardwalk','miniature'][slot]:'return';
   return {cue,angle:Math.atan2(X-x,z-Z),level:smooth((22-distance)/13.9)}
  }
- return {update,title,clock,films,soundtrack,active:()=>root.visible,center:[X,Z]}
+ return {update,title,clock,films,soundtrack,active:()=>root.visible,watching:()=>active,center:[X,Z]}
 }

@@ -1,9 +1,10 @@
+import {beaconRules} from './beacon.js';
 // Only view() crosses the network. All choices are validated against the seat's own options.
 export function partyGames({random,seq,need,shuffle}){
- const sizes={redcliff:4,spy:4,five:2,reversi:2};
- const labels={redcliff:'赤壁暗潮',spy:'谁是卧底',five:'五子棋',reversi:'黑白棋'};
- const help={
-  redcliff:'四人分属护粮、截粮两营，各两人。每航暗选江道，再侦察一艘敌船的初选路线，可维持原航线或消耗一次改道机会。每人整局可改道两次。江雾下只能排除一条航线，每人可派一次快艇查明。护粮两船均避开截击即运粮成功，若一船被拦则护粮方须发动更多技能，否则截粮方胜。先赢三航的阵营获胜。阵营只对自己可见。',
+ const ports=[5,6,7,8].map(size=>beaconRules({random,seq,need,shuffle,size})),beacon=ports[0];
+ const sizes={beacon:5,spy:4,five:2,reversi:2};
+ const labels={beacon:'雾港风云',spy:'谁是卧底',five:'五子棋',reversi:'黑白棋'};
+ const help={beacon:beacon.help,
   spy:'四人各看自己的词，三人同词。轮流写一句话或选一条描述，再匿名投票找出卧底。平票加赛一轮，仍平票则卧底逃脱。平民每人押 1 分。',
   five:'黑先白后，横、竖或斜线连成五子即胜，长连也算。满盘未胜为和局。',
   reversi:'黑先。在空位落子，直线夹住对方的棋子即可翻色。无子可下自动让行，双方都不能下时，子多者获胜。'
@@ -116,12 +117,10 @@ export function partyGames({random,seq,need,shuffle}){
   const [a,b,x,y,z,w]=row.split(' ');
   pairs.push([a,b,x+'|'+y+'|我小时候就认识|名字只有几个字',z+'|'+w+'|我小时候就认识|名字只有几个字'])
  }
- const routes=['芦苇汊','江心洲','东风渡'];
- const generals=['周瑜','甘宁','黄盖','鲁肃'];
- const skills=['东风 · 航行分路时加一','奇袭 · 两船同路时加一','火计 · 经过江心洲时加一','筹粮 · 经过芦苇汊时加一'];
  const dirs=[-1,0,1].flatMap(x=>[-1,0,1].map(y=>[x,y])).filter(([x,y])=>x||y);
  const people=seq(4);
  function create(g,previous){
+  if(g.kind==='beacon')return ports[g.size-5].create(g);
   if(g.kind==='spy'){
    g.pool=previous?.pool?.length?previous.pool.slice():shuffle(seq(pairs.length));
    if(g.pool.at(-1)===previous?.pairId)g.pool.unshift(g.pool.pop());
@@ -132,8 +131,6 @@ export function partyGames({random,seq,need,shuffle}){
     const k=i===g.spy?1-flip:flip;
     g.words.push(a[k]);g.clues.push(shuffle([...a[k+2].split('|'),'我在海边见过','看心情才会注意它']))
    }
-  }else if(g.kind==='redcliff'){
-   Object.assign(g,{phase:'sail',roles:shuffle([0,0,1,1]),heroes:shuffle(people.slice()),orders:[],scouts:[2,2,2,2],boats:[1,1,1,1],fog:[],intel:[],log:[],wins:[0,0]})
   }else{
    const n=g.kind==='five'?15:8;g.n=n;g.turn=0;g.cells=Array(n*n).fill(0);
    if(n===8){g.cells[27]=g.cells[36]=2;g.cells[28]=g.cells[35]=1}
@@ -157,33 +154,12 @@ export function partyGames({random,seq,need,shuffle}){
  function options(g,s){
   if(g.win!==null||s!==g.turn)return [];
   if(g.cells)return seq(g.cells.length).filter(i=>!g.cells[i]&&(g.n===15||flips(g,i,s).length));
-  if(g.roles)return g.phase==='recon'&&!g.scouts[s]?[g.orders[s]]:[0,1,2];
   if(g.phase==='vote')return people.filter(i=>i!==s);
   return seq(g.clues[s].length).filter(i=>!g.talk.some(x=>x.seat===s&&x.text===g.clues[s][i]))
  }
  function finish(g,team,reason){
   g.delta=team.map(v=>v?4-team.filter(Boolean).length:-team.filter(Boolean).length);
   g.win=team.indexOf(true);g.reason=reason
- }
- function sail(g,s,k){
-  if(g.phase==='recon'&&k!==g.orders[s])g.scouts[s]--;
-  g.orders[s]=k;g.turn=(s+1)%4;
-  if(g.turn!==g.first)return;
-  if(g.phase==='sail'){
-   // Freeze reports before any vessel changes course. Each admiral sees one enemy route.
-   g.intel=people.map(i=>g.orders[shuffle(people.filter(j=>g.roles[j]!==g.roles[i]))[0]]);
-   g.fog=g.intel.map(i=>random()<.4?(i+1+Math.floor(random()*2))%3:null);
-   g.phase='recon';return
-  }
-  g.phase='sail';g.intel=[];g.fog=[];
-  const sides=[0,1].map(v=>people.filter(i=>g.roles[i]===v));
-  const blocked=sides[0].filter(i=>sides[1].some(j=>g.orders[j]===g.orders[i])).length;
-  const bonus=sides.map(([a,b])=>[a,b].filter(i=>[g.orders[a]!==g.orders[b],g.orders[a]===g.orders[b],g.orders[i]===1,g.orders[i]===0][g.heroes[i]]));
-  const won=blocked===0||blocked===1&&bonus[0].length>bonus[1].length?0:1;
-  g.wins[won]++;
-  const word=['护粮','截粮'][won];
-  g.log.push(g.orders.map((r,i)=>generals[g.heroes[i]]+'·'+routes[r]+(bonus.flat().includes(i)?'★':'')).join('　')+' → '+word+'胜');
-  g.orders=[];if(g.wins[won]===3)finish(g,g.roles.map(x=>x===won),word+'方先赢三航')
  }
  function spy(g,s,k){
   if(g.phase==='describe')g.talk.push({seat:s,text:typeof k==='string'?k:g.clues[s][k]});else g.votes[s]=k;
@@ -197,10 +173,7 @@ export function partyGames({random,seq,need,shuffle}){
  }
  const forbidden=['微信','加群','网址','傻逼','傻比','滚蛋','妈的','去死','傻瓜','废物','操你','加我','红包','qq','http','www','加好友','赌博','博彩','代充','刷单','私聊','返利','垃圾','白痴','蠢货','贱人','狗屎','诈骗','转账','手机号','电话号','联系方式','二维码','加微','vx','约炮','裸聊'];
  function act(g,s,m){
-  if(m.op==='scout'){
-   need(g.kind==='redcliff'&&g.phase==='recon'&&g.fog[s]!=null&&g.boats[s]>0);
-   g.fog[s]=null;g.boats[s]--;return
-  }
+  if(g.kind==='beacon')return ports[g.size-5].act(g,s,m);
   if(m.op==='describe'&&g.kind==='spy'&&g.phase==='describe'){
    const text=typeof m.text==='string'?m.text.normalize('NFKC').trim():'';
    need(/^[\p{Script=Han}a-zA-Z ，。!?,、…]{2,32}$/u.test(text)&&/\p{Script=Han}/u.test(text),'请输入 2 到 32 字中文描述');
@@ -209,7 +182,6 @@ export function partyGames({random,seq,need,shuffle}){
    return spy(g,s,text)
   }
   const k=m.value;need(m.op==='choose'&&options(g,s).includes(k));
-  if(g.roles)return sail(g,s,k);
   if(!g.cells)return spy(g,s,k);
   g.notice='';g.cells[k]=s+1;g.last=k;g.turn=1-s;
   if(g.n===15){
@@ -225,12 +197,13 @@ export function partyGames({random,seq,need,shuffle}){
   }
  }
  function view(g,s){
+  if(g.kind==='beacon')return ports[g.size-5].view(g,s);
   const choices=options(g,s),end=g.win!==null;
   if(g.cells)return {cells:g.cells,n:g.n,choices};
-  if(g.roles)return {choices,scouts:g.scouts[s],intel:g.fog[s]==null?g.intel[s]:null,excluded:g.fog[s],boat:g.boats[s],own:g.orders[s],orders:g.orders.map(()=>true),role:g.roles[s],heroes:g.heroes,wins:g.wins,log:g.log,reveal:end?g.roles.map(x=>['护粮','截粮'][x]):null};
   return {choices,word:g.words[s],clues:g.clues[s],talk:g.talk,pass:g.pass,reveal:end?g.words:null}
  }
  function bot(g,s){
+  if(g.kind==='beacon')return ports[g.size-5].bot(g,s);
   const a=shuffle(options(g,s));
   let value=a[0];
   if(g.cells){
@@ -241,15 +214,11 @@ export function partyGames({random,seq,need,shuffle}){
       flips(g,i,s).length+([0,7,56,63].includes(i)?50:0);
     if(rank>best){best=rank;value=i}
    }
-  }else if(g.phase==='recon'){
-   if(g.fog[s]!=null&&g.boats[s]&&g.scouts[s])return {op:'scout'};
-   const danger=g.fog[s]==null?g.intel[s]:shuffle([0,1,2].filter(i=>i!==g.fog[s]))[0],own=g.orders[s],raider=g.roles[s];
-   value=!g.scouts[s]?own:raider?danger:own===danger?a.find(i=>i!==danger):own
   }else if(g.phase==='vote'){
    // Infer a suspicious description using only this seat's own vocabulary.
    value=a.find(i=>g.talk.some(x=>x.seat===i&&!g.clues[s].includes(x.text)))??value
   }
   return {op:'choose',value}
  }
- return {labels,sizes,help,generals,skills,routes,create,act,view,bot}
+ return {labels,sizes,help,beacon,create,act,view,bot}
 }
