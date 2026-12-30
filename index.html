@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="zh-CN" data-solo>
 <head>
-<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; media-src 'self' blob: data:">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; media-src 'self' blob: data: https://pub-edb2e50c8c2c45e3b092ebedd0b84d04.r2.dev">
 <meta charset="utf-8">
+<meta name="tide-film-origin" content="https://pub-edb2e50c8c2c45e3b092ebedd0b84d04.r2.dev">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#385650">
 <link rel="icon" href="data:,">
@@ -56399,7 +56400,9 @@ const projector=(()=>{
 // All clients follow Beijing time. Only the current and next episodes need decoders.
 
 function projector(prints=moviePrints){
- const base=location.protocol==='file:'||document.documentElement.hasAttribute('data-solo')?'./films/':'/films/';
+ const localFile=location.protocol==='file:';
+ const remote=!localFile&&document.querySelector?.('meta[name="tide-film-origin"]')?.content;
+ const base=remote?remote+'/':localFile||document.documentElement.hasAttribute('data-solo')?'./films/':'/films/';
  const films=prints.map(f=>({...f,duration:f.seconds,src:base+f.id+'-720.mp4',hd:base+f.id+'-1080.mp4'}));
  const fmt=seconds=>[Math.floor(seconds/60),Math.floor(seconds%60)].map(n=>String(n).padStart(2,'0')).join(':');
  const cycle=films.reduce((n,f)=>n+f.duration,0);
@@ -56451,6 +56454,8 @@ function projector(prints=moviePrints){
  }
  function load(f,hd,warm){
   const v=document.createElement('video');
+  // WebGL requires a CORS-clean video. Never send game credentials to the media host.
+  if(remote)v.crossOrigin='anonymous';
   const p={v,f,hd,warm,created:now,wait:0,dead:false};
   v.defaultMuted=v.muted=v.playsInline=true;v.volume=0;v.preload='auto';
   v.onerror=()=>broken(p);
@@ -59222,9 +59227,10 @@ function beachCinema(T,scene,ocean,avatar,register){
   const distance=Math.hypot(player.x-X,player.z-Z);
   const near=distance<(watching?30:26)&&!document.hidden;
   const watch=near&&focused&&distance<22;
-  const q=deck.update(now,near,watch,low,smooth((22-distance)/9)*.8*volume,dt);
+  // Walkers see the animated playbill. Open the stream only for viewers.
+  const q=deck.update(now,watch,watch,low,smooth((22-distance)/9)*.8*volume,dt);
   const {open,setup,progress,film,next}=q;
-  watching=near;
+  watching=watch;
   root.visible=true;
   if(setup)stage(t,dt,progress);
   else{
@@ -59276,7 +59282,7 @@ function beachCinema(T,scene,ocean,avatar,register){
   label('T I D E    /    海 边 放 映',480,72,23);
   label('工位动一动',480,176,55,'#fff7de');
   c.fillStyle='#092438dc';c.fillRect(0,443,960,97);
-  label(film.ep+'  '+film.name+'    /    '+(near?status:'点银幕观影'),480,485,26);
+  label(film.ep+'  '+film.name+'    /    '+(watch?status:'点银幕观影'),480,485,26);
   label('晴川原声    ·    8 期连映',480,521,18,'#a4cacf');
   map.needsUpdate=true
  }
