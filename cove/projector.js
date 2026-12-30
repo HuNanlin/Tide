@@ -1,7 +1,9 @@
 // All clients follow Beijing time. Only the current and next episodes need decoders.
 import {moviePrints} from './prints.js';
 export function projector(prints=moviePrints){
- const base=location.protocol==='file:'||document.documentElement.hasAttribute('data-solo')?'./films/':'/films/';
+ const localFile=location.protocol==='file:';
+ const remote=!localFile&&document.querySelector?.('meta[name="tide-film-origin"]')?.content;
+ const base=remote?remote+'/':localFile||document.documentElement.hasAttribute('data-solo')?'./films/':'/films/';
  const films=prints.map(f=>({...f,duration:f.seconds,src:base+f.id+'-720.mp4',hd:base+f.id+'-1080.mp4'}));
  const fmt=seconds=>[Math.floor(seconds/60),Math.floor(seconds%60)].map(n=>String(n).padStart(2,'0')).join(':');
  const cycle=films.reduce((n,f)=>n+f.duration,0);
@@ -53,6 +55,8 @@ export function projector(prints=moviePrints){
  }
  function load(f,hd,warm){
   const v=document.createElement('video');
+  // WebGL requires a CORS-clean video. Never send game credentials to the media host.
+  if(remote)v.crossOrigin='anonymous';
   const p={v,f,hd,warm,created:now,wait:0,dead:false};
   v.defaultMuted=v.muted=v.playsInline=true;v.volume=0;v.preload='auto';
   v.onerror=()=>broken(p);

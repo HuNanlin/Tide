@@ -196,9 +196,10 @@ export function beachCinema(T,scene,ocean,avatar,register){
   const distance=Math.hypot(player.x-X,player.z-Z);
   const near=distance<(watching?30:26)&&!document.hidden;
   const watch=near&&focused&&distance<22;
-  const q=deck.update(now,near,watch,low,smooth((22-distance)/9)*.8*volume,dt);
+  // Walkers see the animated playbill. Open the stream only for viewers.
+  const q=deck.update(now,watch,watch,low,smooth((22-distance)/9)*.8*volume,dt);
   const {open,setup,progress,film,next}=q;
-  watching=near;
+  watching=watch;
   root.visible=true;
   if(setup)stage(t,dt,progress);
   else{
@@ -250,7 +251,7 @@ export function beachCinema(T,scene,ocean,avatar,register){
   label('T I D E    /    海 边 放 映',480,72,23);
   label('工位动一动',480,176,55,'#fff7de');
   c.fillStyle='#092438dc';c.fillRect(0,443,960,97);
-  label(film.ep+'  '+film.name+'    /    '+(near?status:'点银幕观影'),480,485,26);
+  label(film.ep+'  '+film.name+'    /    '+(watch?status:'点银幕观影'),480,485,26);
   label('晴川原声    ·    8 期连映',480,521,18,'#a4cacf');
   map.needsUpdate=true
  }
