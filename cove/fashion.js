@@ -1,6 +1,7 @@
 // The store, account and multiplayer server share these IDs. Prices are integer tide coins.
-const names={otter:'海獭',bunny:'垂耳兔',panda:'小熊猫',cat:'橘猫',fox:'赤狐',shiba:'柴犬',koala:'考拉',polar:'北极熊',deer:'梅花鹿',penguin:'企鹅',calico:'三花猫',seal:'海豹',mouse:'小灰鼠',lion:'小狮子',courier:'海邮阿澄',diver:'潜水阿屿',newt:'桃花螈',bud:'橡果芽芽',beacon:'灯塔零号'};
+const names={otter:'海獭',bunny:'垂耳兔',panda:'小熊猫',cat:'橘猫',fox:'赤狐',shiba:'柴犬',koala:'考拉',polar:'北极熊',deer:'梅花鹿',penguin:'企鹅',calico:'三花猫',seal:'海豹',mouse:'小灰鼠',lion:'小狮子',courier:'海邮阿澄',diver:'潜水阿屿',newt:'桃花螈',bud:'橡果芽芽',beacon:'灯塔零号',sylph:'风栖铃音',postie:'汐见阿澄',reef:'苍礁阿屿'};
 const kinds=Object.keys(names);
+const trio=['postie','sylph','reef'];
 const goods={
  straw:['雏菊草帽',25,'hat'],beret:['樱桃贝雷帽',35,'hat'],beanie:['雪绒针织帽',20,'hat'],
  coral:['珊瑚围巾',15,'scarf'],mint:['薄荷围巾',10,'scarf'],lemon:['柠檬围巾',20,'scarf'],
@@ -33,4 +34,4 @@ function cards(account,buy){
 }
 function shop(account){return '<section class="bayFashion">'+cards(account,true)+'</section>'}
 function closet(account){return '<section class="bayFashion"><h3>随身衣柜</h3>'+(cards(account,false)||'<p>在潮汐小铺挑选帽子、围巾和背包，买后可以随时换穿。</p>')+'<button class="choice" data-action="shop">去潮汐小铺　›</button></section>'}
-export const fashion={kinds,names,goods,shop,closet};
+export const fashion={kinds,names,goods,shop,closet,trio};

@@ -43,13 +43,17 @@ function enterBay(account){
 const program=createProgram(solo),clock=program.clock();
 const T=THREE, canvas=document.getElementById('world');
 const localKey=k=>account?account.player.id+'.'+k:k;
+// The direct beach arrival uses the same game, inventory and controls. Keep
+// the regular entrance, avatar and favourite view untouched during this visit.
+const onBeach=!account&&location.hash==='#islanders';
+const saveKey=k=>onBeach&&['cove.prefs','cove.view','cove.arrived'].includes(k)?'trio.'+k:localKey(k);
 const read=(k,f)=>{
  if(account){
   if(k==='cove.prefs')return {...account.player.prefs,nickname:account.player.nickname};
   if(k==='cove.view')return structuredClone(account.player.view);
   if(k==='tide.chest.1')return account.player.bag
  }
- try{return JSON.parse(localStorage.getItem(localKey(k)))??f}catch{return f}
+ try{return JSON.parse(localStorage.getItem(saveKey(k)))??f}catch{return f}
 };
 const write=(k,v)=>{
  if(account&&(k==='cove.view'||k==='cove.prefs')){
@@ -59,7 +63,7 @@ const write=(k,v)=>{
   }).catch(e=>ui.note(e.message,4800));
   return true
  }
- try{localStorage.setItem(localKey(k),JSON.stringify(v));return true}catch{return false}
+ try{localStorage.setItem(saveKey(k),JSON.stringify(v));return true}catch{return false}
 };
 const clamp=T.MathUtils.clamp, V=T.Vector3;
 const options={time:'live',weather:'auto',tide:'auto',motion:matchMedia('(prefers-reduced-motion: reduce)').matches?'still':'normal',quality:'auto',perspective:'third'};
@@ -69,7 +73,7 @@ function cleanName(s){
  return typeof s==='string'?Array.from(s.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g,'').trim()).slice(0,10).join(''):'';
 }
 const kinds=fashion.kinds;
-options.kind=kinds.includes(prefs.kind)?prefs.kind:kinds[Math.floor(Math.random()*4)];
+options.kind=!onBeach&&kinds.includes(prefs.kind)?prefs.kind:'sylph';
 options.nickname=cleanName(prefs.nickname)||('潮客'+String(Math.floor(Math.random()*900)+100));
 const choices={time:['live'],weather:['auto'],quality:['auto','low','high'],motion:['normal','still'],perspective:['first','third'],tide:['auto']};
 for(const [key,list] of Object.entries(choices)){
@@ -163,6 +167,9 @@ function start(){
  let priorView=null,lastInk=null,lastDirection=0,pauseUntil=0,quiet=false;
  let t=0,lastT=performance.now(),lastUi=-1,lastSeen=lastT,shadowAt=-1,lastMove=-1,autoLow=false,scale=1;
  let held=new Set(),loaded=false;
+ const meeting={x:17.7,z:-5.08};
+ let group=null,letter=null;
+ const closeup=ui.$('trioZoom');
  const handheld=matchMedia('(pointer:coarse)').matches;
  const row=new T.Raycaster(),pointer=new T.Vector2(),cursor={x:0,y:0,pending:false};
  function resize(){
@@ -173,7 +180,7 @@ function start(){
   const limit=env.low?1100000:options.quality==='high'?3800000:2180000;
   const ratio=Math.min(devicePixelRatio||1,Math.sqrt(limit/(innerWidth*innerHeight)),env.low?1.1:1.65);
   renderer.setPixelRatio(Math.max(.55,ratio*scale));renderer.setSize(innerWidth,innerHeight,false);
-  camera.fov=fov-zoom;camera.updateProjectionMatrix();
+  camera.fov=group?.posing?groupLens():fov-zoom;camera.updateProjectionMatrix();
   light.sun.castShadow=options.quality!=='low'&&!autoLow;shadowAt=-1;
  }
  addEventListener('resize',resize);resize();
@@ -194,7 +201,7 @@ function start(){
  const signs={wave:'挥手',nod:'点头',bow:'鞠躬',heart:'比心',clap:'鼓掌',cheer:'加油'};
  let tableTicket=0,tableUse=null,lookout=0;
  let climb=null,walkLook=null,selected='',salutation=null,lastGreet=-Infinity,reading=false,focusBoard=0;
- const firstVisit=!read('cove.arrived',false)&&!savedView();
+ const firstVisit=!onBeach&&!read('cove.arrived',false)&&!savedView();
  if(firstVisit){
   options.perspective='first';ui.perspective('first');
   house.setWindows([0,0,0,0,1,1]);setPose(locationPresets.windowseat);
@@ -372,6 +379,7 @@ function start(){
   ui.note(write('cove.view',view)&&savedView()?'机位已收藏':'无法存档，请检查存储权限');
  }
  function recall(startup=false){
+  if(startup&&onBeach)return meetTrio(true);
   const v=savedView(),p=v?.pose;
   if(!v){
    if(!startup)ui.note('暂无收藏');return
@@ -471,7 +479,116 @@ function start(){
   }
   canvas.classList.add('ink');ui.note(handheld?'拖写 · 双指转向':'左键写字 · 右键转向',3900);
  }
+ // Companions are local actors. They do not occupy multiplayer seats or
+ // change presence counts. The centre character is the regular player.
+ function leaveTrio(){
+  if(!group)return;
+  for(const slot of group.guests)slot.actor.dispose();
+  scene.remove(group.fill);
+  if(camera.view?.enabled)camera.clearViewOffset();
+  if(group.posing)zoom=0;
+  closeup.hidden=true;
+  letter.visible=false;group=null;
+ }
+ function meetTrio(startup=false){
+  if(!fashion.trio.includes(options.kind)||!canVisit())return;
+  const pose=[meeting.x,meeting.z,1.59,0,-.016,'stand'];
+  viewing=null;
+  options.perspective='third';ui.perspective('third');
+  if(startup)setPose(pose);else teleport(pose);
+  if(!letter)letter=avatar.airmail();
+  // A warm pool of light on the sand keeps the faces legible after dark.
+  // The scene still follows the regular weather, tide and Beijing clock.
+  const fill=new T.PointLight(0xffe6c6,0,6.7,2);
+  fill.position.set(meeting.x-.62,path.surface(meeting.x,meeting.z)+2.76,meeting.z+2.57);
+  scene.add(fill);
+  group={guests:[],posing:true,fill,inset:0};
+  env.sailEpoch??=t;
+  ui.$('toast').style.opacity='0';
+  if(startup){
+   const hint=ui.$('onboard');
+   hint.classList.add('trioHint');
+   hint.textContent=handheld?'点左上角换人 · 拖动环顾 · 点地行走':'C 换人 · 拖动环顾 · WASD 行走';
+  }
+  camera.fov=groupLens();camera.updateProjectionMatrix();
+ }
+ function groupLens(){
+  const aspect=(innerWidth-group.inset)/innerHeight;
+  const full=clamp(Math.atan(Math.max(innerHeight<710?.409:.369,.405/aspect))*360/Math.PI,39,111);
+  const near=clamp(2*Math.atan(.087/aspect)*180/Math.PI,10.8,32);
+  return Math.max(7.6,zoom<=0?full-zoom:zoom<=26?T.MathUtils.lerp(full,near,zoom/26):near-(zoom-26)*.68);
+ }
+ function poseTrio(detail,third,moved,dt){
+  const dist=Math.hypot(player.x-meeting.x,player.z-meeting.z);
+  if(dist>14||!fashion.trio.includes(options.kind)){leaveTrio();return}
+  if(group.posing&&(moved>1e-5||dist>.04||posture!=='stand'||motion||jumpStart!==null||!third)){
+   group.posing=false;zoom=0;
+  }
+  // Keep the cast centred in the part of the screen beside the closet.
+  const drawer=group.posing&&ui.page==='profile'&&innerWidth>=860&&!ui.off?
+   Math.min(innerWidth*.46,ui.$('panel').getBoundingClientRect().right+14):0;
+  const inset=T.MathUtils.lerp(group.inset,drawer,options.motion==='still'?1:1-Math.exp(-dt*17));
+  group.inset=Math.abs(inset-drawer)<.35?drawer:inset;
+  if(group.inset)camera.setViewOffset(innerWidth,innerHeight,-group.inset*.5,0,innerWidth,innerHeight);
+  else if(camera.view?.enabled)camera.clearViewOffset();
+  const near=zoom>=20;
+  closeup.hidden=!group.posing||!!ui.page;
+  if(group.near!==near){
+   group.near=near;closeup.setAttribute('aria-pressed',String(near));
+   closeup.querySelector('span').textContent=near?'看合影':'看近景';
+  }
+  group.fill.intensity=(16.5*env.night+1.4*env.dusk)*(1-T.MathUtils.smoothstep(dist,6,13));
+  if(group.posing){
+   detail.group=true;detail.yaw=Math.PI;detail.hideName=true;
+   const head=options.kind==='reef'?1.522:options.kind==='sylph'?1.445:1.418;
+   const mid=camera.aspect<.8?.16:0;
+   detail.focus=T.MathUtils.lerp(.878,head-mid,clamp(zoom/26,0,1))+.024*Math.max(0,zoom-26);
+   detail.portrait=!detail.gesture;
+  }
+  let n=0;letter.visible=false;
+  for(const kind of fashion.trio){
+   if(kind===options.kind)continue;
+   const side=n?1:-1,name=fashion.names[kind];
+   let slot=group.guests[n];
+   if(!slot)slot=group.guests[n]={kind,actor:avatar.createGuest(kind,name)};
+   if(slot.kind!==kind){
+    slot.kind=kind;slot.actor.setIdentity(kind,name);slot.actor.reset();
+   }
+   // Isolate the selected traveller in a tight portrait. Keep both companions
+   // in memory for the return to the wide shot, without arms at the edges.
+   slot.actor.root.visible=!(group.posing&&zoom>=20);
+   if(!slot.actor.root.visible){n++;continue}
+   const x=meeting.x+.93*side,z=meeting.z-.12,artYaw=.17*side;
+   slot.actor.update(x,path.surface(x,z),z,Math.PI+artYaw,'stand',0,t+.46*(n+1),dt,
+    {hideName:true,portrait:true,artYaw});
+   if(kind==='postie')holdLetter(slot.actor);
+   n++;
+  }
+ }
+ // Hide a companion only while they cross the line between the player and
+ // the follow camera. A wider exit margin avoids flicker at the shoulder.
+ function clearSightline(){
+  const dx=camera.position.x-player.x,dz=camera.position.z-player.z;
+  const span=dx*dx+dz*dz;
+  if(span<.05)return;
+  for(const slot of group.guests){
+   const p=slot.actor.root.position,ax=p.x-player.x,az=p.z-player.z;
+   const u=clamp((ax*dx+az*dz)/span,0,1);
+   const radius=(slot.kind==='reef'?.47:.404)+(slot.blocking?.095:0);
+   slot.blocking=Math.hypot(ax-u*dx,az-u*dz)<radius;
+   if(slot.blocking){
+    slot.actor.root.visible=false;
+    if(slot.kind==='postie')letter.visible=false;
+   }
+  }
+ }
+ function holdLetter(actor){
+  actor.hand(letter.position,-1);
+  letter.position.x-=.083;letter.position.y+=.056;letter.position.z+=.002;
+  letter.rotation.set(.035,-.021,.248);letter.visible=true;
+ }
  function setPose([x,z,h,y,p,s]){
+  leaveTrio();
   jumpStart=null;jump=0;
   returnView=null;shift=null;seat=null;climb=null;lookout=0;pan=panHeight=focusBoard=0;player.set(x,path.surface(x,z)+h,z);posture=s;
   avatar.reset();lastDirection=y;
@@ -727,6 +844,8 @@ function start(){
   if(travelTo({x:-2,z:16.27},start))arrival.title='走到床边';
  }
  function tap(a,item){
+  if(a==='isleMeet')return meetTrio();
+  if(a==='trioZoom'&&group?.posing){zoom=zoom>=20?0:26;return}
   if(a==='postHtml')return mail.html();
   if(a==='postCmd')return mail.handle(item);
   if(a==='postmark'&&atRest())return mail.inspect(item);
@@ -1002,7 +1121,7 @@ function start(){
   if(mode==='wander'||mode==='observe')stop();
   reading=false;walkLook=null;
   if(motion)motion.freeLook=true;
-  const speed=(fov-zoom)*Math.PI/180/innerHeight*1.24;
+  const speed=(group?.posing?camera.fov:fov-zoom)*Math.PI/180/innerHeight*1.24;
   // Mouse directs the gaze. Touch and pen keep their existing grab-and-pan gesture.
   const direction=e.pointerType==='mouse'?1:-1;
   yawGoal+=direction*dx*speed;pitchGoal=clamp(pitchGoal-direction*dy*speed,-1.485,1.49);
@@ -1027,7 +1146,7 @@ function start(){
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom-e.deltaY*.026,-6,30);lastSeen=performance.now()},{passive:false});
  const moves=['w','a','s','d','arrowup','arrowleft','arrowdown','arrowright'];
  addEventListener('keydown',e=>{
-  if(ui.$('olWindow').open||cinema.enlarged())return;
+  if(ui.$('olWindow')?.open||cinema.enlarged())return;
   if(e.target?.id==='spyClue'){
    if(e.key==='Enter'&&!e.isComposing&&!e.repeat){e.preventDefault();lounge.handle('tell')}
    if(e.key==='Escape')e.target.blur();
@@ -1210,7 +1329,10 @@ function start(){
    climb.aim=new V(0,0,-climb.start.length()).applyQuaternion(camera.quaternion).add(climb.start);
    climb.turn=0;
   }
+  if(group)poseTrio(detail,third,moved,dt);
   avatar.follow(camera,player,yaw-pan,pitch+panHeight,posture,moved,lastDirection,t,dt,mode,third,state.door,detail);
+  if(group&&!group.posing&&third)clearSightline();
+  if(detail.group&&detail.portrait&&options.kind==='postie'&&avatar.root.visible)holdLetter(avatar);
   if(posture==='sun'){
    const angle=seat?.yaw||0;
    camera.position.x-=.58*Math.sin(angle);camera.position.z+=.58*Math.cos(angle)
@@ -1287,8 +1409,9 @@ function start(){
   fx.guide(route,player,t);
   fx.gesture('self',avatar,motion,player,t,true);
   const filmWidth=posture==='sun'&&seat?.kind==='chair'&&seat.id>=48?.46:0;
-  const lens=filmWidth?Math.max(fov,Math.min(110,Math.atan(filmWidth/camera.aspect)*360/Math.PI)):viewing&&framing?Math.max(fov,Math.min(124,Math.atan(framing/camera.aspect)*360/Math.PI)):fov;
-  if(Math.abs(lens-zoom-camera.fov)>.012){camera.fov+=(lens-zoom-camera.fov)*(viewing?1:a);camera.updateProjectionMatrix()}
+  const lens=detail.group?groupLens():filmWidth?Math.max(fov,Math.min(110,Math.atan(filmWidth/camera.aspect)*360/Math.PI)):viewing&&framing?Math.max(fov,Math.min(124,Math.atan(framing/camera.aspect)*360/Math.PI)):fov;
+  const targetFov=detail.group?lens:lens-zoom;
+  if(Math.abs(targetFov-camera.fov)>.012){camera.fov+=(targetFov-camera.fov)*(viewing?1:a);camera.updateProjectionMatrix()}
   camera.updateMatrixWorld();
  }
  function message(now){

@@ -1391,10 +1391,12 @@ export function createNature(T, scene, ocean, register) {
     }
     sail(-1.66,.034,.92,5.25,0xf4efe6);sail(.305,1.88,.62,4.57,0xe8e5d8);
     const boat=craft.mesh(land,'Passing daysailer');
-    return t=>{
-      const x=9.5+sin(t*.012)*29,z=-39+4*cos(t*.015);
+    return (t,env)=>{
+      // Depart down the coast clear of the group on the east beach.
+      const phase=env?.sailEpoch==null?t*.012:3.386+(t-env.sailEpoch)*.012;
+      const x=9.5+sin(phase)*29,z=-39+4*cos(phase*1.25);
       boat.position.set(x,waterHeight(x,z,t),z);
-      boat.rotation.set(sin(.84*t)*.036,.26+sin(.012*t)*.34,Math.atan((waterHeight(x+1,z,t)-waterHeight(x-1,z,t))*.5));
+      boat.rotation.set(sin(.84*t)*.036,.26+sin(phase)*.34,Math.atan((waterHeight(x+1,z,t)-waterHeight(x-1,z,t))*.5));
     };
   }
   // Interpolate the same two triangles used to draw each beach cell. The

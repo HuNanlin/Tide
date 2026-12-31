@@ -118,8 +118,11 @@ export function hud(options,action,solo=false){
 
   if(p==='groveBook')html=action('groveHtml');
   if(p==='profile'){
-   html='<h2>海边的我</h2><div class="profiles">'+[...fashion.kinds.slice(-5),...fashion.kinds.slice(0,-5)].map(key=>
-    '<button class="identity" data-action="kind-'+key+'" aria-pressed="'+(options.kind===key)+'"><i class="portrait '+key+'"></i>'+fashion.names[key]+'</button>').join('')+'</div>'+
+   const identity=key=>'<button class="identity" data-action="kind-'+key+'" aria-pressed="'+(options.kind===key)+'"><i class="portrait '+key+'"></i>'+fashion.names[key]+'</button>';
+   const rest=fashion.kinds.filter(k=>!fashion.trio.includes(k));
+   html='<h2>海边的我</h2><div class="profiles islanders">'+fashion.trio.map(identity).join('')+'</div>'+
+    (fashion.trio.includes(options.kind)?'<button class="choice bookLink trioMeet" data-action="isleMeet">和另外两人去海边合影　›</button>':'')+
+    '<div class="profiles">'+[...rest.slice(-5),...rest.slice(0,-5)].map(identity).join('')+'</div>'+
     (options.accountID?'<button class="accountLink" data-action="passport">我的账号 · '+options.accountID+'<small>改昵称、绑定邮箱、树苗和战绩　›</small></button>':'<h3><label for="nickname">头顶昵称</label></h3><div class="editName"><input id="nickname" autocomplete="off" maxlength="10" placeholder="取一个名字"><button class="choice" data-action="rename">保存</button></div>'+
     '<p>昵称公开，请勿填写个人信息。</p>')+
     (action('closetHtml')||'')+grid([['first','第一人称'],['third','第三人称']],'perspective',true)+'<button data-gift="book" class="choice bookLink">海湾纪念册　›</button>';
