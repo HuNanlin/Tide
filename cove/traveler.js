@@ -513,7 +513,7 @@ export function traveler(T,scene,path,house,nature,env){
   function piece(parent,key,x=0,y=0,z=0){
    const p=group(parent,x,y,z);p.name=key;pieces.push([p,key]);return p;
   }
-  const beltPivot=piece(hip,'hip');piece(torso,'body');piece(head,'head');
+  const beltPivot=piece(hip,'hip');piece(torso,'body');const cheeks=piece(head,'head');
   const hat=piece(head,'headwear'),scarf=group(torso);scarf.name='scarf';
   const eyes=piece(head,'eyes',0,-.008),pack=piece(torso,'pack'),tail=piece(hip,'tail',0,.024,.12);
   const limbs=[-1,1].map(s=>{
@@ -522,7 +522,7 @@ export function traveler(T,scene,path,house,nature,env){
    const palm=group(fore,0,-.175,-.019),ear=piece(head,'ear'+s);
    return {s,thigh,shin,shoe,arm,fore,palm,ear};
   });
-  let paint,gear={},rig=null,shoulder=.215,upper=.19,grip=.175,leg=.25;
+  let paint,gear={},rig=null,shoulder=.215,upper=.19,grip=.175,leg=.25,tibia=.25;
   const skirt=group(hip);skirt.name='drape';
   function costume(joint,custom){
    joint.userData.shape.material=rig&&!custom?paint:mat;
@@ -569,15 +569,15 @@ export function traveler(T,scene,path,house,nature,env){
     rig=islanders.spec[k]||null;
     const model=outfit(kind);
     paint=paints.get(k);
-    for(const limb of limbs){limb.fingers?.bones[0].removeFromParent();limb.fingers=null}
+    for(const limb of limbs){limb.fingers?.bones[0].removeFromParent();limb.fingers?.twists.forEach(b=>b.removeFromParent());limb.fingers=null}
     shoulder=rig?rig.shoulder*.01:.215;upper=rig?rig.upper*.01:.19;
-    grip=rig?(rig.wrist+3.3)*.01:.175;leg=rig?rig.leg*.01:.25;
+    grip=rig?(rig.wrist+3.3)*.01:.175;leg=rig?rig.leg*.01:.25;tibia=rig?rig.tibia*.01:.25;
     hip.scale.setScalar(rig?.size||1);
     head.position.y=rig?rig.neck*.01:.617;
     eyes.position.y=rig?(k==='reef'?-.0176:-.023):-.008;
     for(const {s,thigh,shin,shoe,fore,palm} of limbs){
      thigh.position.x=s*(rig?rig.pelvis*.01:.091);
-     shin.position.y=shoe.position.y=-leg;
+     shin.position.y=-leg;shoe.position.y=-tibia;
      fore.position.y=-upper;palm.position.set(0,-grip,rig?-.006:-.019);
     }
     skirt.rotation.set(0,0,0);skirt.scale.setScalar(1);skirt.visible=!!model.drape;
@@ -592,7 +592,7 @@ export function traveler(T,scene,path,house,nature,env){
     tail.position.set(0,rig?rig.neck*.01:.024,rig?.018:.12);tail.scale.setScalar(1);
     tail.rotation.order='XYZ';
     for(const [pivot,key] of pieces){
-     const geo=key==='arm'&&pivot===limbs[0].arm&&model.armBare?model.armBare:model[key],skin=!!geo.attributes.skinWeight;
+     const geo=key==='arm'&&pivot===limbs[0].arm&&model.armBare?model.armBare:key==='shin'&&pivot===limbs[0].shin&&model.shinLeft?model.shinLeft:model[key],skin=!!geo.attributes.skinWeight;
      let part=pivot.userData.shape;
      if(!part||!!part.isSkinnedMesh!==skin){
       if(part){pivot.remove(part);part.skeleton?.dispose()}
@@ -601,7 +601,8 @@ export function traveler(T,scene,path,house,nature,env){
       pivot.add(part);pivot.userData.shape=part;
      }
      part.geometry=geo;
-     if(key==='eyes'||key==='tail'){part.morphTargetInfluences=undefined;part.morphTargetDictionary=undefined;part.updateMorphTargets()}
+     if(key==='shoe')part.scale.x=rig&&pivot===limbs[0].shoe?-1:1;
+     if(key==='head'||key==='eyes'||key==='tail'){part.morphTargetInfluences=undefined;part.morphTargetDictionary=undefined;part.updateMorphTargets()}
      if(skin){
       const A=key==='arm'||key.startsWith('fore');
       const first=key==='arm'||key==='thigh',joint=first?pivot:pivot.parent;
@@ -614,6 +615,9 @@ export function traveler(T,scene,path,house,nature,env){
        const limb=limbs.find(l=>l.fore===pivot);
        limb.fingers=islanders.bindFingers(T,pivot,kind,limb.s);
        bones.push(...limb.fingers.bones);inverses.push(...limb.fingers.inverses);
+       limb.fingers.twists=[1,2,3].map(()=>{
+        const twist=new T.Group();pivot.add(twist);bones.push(twist);inverses.push(new T.Matrix4());return twist;
+       });
       }
       part.bind(new T.Skeleton(bones,inverses),new T.Matrix4());
       part.frustumCulled=false;part.boundingSphere=null;
@@ -709,7 +713,7 @@ export function traveler(T,scene,path,house,nature,env){
    }
    const idle=.005*sin(2.3*phase)+(stand&&sign==='cheer'?.09*w*pulse:0);
    const swim=!!rig&&posture==='swim';
-   const base=rig?(swim?-.117+.016*sin(t*3.62):stand?(leg*2+.079-.069*weight+.543*bob-.388*crouch)*rig.size:
+   const base=rig?(swim?-.117+.016*sin(t*3.62):stand?(leg+tibia+.079-.069*weight+.543*bob-.388*crouch)*rig.size:
     chair?(detail.seatY??.442)+.111:sit?(kind==='reef'?.1521:kind==='postie'?.1438:.1404):bed?.762:deck?.531:(detail.seatY??.37)+.134):stand?.577-.064*weight+bob-.328*crouch:chair?(detail.seatY??.442)+.122:sit?.158:bed?.812:deck?.57:(detail.seatY??.37)+.169;
    h+=((base+idle)-h)*rate;
    rest+=((stand?0:1)-rest)*rate;
@@ -749,15 +753,16 @@ export function traveler(T,scene,path,house,nature,env){
    beltPivot.rotation.x=rig&&lie?Math.min(1.12,recline):0;
    const rise=rig&&folded?clamp(path.surface(x+sin(heading)*.65,z-cos(heading)*.65)-floor,-.1,.1):0;
    const portrait=rig&&detail.portrait&&stand&&!action?(1-weight)*(1-w):0;
-   const pelvicDrop=(kind==='postie'?.0479:kind==='sylph'?.0192:.02837)*portrait;
+   const downslope=portrait&&kind==='reef'?clamp(floor-path.surface(x-.14*sin(heading),z+.14*cos(heading)),0,.035):0;
+   const pelvicDrop=(kind==='postie'?.0479:kind==='sylph'?.0192:.02837+downslope)*portrait;
    hip.position.y-=pelvicDrop;
    if(rig)torso.position.x=kind==='sylph'?.01564*portrait:0;
    if(portrait){
     const angle=kind==='sylph'?-.13:kind==='reef'?.18:-.082;
     torso.rotation.y+=angle*portrait;
     torso.rotation.z+=portrait*(kind==='postie'?-.037:kind==='sylph'?.061:.041);
-    const [tilt,turn,roll]=kind==='sylph'?[.064,.378,.33]:kind==='postie'?[.194,.38,-.318]:[.266,.46,.328];
-    const view=new T.Quaternion().setFromEuler(new T.Euler(tilt,turn,roll,'ZYX'));
+    const [tilt,turn,roll]=kind==='sylph'?[-.019,.151,.071]:kind==='postie'?[.079,.204,-.098]:[.018,-.193,-.015];
+    const view=new T.Quaternion().setFromEuler(new T.Euler(tilt+.013*sin(phase*1.7),turn+.026*sin(phase*.95),roll+.01*cos(phase*1.1),'ZYX'));
     head.quaternion.slerp(qa.copy(torso.quaternion).invert().multiply(qb.setFromAxisAngle(up,detail.artYaw||0)).multiply(view),portrait);
    }
    if(rig&&detail.discovery){
@@ -772,7 +777,11 @@ export function traveler(T,scene,path,house,nature,env){
    const blink=clamp((Math.abs(((phase+2.4)%3.95)-1.95)-.016)/.078,.074,1);
    const lid=lie?.075:blink*(1-.94*(ritual?.drink||0));
    eyes.scale.y=rig?1:lid;
-   if(rig)eyes.userData.shape.morphTargetInfluences[0]=detail.reference||detail.photo&&!lie?0:1-lid;
+   if(rig){
+    const joy=detail.reference||lie?0:Math.min(1,.12+.1*sin(phase*1.67)+portrait*.38+w*.76);
+    cheeks.userData.shape.morphTargetInfluences[0]=joy;
+    eyes.userData.shape.morphTargetInfluences[0]=detail.reference?0:1-lid*(1-.067*joy);
+   }
    pack.visible=!lie&&!chair;
    tail.visible=pack.visible&&kind!=='courier'&&kind!=='diver'&&kind!=='beacon';
    tail.rotation.set(.088*sin(phase*3.1)-.17*side-(sit?.61:0),.31*sin(phase*2.3)+.26*gait,.081*sin(phase));
@@ -821,19 +830,21 @@ export function traveler(T,scene,path,house,nature,env){
     const reachZ=portrait*(kind==='postie'?(left?-.204:.058):kind==='sylph'?(left?-.115:.139):left?.137:-.084)+weight*(k<=.5?(.26-1.04*k):.26*cos(k*2*PI))+.086*crouch;
     const stepY=stand?clamp(path.surface(x+cos(heading)*s*.091+sin(heading)*reachZ,z+sin(heading)*s*.091-cos(heading)*reachZ)-floor,-.07,.07):0;
     const cant=portrait*(kind==='postie'?(s===1?.276:-.153):kind==='sylph'?(s===1?-.073:-.142):left?-.041:.193);
-    const drop=clamp(((h-stepY-pelvicDrop)/(rig?.size||1)-(rig?.081:.092)-.111*lift*weight-airborne*(left?.145:.085))/(portrait?cos(.036+cant):1),.106,leg*2);
+    const drop=clamp(((h-stepY-pelvicDrop)/(rig?.size||1)-(rig?.081:.092)-.111*lift*weight-airborne*(left?.145:.085))/(portrait?cos(.036+cant):1),.106,leg+tibia);
     // Cancel the hip's yaw at the planted ankle before solving in model space.
     const localZ=rig?(reachZ/rig.size-(thigh.position.x+s*.036*drop)*sin(hip.rotation.y))/cos(hip.rotation.y):reachZ;
-    const knee=-2*Math.acos(clamp(Math.hypot(localZ,drop)/(2*leg),0,1));
-    const a=Math.atan2(localZ,drop)-knee*.5;
+    const knee=-Math.acos(clamp((localZ*localZ+drop*drop-leg*leg-tibia*tibia)/(2*leg*tibia),-1,1));
+    const a=Math.atan2(localZ,drop)-Math.atan2(tibia*sin(knee),leg+tibia*cos(knee));
     const isChair=chair||unwind&&(previous==='seat'||previous==='chair'||previous==='angler');
     const footFloor=rise;
     const slope=clamp(-footFloor*1.38,-.138,.138)-(kind==='reef'?.011:kind==='sylph'?.009:.004);
     const hipX=lerp(a,rig?(folded?(left?2.034:1.938)-slope:isChair?1.52:1.657):folded?left?2.26:1.95:isChair?1.61:1.74,rest);
     const shinX=lerp(knee,rig?(folded?left?-1.058:-.866:isChair?-1.5:-.18):folded?left?-1.75:-1.18:isChair?-1.48:-.31,rest);
     thigh.rotation.set(hipX,s*(rest*.06+.09*crouch),s*(.036+(folded?(rig?.033:.19):.048)*rest+.146*crouch),'ZXY');
-    shin.rotation.x=shinX;
-    shoe.rotation.x=lerp(-(a+knee)+.18*lift*weight,folded?-.18:isChair?-.22:-.46,rest);
+    // Flex the calf to preserve seated heel contact after the knee landmark moves.
+    const foldFix=rig&&folded?rest*(kind==='reef'?.023:kind==='postie'?.037:.029):0;
+    shin.rotation.x=shinX-foldFix;
+    shoe.rotation.x=lerp(-(a+knee)+.18*lift*weight,folded?-.18:isChair?-.22:-.46,rest)+foldFix;
     let swing=lerp(-.53*s*gait-.081+.078*sin(phase*1.32+s),folded?.52:lie?.33:.54,rest);
     let elbow=lerp(.25+.24*weight+.4*lift,folded?.97:lie?.19:.66,rest);
     let spread=s*(.157+.062*weight+.03*sin(phase*1.7+s)),toward=0;
@@ -904,7 +915,8 @@ export function traveler(T,scene,path,house,nature,env){
       point.set(-.053,-.226,-.154);solveElbow(arm,fore,s,portrait);
      }else if((kind==='reef'&&!left)||(kind==='postie'&&left)){
       if(kind==='postie'&&!detail.discovery)point.set(-.087,-.008,-.214);
-      else point.set(-s*.026,-.274,-.14);
+      else if(kind==='reef')point.set(-s*.041,-.267,-.172);
+      else point.set(-s*.026,-.274,-.172);
       solveElbow(arm,fore,s,portrait);
      }else arm.rotation.x+=.095*portrait;
     }
@@ -912,6 +924,14 @@ export function traveler(T,scene,path,house,nature,env){
      thigh.rotation.z+=s*cant;
      const toe=-s*portrait*(kind==='postie'?(left?.426:.091):kind==='sylph'?(left?.501:.106):left?.62:.079);
      shoe.quaternion.copy(qa.copy(thigh.quaternion).multiply(shin.quaternion).invert()).multiply(qb.setFromAxisAngle(up,toe));
+     if(kind==='reef'){
+      // Sample along each turned shoe, from the calcaneus to the ball of the foot.
+      shoe.updateWorldMatrix(true,false);
+      const m=shoe.matrixWorld.elements;
+      const at=d=>path.surface(m[12]-m[8]*d,m[14]-m[10]*d);
+      const incline=clamp((at(.154)-at(-.043))/(.197*rig.size),-.21,.21);
+      shoe.rotateX(Math.atan(incline)*portrait);
+     }
     }else shoe.rotation.z=shoe.rotation.y=0;
     if(rig&&detail.discovery){
      if(kind==='postie'){
@@ -960,52 +980,62 @@ export function traveler(T,scene,path,house,nature,env){
        dgt[12].rotation.set(.21,-.28,-.19);
       }
       if(!detail.discovery&&s>0){
-       const reef=kind==='reef',X=new V(reef?.438:.34,.031,-1).normalize();
-       const Z=new V().crossVectors(X,new V(.96,reef?.265:.51,.21)).normalize(),Y=new V().crossVectors(Z,X);
+       const reef=kind==='reef',X=new V(reef?.658:.345,.039,-1).normalize();
+       const Z=new V().crossVectors(X,new V(.96,reef?.247:.355,.21)).normalize(),Y=new V().crossVectors(Z,X);
        qa.copy(arm.quaternion).multiply(fore.quaternion).invert();
        wrist.quaternion.copy(qa.multiply(qb.setFromRotationMatrix(new T.Matrix4().makeBasis(X,Y,Z))));
        for(let j=0;j<4;j++){
-        dgt[j*3].rotation.set((reef?.058:-.025)*(j-1.52),.018*j,reef?[-.273,-.168,-.358,-.566][j]:[-.552,-.58,-.634,-.74][j]);
-        dgt[j*3+1].rotation.z=reef?[-1.12,-1.232,-1.301,-1.064][j]:[-1.216,-1.254,-1.216,-1.196][j];
-        dgt[j*3+2].rotation.z=reef?[-.655,-.856,-.947,-.699][j]:[-.882,-.714,-.642,-.741][j];
+        dgt[j*3].rotation.set(reef?[-.165,-.042,.046,.171][j]:.028*(j-1.52),.018*j,reef?[-.188,-.401,-.557,-.639][j]:[-.373,-.411,-.437,-.427][j]);
+        dgt[j*3+1].rotation.z=reef?[-.854,-1.204,-1.362,-1.28][j]:[-1.101,-1.014,-1.062,-1.09][j];
+        dgt[j*3+2].rotation.z=reef?[-.596,-.758,-.922,-.805][j]:[-.814,-.714,-.642,-.741][j];
        }
-       dgt[12].rotation.set(reef?.066:.047,reef?.054:.15,reef?.578:-.122);
-       dgt[13].rotation.set(reef?-.427:-.153,.13,reef?.095:.124);
-       dgt[14].rotation.set(.08,.19,reef?-.918:-.474);
+       dgt[12].rotation.set(reef?.066:.047,reef?.054:.406,reef?.335:-.325);
+       dgt[13].rotation.set(reef?-.583:-.153,.13,reef?.05:-.048);
+       dgt[14].rotation.set(.08,.19,reef?-.784:-.324);
       }
       }else if(kind==='sylph'&&s>0&&!gear.bag){
       // The spine sits between the thumb pad and the four fingers on the stamped cover.
       const [wrist,...digits]=fingers.bones;
       qa.copy(arm.quaternion).multiply(fore.quaternion);
-      qb.setFromRotationMatrix(new T.Matrix4().makeBasis(new V(0,0,-1),new V(.082,.9966,0),new V(.9966,-.082,0)));
+      qb.setFromRotationMatrix(new T.Matrix4().makeBasis(new V(-.243,.033,-.969),new V(.131,.991,0),new V(.96,-.127,-.245)));
       const pos=point.copy(wrist.position).applyQuaternion(qa);
       pos.add(outer.copy(fore.position).applyQuaternion(arm.quaternion)).add(arm.position);
-      pack.position.copy(pos).add(new V(-.016,.125,.04)).sub(outer.set(.2245*1.12,.073*1.09,-.126*.61).applyQuaternion(pack.quaternion));
+      pack.position.copy(pos).add(new V(-.012,.124,.048)).sub(outer.set(.2245*1.12,.073*1.09,-.126*.61).applyQuaternion(pack.quaternion));
       wrist.quaternion.copy(qa.invert().multiply(qb));
       for(let i=0;i<4;i++){
        const f=i*3;
-       digits[f].rotation.set([.034,-.011,.036,.136][i],.018*i,[-.003,.056,.091,.052][i]);
-       digits[f+1].rotation.z=[-.391,-.464,-.44,-.218][i];digits[f+2].rotation.z=[-.873,-.947,-.944,-.592][i];
+       digits[f].rotation.set([-.054,-.021,.006,.018][i],.018*i,[-.015,.028,.081,.127][i]);
+       digits[f+1].rotation.z=[-.351,-.435,-.409,-.371][i];digits[f+2].rotation.z=[-.765,-.945,-.835,-.717][i];
       }
-      digits[12].rotation.set(.187,.137,.397);digits[13].rotation.set(.215,.026,.057);digits[14].rotation.set(.127,.171,-.763);
+      digits[12].rotation.set(.216,-.124,.344);digits[13].rotation.set(.154,.043,-.204);digits[14].rotation.set(.093,.19,-.526);
      }else if(kind==='postie'&&s<0){
       const [, ...digits]=fingers.bones;
       for(let i=0;i<4;i++){
        const f=3*i;
-       digits[f].rotation.set([-.036,-.005,.022,.037][i],-.021*i,[.113,.078,.164,.134][i]);
-       digits[f+1].rotation.z=[.486,.601,.773,.984][i];digits[f+2].rotation.z=[.334,.393,.529,.721][i];
+       digits[f].rotation.set([-.051,-.017,.048,.132][i],-.021*i,[.113,.078,.164,.134][i]);
+       digits[f+1].rotation.z=[.413,.522,.571,.53][i];digits[f+2].rotation.z=[.284,.304,.409,.499][i];
       }
      }
     }
+   }
+   if(rig)for(const {fingers} of limbs){
+    const q=fingers.bones[0].quaternion;
+    const twist=2*Math.atan2(q.w<0?-q.y:q.y,Math.abs(q.w));
+    fingers.twists.forEach((bone,i)=>bone.rotation.y=twist*(i+1)/3);
    }
    if(rig&&detail.reference){
     // No idle tilt or blink while inspecting front, profile and back.
     hip.rotation.set(0,0,0);torso.rotation.set(0,0,0);head.rotation.set(0,0,0);
     head.position.z=-.006;eyes.scale.y=1;tail.rotation.set(0,0,0);
     for(const {s,arm,fore,thigh,shin,shoe} of limbs){
-     arm.rotation.set(0,0,s*(kind==='reef'?.34:.39),'YXZ');
-     fore.rotation.set(.061,0,.023*s);thigh.rotation.set(0,0,s*.039);
-     shin.rotation.x=0;shoe.rotation.x=0;
+     arm.rotation.set(0,0,s*(kind==='reef'?.259:.324),'YXZ');
+     fore.rotation.set(.061,0,.023*s);thigh.rotation.set(.045,0,s*(kind==='reef'?.066:.007));
+     if(detail.reach){
+      arm.rotation.z=s*[0,PI/4,PI/2,2.74][detail.reach];
+      fore.rotation.x=detail.reach===2?PI/2:.095;
+     }
+     shin.rotation.x=-.045*(leg+tibia)/tibia;
+     shoe.quaternion.copy(qa.copy(thigh.quaternion).multiply(shin.quaternion).invert()).multiply(qb.setFromAxisAngle(up,-s*(kind==='reef'?.18:.113)));
     }
    }
    shade.visible=!lie&&!swim;

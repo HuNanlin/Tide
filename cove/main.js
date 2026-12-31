@@ -479,11 +479,10 @@ function start(){
   }
   canvas.classList.add('ink');ui.note(handheld?'拖写 · 双指转向':'左键写字 · 右键转向',3900);
  }
- // Companions are local actors. They do not occupy multiplayer seats or
- // change presence counts. The centre character is the regular player.
+ // The shore shortcut is a solo fitting view. Movement restores normal play.
  function leaveTrio(){
   if(!group)return;
-  for(const slot of group.guests)slot.actor.dispose();
+
   scene.remove(group.fill);
   if(camera.view?.enabled)camera.clearViewOffset();
   if(group.posing)zoom=0;
@@ -502,7 +501,7 @@ function start(){
   const fill=new T.PointLight(0xffe6c6,0,6.7,2);
   fill.position.set(meeting.x-.62,path.surface(meeting.x,meeting.z)+2.76,meeting.z+2.57);
   scene.add(fill);
-  group={guests:[],posing:true,fill,inset:0};
+  group={posing:true,fill,inset:0};
   env.sailEpoch??=t;
   ui.$('toast').style.opacity='0';
   if(startup){
@@ -514,7 +513,7 @@ function start(){
  }
  function groupLens(){
   const aspect=(innerWidth-group.inset)/innerHeight;
-  const full=clamp(Math.atan(Math.max(innerHeight<710?.409:.369,.405/aspect))*360/Math.PI,39,111);
+  const full=clamp(Math.atan(Math.max(innerHeight<710?.39:.349,.169/aspect))*360/Math.PI,37,95);
   const near=clamp(2*Math.atan(.087/aspect)*180/Math.PI,10.8,32);
   return Math.max(7.6,zoom<=0?full-zoom:zoom<=26?T.MathUtils.lerp(full,near,zoom/26):near-(zoom-26)*.68);
  }
@@ -524,7 +523,7 @@ function start(){
   if(group.posing&&(moved>1e-5||dist>.04||posture!=='stand'||motion||jumpStart!==null||!third)){
    group.posing=false;zoom=0;
   }
-  // Keep the cast centred in the part of the screen beside the closet.
+  // Keep the player centred in the part of the screen beside the closet.
   const drawer=group.posing&&ui.page==='profile'&&innerWidth>=860&&!ui.off?
    Math.min(innerWidth*.46,ui.$('panel').getBoundingClientRect().right+14):0;
   const inset=T.MathUtils.lerp(group.inset,drawer,options.motion==='still'?1:1-Math.exp(-dt*17));
@@ -535,7 +534,7 @@ function start(){
   closeup.hidden=!group.posing||!!ui.page;
   if(group.near!==near){
    group.near=near;closeup.setAttribute('aria-pressed',String(near));
-   closeup.querySelector('span').textContent=near?'看合影':'看近景';
+   closeup.querySelector('span').textContent=near?'看全身':'看近景';
   }
   group.fill.intensity=(16.5*env.night+1.4*env.dusk)*(1-T.MathUtils.smoothstep(dist,6,13));
   if(group.posing){
@@ -545,42 +544,7 @@ function start(){
    detail.focus=T.MathUtils.lerp(.878,head-mid,clamp(zoom/26,0,1))+.024*Math.max(0,zoom-26);
    detail.portrait=!detail.gesture;
   }
-  let n=0;letter.visible=false;
-  for(const kind of fashion.trio){
-   if(kind===options.kind)continue;
-   const side=n?1:-1,name=fashion.names[kind];
-   let slot=group.guests[n];
-   if(!slot)slot=group.guests[n]={kind,actor:avatar.createGuest(kind,name)};
-   if(slot.kind!==kind){
-    slot.kind=kind;slot.actor.setIdentity(kind,name);slot.actor.reset();
-   }
-   // Isolate the selected traveller in a tight portrait. Keep both companions
-   // in memory for the return to the wide shot, without arms at the edges.
-   slot.actor.root.visible=!(group.posing&&zoom>=20);
-   if(!slot.actor.root.visible){n++;continue}
-   const x=meeting.x+.93*side,z=meeting.z-.12,artYaw=.17*side;
-   slot.actor.update(x,path.surface(x,z),z,Math.PI+artYaw,'stand',0,t+.46*(n+1),dt,
-    {hideName:true,portrait:true,artYaw});
-   if(kind==='postie')holdLetter(slot.actor);
-   n++;
-  }
- }
- // Hide a companion only while they cross the line between the player and
- // the follow camera. A wider exit margin avoids flicker at the shoulder.
- function clearSightline(){
-  const dx=camera.position.x-player.x,dz=camera.position.z-player.z;
-  const span=dx*dx+dz*dz;
-  if(span<.05)return;
-  for(const slot of group.guests){
-   const p=slot.actor.root.position,ax=p.x-player.x,az=p.z-player.z;
-   const u=clamp((ax*dx+az*dz)/span,0,1);
-   const radius=(slot.kind==='reef'?.47:.404)+(slot.blocking?.095:0);
-   slot.blocking=Math.hypot(ax-u*dx,az-u*dz)<radius;
-   if(slot.blocking){
-    slot.actor.root.visible=false;
-    if(slot.kind==='postie')letter.visible=false;
-   }
-  }
+  letter.visible=false;
  }
  function holdLetter(actor){
   actor.hand(letter.position,-1);
@@ -1331,7 +1295,7 @@ function start(){
   }
   if(group)poseTrio(detail,third,moved,dt);
   avatar.follow(camera,player,yaw-pan,pitch+panHeight,posture,moved,lastDirection,t,dt,mode,third,state.door,detail);
-  if(group&&!group.posing&&third)clearSightline();
+
   if(detail.group&&detail.portrait&&options.kind==='postie'&&avatar.root.visible)holdLetter(avatar);
   if(posture==='sun'){
    const angle=seat?.yaw||0;

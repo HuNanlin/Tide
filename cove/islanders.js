@@ -5,9 +5,9 @@ const colors={
  reef:[0x879780,0x7e8c73,0x342831,0x373950,0xe1aa56,0x343344]
 };
 const spec={
- sylph:{size:1.076,shoulder:13.86,pelvis:6.23,leg:38,upper:26,wrist:22,neck:63.48},
- postie:{size:1.059,shoulder:13.68,pelvis:6.24,leg:38,upper:26,wrist:22,neck:63.48},
- reef:{size:1.099,shoulder:18.53,pelvis:8.27,leg:37,upper:27,wrist:24,neck:62.52}
+ sylph:{size:1.076,shoulder:13.86,pelvis:6.55,leg:39.1,tibia:36.9,upper:26.6,wrist:23.7,neck:63.48},
+ postie:{size:1.059,shoulder:13.68,pelvis:6.7,leg:39.4,tibia:36.6,upper:26.7,wrist:23.5,neck:63.48},
+ reef:{size:1.099,shoulder:18.53,pelvis:9.1,leg:42.4,tibia:39.6,upper:28.8,wrist:25.7,neck:62.52}
 };
 
 // Meshes are cut from the Blender exports in the character's local centimetre frame.
@@ -25,6 +25,21 @@ function model(T,id){
   const pos=Float32Array.from(unpack(Int16Array,p.x),x=>x/40000);
   geo.setAttribute('position',new T.BufferAttribute(pos,3));
   geo.setAttribute('normal',new T.BufferAttribute(Float32Array.from(unpack(Int8Array,p.n),x=>x/127),3));
+  // Mark the skin and the animated eye surfaces independently of atlas coordinates.
+  const zone=new Float32Array(pos.length/3);
+  if(key==='head'||key==='eyes')zone.fill(key==='eyes'?2:1);
+  // The joint ring crosses two different UV islands. Fade the ink / yarn
+  // sample at the seam using distance in the undeformed bind pose.
+  const arm=key==='arm'||key==='armBare',fore=key.startsWith('fore');
+  const shin=key==='shin'||key==='shinLeft',thigh=key==='thigh';
+  if(arm||fore||shin||thigh){
+   const height=arm?spec[id].upper:thigh?spec[id].leg:0;
+   for(let i=0;i<zone.length;i++){
+    const d=Math.abs(pos[3*i+1]*100+height);
+    zone[i]=-Math.max(0,1-d/(arm||fore?8.8:6.75));
+   }
+  }
+  geo.setAttribute('portraitZone',new T.BufferAttribute(zone,1));
   geo.setAttribute('uv',new T.BufferAttribute(Float32Array.from(unpack(Uint16Array,p.u),x=>x/65535),2));
   geo.setAttribute('color',new T.BufferAttribute(Float32Array.from(unpack(Uint8Array,p.c),x=>(x/255)**2),3));
   geo.setIndex(new T.BufferAttribute(unpack(pos.length/3<65536?Uint16Array:Uint32Array,p.i),1));
@@ -38,6 +53,31 @@ function model(T,id){
    for(let i=0;i<sw.length;i+=4){
     const total=sw[i]+sw[i+1]+sw[i+2]+sw[i+3];
     for(let j=0;j<4;j++)sw[i+j]/=total;
+   }
+   // Spread pronation down the radius, keeping the palm rigid during book poses.
+   if(key.startsWith('fore')&&!geo.attributes.skinIndex.array.includes(2+asset.bones[key].length)){
+    const joints=geo.attributes.skinIndex.array,first=2+asset.bones[key].length;
+    for(let i=0;i<sw.length;i+=4){
+     // End the wrist bend before the metacarpals. Prevent a dent during grip.
+     const h=-pos[3*i/4+1]*100-spec[id].wrist;
+     if(h>0){
+      const a=sw.subarray(i,i+4),ids=joints.subarray(i,i+4);
+      const fore=ids.indexOf(1),palm=ids.indexOf(2);
+      if(fore>=0&&palm>=0){
+       const u=Math.min(1,h/1.52),delta=a[fore]*u*u*(3-2*u);
+       a[palm]+=delta;a[fore]-=delta;
+      }
+     }
+     const t=(-pos[3*i/4+1]*100/spec[id].wrist-.31)/.56;
+     if(t<=0)continue;
+     const u=Math.min(3,t*3),lo=Math.floor(u);
+     for(let j=i;j<i+4;j++)if(joints[j]===1&&sw[j]>0){
+      const spare=sw.subarray(i,i+4).findIndex(x=>x===0);
+      joints[j]=lo?first+lo-1:1;
+      if(spare>=0&&lo<3){joints[i+spare]=first+lo;sw[i+spare]=sw[j]*(u-lo);sw[j]*=1-u+lo}
+      break;
+     }
+    }
    }
    geo.setAttribute('skinWeight',new T.BufferAttribute(sw,4));
   }
@@ -61,10 +101,16 @@ function material(T,env,kind){
   map:atlas(T,atelier.characters[kind].picture,kind,true),
   normalMap:atlas(T,atelier.normal,'Braid · weave'),normalScale:new T.Vector2(.42,.42),
   roughnessMap:atlas(T,atelier.orm,'Satin · roughness'),roughness:1});
+ m.customProgramCacheKey=()=>kind+'-coastal-skin';
  m.name='海风 · '+kind;
  m.onBeforeCompile=shader=>{
   shader.uniforms.tideNight={get value(){return env?.night||0}};
-  shader.fragmentShader='uniform float tideNight;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+  shader.vertexShader='attribute float portraitZone; varying float vPortraitZone;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPortraitZone=portraitZone;');
+  shader.fragmentShader='varying float vPortraitZone; uniform float tideNight;\n'+shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+   vec3 bareNormal=normal;
+   #include <normal_fragment_maps>
+   if(vMapUv.x<.5 && vMapUv.y<.5 && vPortraitZone<.5)normal=normalize(mix(bareNormal,normal,.14));
+  `).replace('#include <opaque_fragment>',`
    // Use a soft transmission tint for offline WebGL. Cycles uses the gauze's alpha directly.
    if(diffuseColor.a<.997){
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.928,.834,.687),.47*(1.-diffuseColor.a));
@@ -91,6 +137,29 @@ function material(T,env,kind){
    float moon=max(0.,dot(n,normalize(vec3(.71,.58,-.31))));
    outgoingLight+=tideNight*(diffuseColor.rgb*vec3(.164,.087,.046)*(.15+.85*face)*(.57+.43*fall)
      +vec3(.20,.34,.54)*(.019+.14*hair+.037*face)*(.78*rim+.54*pow(moon,4.)));
+   // Broad satin sheen on grouped locks, gentle directional light on skin.
+   vec3 pigment=diffuseColor.rgb;
+   vec3 velvet=mix(vec3(.43,.38,.46),vec3(1.12,1.06,1.02),smoothstep(-.48,.76,dot(key,n)));
+   float band=exp(-31.*pow(abs(n.y-.38+.11*n.x),2.));
+   vec3 locks=pigment*velvet+vec3(.98,.84,.75)*(.051*band+.061*rim+.032*hi);
+   outgoingLight=mix(outgoingLight,locks*dusk,hair*.88);
+   if(face>.5 && vPortraitZone<.5){
+     vec3 skinLight=mix(vec3(.6,.46,.49),vec3(1.16,1.095,1.06),fall);
+     outgoingLight=mix(outgoingLight,dusk*mix(pigment,vColor.rgb,.36)*skinLight,.6);
+   }
+   if(vPortraitZone<0.){
+     vec3 jointColor=${kind==='reef'?'vec3(.18,.208,.139)':kind==='postie'?'vec3(.844,.47,.33)':'vec3(.868,.539,.411)'};
+     vec3 softJoint=jointColor*mix(vec3(.49,.395,.417),vec3(1.08,1.055,1.015),smoothstep(-.72,.79,dot(key,n)));
+     outgoingLight=mix(outgoingLight,dusk*softJoint,smoothstep(.0,.96,-vPortraitZone));
+   }
+   if(vPortraitZone>.5 && hair<.5){
+     float soft=smoothstep(-.43,.865,dot(key,n));
+     vec3 milk=mix(vec3(.369,.283,.339),vec3(1.03,.982,.943),soft);
+     if(vPortraitZone>1.5) milk=vec3(.851,.802,.787);
+     if(face>.5)milk=mix(milk,vec3(1.04,1.017,.99),.64);
+     vec3 lantern=mix(vec3(1.),vec3(.65,.67,.83),tideNight);
+     outgoingLight=mix(outgoingLight,lantern*(pigment*milk+.048*rim*vec3(1.,.81,.66)+.024*hi),.721);
+   }
    #include <opaque_fragment>`);
  };
  return m;
