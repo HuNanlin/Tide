@@ -1099,6 +1099,149 @@ footer nav button span{padding:0;line-height:16px}
 #panel .clubPaper:has(.caseFile)>small{display:none}
 #panel .clubPaper:has(.caseFile) h2{margin:0;font-size:16px}
 #panel .clubPaper:has(.caseFile)>.bar{display:inline-flex;margin:4px 3px}
+
+/* Keep the river cells in table coordinates, rotate only the tile. */
+.mjRoom:not(.live) .mjRiver:is(.d1,.d3){
+ --rw:calc(var(--pip)*1.28 + 3px);display:grid;grid-template-rows:repeat(6,var(--pip));grid-auto-columns:var(--rw);grid-auto-flow:column;gap:2px 1px;place-items:center;align-content:start;width:calc(4 * var(--rw) + 4px);max-height:none;top:50%;transform:translateY(-50%);padding:3px 0;scrollbar-width:none}
+.mjRoom:not(.live) .mjRiver.d1{direction:rtl}
+.mjRoom:not(.live) .mjRiver:is(.d1,.d3) .mjMini{scale:1.18;flex:none}
+.mjRoom .mjSeat .mjSets .meld{display:inline-flex;align-items:center;gap:1px;padding:2px 3px 4px;border:1px solid #ffb786;background:#81311e;color:#fff6d8;white-space:nowrap}
+.mjRoom .mjSeat .mjSets .four{background:#69420b;border-color:#ffda75}
+.mjRoom .meld b{font-size:12px;margin-right:2px}
+.mjRoom .mjSets .mjMini{--pip:clamp(11px,1.05vw,16px)}
+.mjRoom .mjSeat .mjAction{display:none}
+.mjRoom .mjLatest.meldFlash{background:#79271d;border:2px solid #ffdc87;color:#fff6d2;font-size:16px}
+.mjRoom .mjSeat.d2 .mjSets{left:calc(100% + 12px);width:max-content;max-width:26vw}
+.mjRoom .mjHead{gap:5px}
+@media(max-aspect-ratio:4/5){
+.mjRoom .mjHead .lbtn{font-size:13px;padding:6px 9px}
+.mjRoom:not(.live) .mjSeat:is(.d1,.d3){width:18%;top:25%;gap:5px}
+.mjRoom:not(.live) .mjSeat:is(.d1,.d3) .mjPlayer{flex-direction:column;text-align:center;width:100%;padding:4px 1px}
+.mjRoom:not(.live) .mjSeat:is(.d1,.d3) .mjPlayer>div{max-width:100%}
+.mjRoom:not(.live) .mjSeat:is(.d1,.d3) .mjPlayer small{font-size:11px;white-space:normal}
+.mjRoom:not(.live) .mjSeat:is(.d1,.d3) .mjBack{position:static;flex-direction:row;gap:0;max-width:100%}
+.mjRoom:not(.live) .mjSeat:is(.d1,.d3) .mjBack i{width:1.2vw;height:2.4vw}
+.mjRoom:not(.live) .mjSeat:is(.d1,.d3) .mjSets{width:100%;gap:3px;flex-direction:column}
+.mjRoom .mjSeat .mjSets .meld{padding:2px 2px 3px}
+.mjRoom .mjSeat .mjSets .four b{writing-mode:vertical-rl;font-size:10px}
+.mjRoom .mjSeat .mjSets .mjMini{--pip:min(2.8vw,12px)}
+.mjRoom:not(.live) .mjRiver:is(.d1,.d3){--pip:min(4.15vw,2.2dvh);max-width:20%;top:50%}
+.mjRoom:not(.live) .mjRiver.d1{right:20%}.mjRoom:not(.live) .mjRiver.d3{left:20%}
+.mjRoom:not(.live) .mjRiver:is(.d2,.d0){--pip:min(4.25vw,2.15dvh);max-width:57%;max-height:20%}
+.mjRoom:not(.live) .mjRiver.d2{bottom:65%}.mjRoom:not(.live) .mjRiver.d0{top:65%}
+.mjRoom .mjSeat.d2{width:32%}.mjRoom .mjSeat.d2 .mjSets{left:calc(100% + 12px);max-width:28vw}
+.mjRoom .mjSeat.d0{flex-direction:row;width:60%;align-items:center}
+.mjRoom .mjSeat.d0 .mjPlayer{flex-shrink:0}
+.mjRoom .mjSeat.d0 .mjSets{max-width:32vw}
+.mjRoom .mjLatest{max-width:37%}
+}
+
+#panel .storyPaper{max-width:620px;margin:auto;padding:5px}
+#panel .storyPaper>.bar{display:flex;align-items:center;margin:0 0 6px;gap:5px;flex-wrap:wrap}
+#panel .storyPaper>.bar b{margin-left:auto}
+#panel .storyPaper .lbtn{font-size:13px;padding:6px 9px;min-height:33px}
+#panel .storyPaper .caseFile{padding:12px;line-height:1.45;font-size:14px;box-shadow:0 5px 18px #051e2030}
+#panel .storyPaper .caseSteps{font-size:12px;margin-bottom:5px}
+#panel .storyPaper .dispatch{border-left:3px solid #aa452c;padding:6px 9px;background:#f0e4cb;margin:6px 0}
+#panel .storyPaper .ferry .dispatch{border-color:#247269;background:#e2ebe1}
+#panel .storyPaper .track{display:grid;grid-template-columns:repeat(var(--people),minmax(0,1fr));gap:3px;margin:9px 0}
+#panel .track .seatName{display:block;position:relative;min-width:0;padding:3px 0;text-align:center;background:#e5decd;border:none;border-radius:7px}
+#panel .track .seatName .lbtn,#panel .track .seatName small{color:#513927;background:none;padding:0;font-size:11px;line-height:1.4;min-height:20px;white-space:normal;width:100%;display:block;box-shadow:none;border:none;overflow-wrap:anywhere}
+#panel .track .current{background:#883824}
+#panel .track .current :is(.lbtn,small){color:white}
+#panel .track .done{background:#cfe3d7}
+.nextMove{font-size:14px;font-weight:bold;color:#86341e}
+.nextMove time{float:right}
+#panel .storyPaper .caseProof{padding:6px 9px;margin-top:6px}
+#panel .storyPaper .caseProof p{color:#fff1ce;font-size:13px;margin:2px 0}
+#panel .storyPaper .testimony{margin:8px 0;font-weight:bold;color:#164f47}
+#panel .storyPaper .responses{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#panel .storyPaper .wide{grid-template-columns:1fr}
+#panel .storyPaper .responses .lbtn{white-space:normal;line-height:1.45;min-height:36px;border-radius:9px}
+#panel .storyPaper .spyLine{display:flex;gap:6px;margin:6px 0}
+#panel .storyPaper .spyLine input{flex:1;width:0;min-width:0;font-size:16px;padding:6px}
+#panel .storyPaper .shuffleHints{background:transparent;color:#16514c;border:1px solid #407b70}
+#panel .storyPaper details{margin:6px 0;padding:4px;line-height:1.5}
+#panel .storyPaper summary{font-size:13px;cursor:pointer;font-weight:bold}
+
+.mjRoom:not(.live) .mjRiver:is(.d0,.d2){justify-content:center}
+.mjRoom .mjSeat .mjSets .four b{writing-mode:horizontal-tb}
+@media(max-aspect-ratio:4/5){
+ .mjRoom .mjSeat .mjSets .four b{writing-mode:vertical-rl}
+ .mjRoom:not(.live) .mjSeat:is(.d1,.d3) .mjPlayer small{line-height:1.3;padding:0 2px;white-space:normal}
+}
+
+/* Side seats: portrait above, closed tiles at the rail, open sets facing their owner. */
+.mjRoom .mjFelt .mjSeat:is(.d1,.d3){
+ top:32%;height:52%;transform:none;width:18%;container-type:size;--face:90deg;--in:27%;--rack:12%}
+.mjRoom .mjFelt .mjSeat.d1{--face:-90deg}
+.mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjPlayer{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:max-content}
+.mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets{
+ position:absolute;top:0;display:flex;flex-direction:column;align-items:center;flex-wrap:nowrap;
+ gap:2cqh;width:auto;max-height:100%;--piece:min(4.5cqh,20px)}
+.mjRoom .mjFelt .mjSeat.d3 .mjSets{right:var(--in)}
+.mjRoom .mjFelt .mjSeat.d1 .mjSets{left:var(--in)}
+.mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets:empty{display:none}
+.mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets .meld{
+ display:grid;grid-auto-flow:row;grid-template-rows:auto;grid-auto-rows:var(--piece);
+ grid-template-columns:calc(var(--piece)*1.4);place-items:center;gap:1px;padding:0;
+ background:none;border:none;box-shadow:none}
+.mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets .meld b{
+ writing-mode:horizontal-tb;margin:0 0 1px;font-size:clamp(10px,3.6cqh,13px);line-height:1.28;
+ white-space:nowrap;border-radius:4px;background:#84381c;color:#fff6dd;min-width:100%;text-align:center;padding:1px}
+.mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets .four b{color:#402606;background:#ffcf70;text-shadow:none}
+.mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets .mjMini{--pip:var(--piece);transform:rotate(var(--face));box-shadow:0 1px 1px #003a36}
+.mjRoom:not(.live) .mjFelt .mjSeat:is(.d1,.d3) .mjBack{position:absolute;top:0;gap:1px;flex-direction:column}
+.mjRoom:not(.live) .mjFelt .mjSeat.d3 .mjBack{left:var(--rack)}
+.mjRoom:not(.live) .mjFelt .mjSeat.d1 .mjBack{right:var(--rack)}
+.mjRoom:not(.live) .mjFelt .mjSeat:is(.d1,.d3) .mjBack i{width:min(4vw,6.6cqh);height:min(3vw,4.8cqh);border-bottom:2px solid #f7eacc}
+.mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets:has(.meld:nth-child(4)){--piece:min(3.8cqh,17px);gap:1cqh}
+@media(max-aspect-ratio:4/5){
+ .mjRoom .mjFelt .mjSeat:is(.d1,.d3){--in:11%;--rack:20%;top:33%;height:50%}
+ .mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjPlayer{width:94%;gap:2px}
+ .mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjPlayer small{font-size:10px}
+ .mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets{--piece:min(4.8cqh,4vw)}
+}
+@media(max-height:510px){
+ .mjRoom .mjFelt .mjSeat:is(.d1,.d3){top:26%;height:65%}
+ .mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets{display:grid;grid-template-columns:repeat(2,auto);--piece:min(7cqh,15px);align-items:start}
+ .mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets:has(.meld:nth-child(4)){--piece:min(6cqh,13px)}
+}
+
+#panel .storyPaper .responses .lbtn small{color:#fff1c8;font-size:11px}
+#panel .storyPaper .comparison p{font-size:13px;line-height:1.45;border-left:2px solid #996239;padding-left:8px}
+.mjRoom .mjSeat.d2 .mjBack{margin-top:5px}
+@media(max-aspect-ratio:4/5){
+ .mjRoom .mjFelt .mjSeat:is(.d1,.d3) .seatScore{display:block}
+ .mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjPlayer small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(min-aspect-ratio:4/5){
+ .mjRoom .mjFelt .mjSeat:is(.d1,.d3){--rack:33%}
+}
+
+.mjRoom .meld em{font-style:normal;margin-left:3px}
+.mjRoom .openTiles{display:flex;gap:1px}
+.mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets .meld{
+ display:flex;flex-direction:row;align-items:stretch;gap:3px;min-height:0;min-width:0;border-radius:4px;overflow:visible}
+.mjRoom .mjFelt .mjSeat.d1 .mjSets .meld{flex-direction:row-reverse}
+.mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets .meld b{
+ writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;min-width:0;margin:0;
+ font:700 clamp(11px,4.5cqh,15px)/1.2 system-ui;padding:2px 1px;letter-spacing:0}
+.mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets .meld em{margin:3px 0 0;color:white;font-weight:900}
+.mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets .four em{color:#38220e}
+.mjRoom .mjFelt .mjSeat:is(.d1,.d3) .openTiles{
+ display:grid;grid-auto-rows:var(--piece);grid-template-columns:calc(var(--piece)*1.4);place-items:center;align-content:center;gap:1px;background:transparent;border:0;padding:0}
+.mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets:has(.meld:nth-child(4)) .meld b{font-size:clamp(10px,4cqh,13px)}
+.mjRoom .mjFelt .mjSeat:is(.d0,.d2) .meld{gap:1px;flex-direction:column;min-width:0}
+.mjRoom .mjFelt .mjSeat:is(.d0,.d2) .meld b{writing-mode:horizontal-tb;font-size:12px;margin:0;line-height:1.3}
+.mjRoom .mjDrawer .bigMeld{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:17px;color:#ffe6a8}
+.mjRoom .mjDrawer .bigMeld .mjMini{--pip:min(10vw,48px);margin:0 1px}
+@media(max-aspect-ratio:4/5){
+ .mjRoom .mjFelt .mjSeat:is(.d1,.d3){--in:6%;--rack:8%}
+ .mjRoom:not(.live) .mjFelt .mjSeat:is(.d1,.d3) .mjBack i{width:3.1vw}
+ .mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets{--piece:min(5.25cqh,4.1vw);gap:3cqh}
+ .mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets:has(.meld:nth-child(4)){--piece:min(4.45cqh,3.65vw);gap:2cqh}
+}
 </style>
 </head>
 <body>
@@ -56282,7 +56425,7 @@ const islanders={colors,spec,model,material,bindFingers,poseFingers,source:ateli
 return islanders;})();
 const warTable=(()=>{
 // The same table layout is used for every seat. Rotate the view, never the seat numbers.
-function warTable(r,{guesses={},fullEffects,rules,btn,time,bubble,safe,guide,voices,picker,drawer,voiceName,focus,feedback}){
+function warTable(r,{radioBar=()=>'',guesses={},fullEffects,rules,btn,time,bubble,safe,guide,voices,picker,drawer,voiceName,focus,feedback}){
  const {game:g,mine:me,members}=r,n=members.length,{heroes,cards,identity,goals}=rules.party.beacon;
  const roster=g.identity?heroes.map((h,i)=>i===4?[h[0],h[1],'摸 1 张牌，重置攻击次数']:h):heroes;
  const mine=g.turn===me&&!members[me].auto,hero=roster[g.crew[me]],role=g.sides[me],lord=g.first;
@@ -56326,7 +56469,7 @@ function warTable(r,{guesses={},fullEffects,rules,btn,time,bubble,safe,guide,voi
  const identityLine='<div class="warID side'+role+'"><b>你的身份 · '+title(me)+'</b><span>'+(g.identity?objective[role]:goals[role])+(role===2&&!g.identity?'　'+g.marks.length+'/3':'')+'</span></div>';
  const notes=g.log.slice(-2).map(t=>'<div>'+report(t)+'</div>').join('');
  const lead='<div class="warHead"><strong>战国争锋</strong><small>'+n+' 人局　'+r.round+'/'+r.rounds+' 局</small>'+identityLine+
-  '<div class="warNav">'+btn('exit','离桌')+btn('auto',members[me].auto?'取消托管':'托管')+btn('drawer:guide','怎么玩')+btn('drawer:history','战报')+btn('effects',fullEffects?'动效 · 全':'动效 · 简')+btn('drawer:voices','报牌 · '+voiceName)+btn('drawer:say','表情')+btn('shrink','收起')+'</div></div>';
+  '<div class="warNav">'+btn('exit','离桌')+radioBar()+btn('auto',members[me].auto?'取消托管':'托管')+btn('drawer:guide','怎么玩')+btn('drawer:history','战报')+btn('effects',fullEffects?'动效 · 全':'动效 · 简')+btn('drawer:voices','报牌 · '+voiceName)+btn('drawer:say','表情')+btn('shrink','收起')+'</div></div>';
  const last=g.calls.at(-1);
  const facing=last&&!active?'<div class="warCast type'+last.card+'"><small>'+whom(last.seat)+'</small>'+warArt(last.card)+'<b>'+cards[last.card][0]+'</b></div>':'';
  const center='<div class="warCenter">'+facing+'<small>第 '+g.cycle+(g.identity?'':' / '+g.rounds)+' 轮　·　主公 '+g.hp[lord]+'/'+g.maxHP[lord]+'</small>'+
@@ -57045,7 +57188,7 @@ function partyGames({random,seq,need,shuffle}){
  const ports=[5,6,7,8].map(size=>beaconRules({random,seq,need,shuffle,size})),beacon=ports[0];
  const sizes={echo:4,ferry:4,beacon:5,spy:4,five:2,reversi:2};
  const labels={beacon:'战国争锋',spy:'谁是卧底',five:'五子棋',reversi:'黑白棋',echo:'剧本杀 · 零点重播',ferry:'剧本杀 · 雾港末班船'};
- const mysteryHelp='4–6 人。私读角色与动机，轮流公开证词、搜证、质询，最后匿名投票。凶手可误导，唯一最高票指中凶手则调查方获胜，平票凶手逃脱。';
+ const mysteryHelp='4–6 人。私读角色与动机，轮流公开证词、搜证、质询，搜证时可冒险推断，答对或两人亮证可提前解锁物证，答错公开自己的凭证。最后匿名投票。凶手可误导，唯一最高票指中凶手则调查方获胜，平票凶手逃脱。';
  const help={echo:'AI 直播间的死者仍在回应弹幕。'+mysteryHelp,ferry:'暴雨封港，失踪的船长留下两张船票。'+mysteryHelp,beacon:beacon.help,
   spy:'四人各看自己的词，三人同词。轮流写一句话或选一条描述，再匿名投票找出卧底。平票加赛一轮，仍平票则卧底逃脱。平民每人押 1 分。',
   five:'黑先白后，横、竖或斜线连成五子即胜，长连也算。满盘未胜为和局。',
@@ -57159,6 +57302,15 @@ function partyGames({random,seq,need,shuffle}){
   const [a,b,x,y,z,w]=row.split(' ');
   pairs.push([a,b,x+'|'+y+'|我小时候就认识|名字只有几个字',z+'|'+w+'|我小时候就认识|名字只有几个字'])
  }
+ pairs.push(
+  ['弹幕','评论','会从画面飘过去|密的时候挡住脸|可以调透明度|跟着进度走','能被置顶|有人盖楼|可以慢慢翻|看完才去写'],
+  ['直播','首映','能当场回应|可能突然断线|可以送礼|有人连麦','常有红毯|有固定场次|观众很期待|结束后有人剧透'],
+  ['剧透','预告','有人很讨厌|可能毁了惊喜|常被要求折叠|会提前知道结局','官方主动发布|只剪一小段|结尾常给日期|有时比正片好看'],
+  ['高铁','地铁','会发热水|对号入座|适合跨省|沿途有田野','早晚很挤|按颜色换线|有吊环|过几分钟又来'],
+  ['奶茶','果茶','经常加珍珠|有人用鲜奶|颜色偏浅褐|很有饱腹感','能看见切片|常有酸味|有时要捣几下|夏天更想喝'],
+  ['拼图','积木','先找四个角|拼好能装框|缺一块很难受|通常是平面','能越搭越高|倒下声音很大|可以自由组合|常有凸起'],
+  ['语音','视频','只用听|有人会转文字|不用整理头发|怕听到自己声音','能看见背景|有人开美颜|比较费流量|要注意光线'],
+  ['露营','野餐','晚上也能继续|常要打地钉|怕半夜下雨|会带睡袋','常在午后|喜欢铺格子布|可以带三明治|吃完就走']);
  const dirs=[-1,0,1].flatMap(x=>[-1,0,1].map(y=>[x,y])).filter(([x,y])=>x||y);
  const people=seq(4);
  // Each edition draws a different culprit; the forensic trail follows the drawn role.
@@ -57173,7 +57325,7 @@ function partyGames({random,seq,need,shuffle}){
     ['灯光师','你私自出租了灯架。','我在天台修灯。','零点画面窗外还是干的，23:45 就下雨了。'],
     ['记者','你买过内部聊天记录。','我在采访粉丝。','导播台有一个叫作替身的离线工程。']],
    trace:['白色','蓝色','白色','蓝色','绿色','绿色'],key:['月','星','星','月','月','星'],
-   a:'23:34 隔音间的门只开启一次。感应器拍到工牌挂绳，颜色为',b:'23:37 替身工程由同一张不可转借的工牌签名，读取到图标',
+   a:'23:34 隔音间的门只开启一次。开门者的工牌挂绳是',b:'23:37 替身工程由同一张不可转借的工牌签名，读取到图标',
    item:'工牌',truth:'趁录音时杀害林舟，用合成语音、旧画面和定时留言伪造零点直播。'},
   ferry:{
    intro:'海岛夜游最后一班船。21:10，游客听到船长广播，21:15 船长却被发现死在封闭的旧候船厅。两张同号船票，一张在船上，一张在死者手里。',
@@ -57185,18 +57337,34 @@ function partyGames({random,seq,need,shuffle}){
     ['摄影师','你偷录了船长的私人谈话。','我在船头拍海鸟。','20:55 的长曝光里只有一个人从旧厅回船。'],
     ['潜导','你隐瞒了违规下潜记录。','我在整理救生衣。','广播机有定时播放功能，今晚启用过。']],
    trace:['铜','银','银','铜','黑铁','黑铁'],key:['鲸','鲸','锚','锚','锚','鲸'],
-   a:'20:47 旧厅内侧的机械锁留下新鲜金属屑，材质是',b:'20:55 唯一返船者的通行徽章在验票蜡上留下印记',
+   a:'20:47 旧厅门锁里发现开门徽章刮下的金属屑，材质是',b:'20:55 唯一返船者的徽章在验票蜡上留下图案',
    item:'通行徽章',truth:'用重印船票把船长引进旧厅行凶，再返回船上播放旧广播，制造船长仍在船上的假象。'}
  };
  const chapters=['陈述','搜证','质询','密投'];
  const suspects=g=>seq(g.size).map(i=>scripts[g.kind].roles[g.cast[i]][0]);
  function inspect(g,s){
   const d=scripts[g.kind],i=g.cast[s],killer=g.cast[g.killer],names=suspects(g),[role,motive,claim,clue]=d.roles[i];
-  const badges=g.cast.map((j,k)=>k===s||g.examined.includes(k)?d.trace[j]+' · '+d.key[j]:null);
-  const trail=[d.a+d.trace[killer]+'。',d.b+'「'+d.key[killer]+'」。'];
-  const options=[[claim,'我承认一件事。'+motive],[clue,'我暂不公开我的线索。'],names.map(x=>'质询'+x),names.map(x=>'投给'+x)][g.actNo];
+  const live=g.kind==='echo',fields=live?['挂绳颜色','工牌图案']:['徽章材质','徽章图案'];
+  const parts=j=>[d.trace[j],({星:'星形',月:'月牙形',鲸:'鲸鱼',锚:'船锚'})[d.key[j]]];
+  const visible=g.cast.map((j,k)=>k===s||g.examined.includes(k)?parts(j):null);
+  const badges=visible.map(v=>!v?null:live?'工牌挂绳是'+v[0]+'，图案是'+v[1]:'通行徽章是'+v[0]+'制的，图案是'+v[1]);
+  const trail=[d.a+d.trace[killer]+'。',d.b+'「'+parts(killer)[1]+'」。'];
+  const raid=g.kind==='echo'?'解锁后台备份':'打开船长保险柜';
+  const options=[[claim,'坦白 · '+motive.replaceAll('你','我')],[clue,'保密 · 拒绝出示','公开我的'+d.item+'，参与'+raid],names.map(x=>'质询'+x),names.map(x=>'投给'+x)][g.actNo];
   const end=g.win!==null;
-  return {intro:d.intro,role,motive,clue,mission:g.killer===s?'你是凶手。'+d.truth+' 设法分散票数。':'你是调查方。核对证词和物证，找出凶手。',names,badges,item:d.item,chapter:chapters[g.actNo],trail:trail.slice(0,Math.min(2,g.actNo)),talk:g.talk.slice(),options,
+  const puzzle=live?['哪条记录能证明零点的互动可以提前安排？','23:20 留言进入定时队列','23:36 手表停跳','23:45 窗外开始下雨']:['哪件事让两张同号票都能通过？','旧船使用双音汽笛','验票机离线，无法查重','涨潮冲走旧厅脚印'];
+  if(g.actNo===1&&!g.solved&&g.pledges.length<2)options.push(...puzzle.slice(1).map(x=>'推断 · '+x));
+  const unlocked=g.solved||g.pledges.length>=2;
+  const evidence=trail.slice(0,unlocked||g.actNo===3?2:Math.min(1,g.actNo));
+  const findings=visible.map(v=>{
+   if(!v)return '尚未查验';
+   if(!evidence.length)return '等待现场物证';
+   const mismatch=evidence.findIndex((t,k)=>!t.includes(v[k]));
+   return mismatch>=0?fields[mismatch]+'不符，可排除':evidence.length===1?fields[0]+'吻合，待核对图案':'两项物证均吻合'
+  });
+  const twist=g.kind==='echo'?'监控恢复了。零点的直播画面里，窗外竟然没有雨。':'船上只有单音汽笛，广播里却响了两声。';
+  const event=[d.intro,twist+(g.solved?' 推断正确，第二条物证已公开。':g.pledges.length>=2?' 两人亮证，已解锁物证。':' 答对或两人亮证，立即解锁物证。答错会公开你的凭证。'),unlocked?(live?'后台恢复。核对谁的工牌既开了门，又签发替身工程。':'保险柜已打开。比对门锁金属屑和返船印记。'):'调查受阻。先查一人，投票时才能看到第二条物证。', '最后一次指认。凶手独得最高票才算破案，平票即逃脱。'][g.actNo];
+  return {puzzle:g.actNo===1&&!unlocked?puzzle[0]:'',first:g.first,event,pledges:g.pledges.length,intro:d.intro,role,motive,clue,mission:g.killer===s?'你是凶手。'+d.truth+' 设法分散票数。':'你是调查方。核对证词和物证，找出凶手。',names,badges,item:d.item,chapter:chapters[g.actNo],findings,trail:evidence,talk:g.talk.slice(),options,
    choices:!end&&s===g.turn?seq(options.length).filter(k=>g.actNo<2||k!==s):[],
    reveal:end?names.map((x,k)=>x+' · '+(k===g.killer?'凶手':'调查方')+' · 投给'+names[g.votes[k]]):null}
  }
@@ -57210,7 +57378,17 @@ function partyGames({random,seq,need,shuffle}){
   }else{
   need(m.op==='choose'&&v.choices.includes(i));
   if(g.actNo===3)g.votes[s]=i;
-  else {if(g.actNo===2){g.examined.push(i);v.badges[i]=inspect(g,s).badges[i]}
+  else {if(g.actNo===1&&i>=3){
+    if(i===(g.kind==='echo'?3:4)){
+     g.solved=true;v.options[i]+=' · 推断成立，物证公开'
+    }else{
+     g.examined.push(s);v.options[i]+=' · 推断不成立，出示'+v.badges[s]
+    }
+   }
+   if(g.actNo===1&&i===2){
+    g.pledges.push(s);g.examined.push(s);v.options[i]+=' · '+v.badges[s]
+   }
+   if(g.actNo===2){g.examined.push(i);v.badges[i]=inspect(g,s).badges[i]}
    g.talk.push(v.role+' · '+v.options[i]+(g.actNo===2?'　对方出示'+v.item+'「'+v.badges[i]+'」':''))}
   }
   g.turn=(s+1)%g.size;
@@ -57218,11 +57396,11 @@ function partyGames({random,seq,need,shuffle}){
   if(g.actNo<3){g.actNo++;g.phase=['statement','search','question','vote'][g.actNo];return}
   const totals=seq(g.size).map(k=>g.votes.filter(x=>x===k).length),caught=totals.every((n,k)=>k===g.killer||n<totals[g.killer]);
   g.win=caught?g.votes.findIndex(x=>x===g.killer):g.killer;
-  g.reason=(caught?'破案':'凶手逃脱')+' · '+v.names[g.killer]+scripts[g.kind].truth+' 动机：'+scripts[g.kind].roles[g.cast[g.killer]][1];
+  g.reason=(caught?'破案':'凶手逃脱')+(g.solved?' · 推断还原':g.pledges.length>=2?' · 联手取证':' · 最后通牒')+' · '+v.names[g.killer]+scripts[g.kind].truth+' 动机：'+scripts[g.kind].roles[g.cast[g.killer]][1];
   g.delta=seq(g.size).map(j=>(caught?1:-1)*(j===g.killer?1-g.size:1))
  }
  function create(g,previous){
-  if(scripts[g.kind])return Object.assign(g,{cast:shuffle(seq(6)).slice(0,g.size),killer:Math.floor(random()*g.size),actNo:0,examined:[],phase:'statement',talk:[],votes:[]});
+  if(scripts[g.kind])return Object.assign(g,{cast:shuffle(seq(6)).slice(0,g.size),killer:Math.floor(random()*g.size),actNo:0,pledges:[],examined:[],phase:'statement',talk:[],votes:[]});
   if(g.kind==='beacon')return ports[g.size-5].create(g);
   if(g.kind==='spy'){
    g.pool=previous?.pool?.length?previous.pool.slice():shuffle(seq(pairs.length));
@@ -57232,7 +57410,8 @@ function partyGames({random,seq,need,shuffle}){
    g.spy=Math.floor(random()*4);g.words=[];g.clues=[];g.votes=[];g.talk=[];g.phase='describe';g.pass=1;
    for(const i of people){
     const k=i===g.spy?1-flip:flip;
-    g.words.push(a[k]);g.clues.push(shuffle([...a[k+2].split('|'),'我在海边见过','看心情才会注意它']))
+    g.words.push(a[k]);const hints=a[k+2].split('|');
+     g.clues.push([...shuffle(hints),...shuffle(hints.map((x,i)=>x+'，而且'+hints[(i+1)%hints.length])),...shuffle(['我能马上想到它的样子','有人比我更熟悉它','我会先想到一个场景','很容易让人想到另一样东西'])])
    }
   }else{
    const n=g.kind==='five'?15:8;g.n=n;g.turn=0;g.cells=Array(n*n).fill(0);
@@ -57305,12 +57484,12 @@ function partyGames({random,seq,need,shuffle}){
   if(g.kind==='beacon')return ports[g.size-5].view(g,s);
   const choices=options(g,s),end=g.win!==null;
   if(g.cells)return {cells:g.cells,n:g.n,choices};
-  return {choices,word:g.words[s],clues:g.clues[s],talk:g.talk,pass:g.pass,reveal:end?g.words:null}
+  return {first:g.first,choices,word:g.words[s],clues:g.clues[s],talk:g.talk,pass:g.pass,reveal:end?g.words:null}
  }
  function bot(g,s){
   if(scripts[g.kind]){
    const v=inspect(g,s),a=shuffle(v.choices);
-   return {op:'choose',value:g.actNo===2?a.find(i=>!v.badges[i])??a[0]:g.actNo===3?a.find(i=>v.badges[i]&&v.trail.every((t,j)=>t.includes(v.badges[i].split(' · ')[j])))??a[0]:g.actNo===1&&s!==g.killer?0:a[0]}
+   return {op:'choose',value:g.actNo===2?a.find(i=>!v.badges[i])??a[0]:g.actNo===3?a.find(i=>v.findings[i]==='两项物证均吻合')??a[0]:g.actNo===1&&s!==g.killer?(g.pledges.length<2&&random()<.54?2:0):a[0]}
   }
   if(g.kind==='beacon')return ports[g.size-5].bot(g,s);
   const a=shuffle(options(g,s));
@@ -61106,7 +61285,7 @@ function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
  function deadline(r){
   r.phaseRev=change+1;r.botDue=0;
   if(rules.parallel(r.g)){r.botDue=now()+700;r.until=now()+60000;return}
-  const delay=r.kind==='beacon'&&r.g.calls.at(-1)?.step===r.g.steps?1000:
+  const delay=['echo','ferry'].includes(r.kind)?4500:r.kind==='spy'?3200:r.kind==='beacon'&&r.g.calls.at(-1)?.step===r.g.steps?1000:
    r.kind==="mahjong"&&r.g.phase==="discard"?1250:700;
   const p=r.members[r.g.turn];
   p.manualUntil=now()+(['response','rescue'].includes(r.g.phase)?15000:60000);
@@ -61224,7 +61403,10 @@ function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
   const member=r.members.find(m=>m.id===id),next=name(id);
   if(member.name!==next){member.name=next;update(r)}
  }
- return {request,snapshot,tick,leave,restore,rename,has:id=>!!owns(id)}
+ return {request,snapshot,tick,leave,restore,rename,voicePeers(id,serial){
+  const r=owns(id);
+  return r&&r.serial===serial?r.members.filter(p=>!p.bot&&p.id!==id).map(p=>p.id):[]
+ },has:id=>!!owns(id)}
 }
 
 return tableHouse;})();
@@ -61243,6 +61425,7 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
  const phrases='👋大家好 🫖喝杯茶 😄今天手气好 🥰合作愉快 🙏多多关照 🤝好久不见 🤔让我想想 😅差一点 🫣不敢看 😂笑死我了 😭太难了 😎稳住 🤫悄悄听牌 🥳漂亮 👏打得好 😮还有这手 🐢慢慢来 ⏳稍等一下 🧊冷静冷静 🔥状态来了 🍀借点好运 🌊时来运转 🐟摸条大鱼 🍵喝口水 🐼别紧张 🤯看不懂了 🙈手滑了 💪再来一把 🌙晚安啦 🫶谢谢大家'.split(' ');
  const canPlay=r=>r.game.canAct??(r.game.turn===r.mine);
  const bubble=(r,j)=>{return Object.entries(r.signals||{}).filter(([i,m])=>(m.to??+i)===j&&m.until>now()).map(([i,m])=>'<span class="seatSay" data-sender="'+i+'" data-receiver="'+j+'" data-until="'+m.until+'">'+(+i===j?'':(+i+1)+'号送来 ')+phrases[m.index]+'</span>').join('')};
+ let hintPage=0;
  let standingUp=false,entered=-1,recipient=-1,identity=true,castSize=4,rollAt=0;
  const isCase=k=>k==='echo'||k==='ferry';
  function guide(kind,classic=identity){
@@ -61270,13 +61453,65 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
  let data=null,room=0,kind='mahjong',rounds=5,selected=[],from=-1,ask='',pending=false,feedback='',lastKey='',lastTick=0,lastPeers='',lastInvite='';
  const localUsers=new Map([['self',{scene:'cove5',nickname:options.nickname}]]);
  const practice=offline?tableHouse(rules,localUsers,()=>{},now):null;
+ // Opt-in mono table audio. Each 256 ms frame is relayed only to listeners at this table.
+ let radio=null;
+ const radioBar=()=>offline?'':btn('listen',radio?'退出语音':'加入语音')+(radio?btn('mic',radio.stream?'关麦':radio.asking?'授权中':'开麦',radio.stream?'directExit':'gold'):'');
+ function mute(v){
+  if(!v)return;
+  v.stream?.getTracks().forEach(t=>t.stop());v.input?.disconnect();v.node?.disconnect();v.stream=null
+ }
+ function disconnect(){
+  const v=radio;if(!v)return;
+  radio=null;mute(v);v.ctx.close().catch(()=>{});others.audio({op:'listen',enabled:false,serial:v.serial}).catch(()=>{})
+ }
+ async function connectAudio(r,k){
+  try{
+   if(k==='listen'){
+    if(radio){disconnect();return}
+    const ctx=new AudioContext({sampleRate:16000}),v=radio={ctx,serial:r.serial,ends:new Map(),busy:0};
+    await ctx.resume();if(v!==radio)return;
+    await others.audio({op:'listen',enabled:true,serial:v.serial});
+    if(v===radio)ui.note('已加入同桌语音 · 麦克风关闭')
+   }else{
+    const v=radio;if(!v||v.asking)return;
+    if(v.stream){mute(v);return}
+    v.asking=true;refresh();
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    if(v!==radio){stream.getTracks().forEach(t=>t.stop());return}
+    v.asking=false;v.stream=stream;
+    v.input=v.ctx.createMediaStreamSource(stream);v.node=v.ctx.createScriptProcessor(4096,1,1);
+    v.input.connect(v.node);v.node.connect(v.ctx.destination);
+    stream.getAudioTracks()[0].onended=()=>{if(v.stream===stream){mute(v);refresh()}};
+    v.node.onaudioprocess=e=>{
+     if(v.stream!==stream||v.busy>=3)return;
+     const a=e.inputBuffer.getChannelData(0),pcm=Int16Array.from(a,x=>Math.max(-1,Math.min(1,x))*32767);
+     if(!pcm.some(x=>Math.abs(x)>150))return;
+     v.busy++;others.audio({serial:v.serial,audio:btoa(String.fromCharCode(...new Uint8Array(pcm.buffer)))}).catch(()=>{
+      if(v===radio){disconnect();refresh();ui.note('语音中断，请重新加入')}
+     }).finally(()=>v.busy--)
+    }
+   }
+  }catch{disconnect();ui.note('语音不可用，请检查网络、浏览器与麦克风权限')}
+  finally{refresh()}
+ }
+ function hear(m){
+  const v=radio;if(v?.serial!==m.serial||!data?.table?.members.some(p=>p.id===m.from))return;
+  const c=v.ctx,b=c.createBuffer(1,4096,16000),pcm=new Int16Array(Uint8Array.from(atob(m.audio),x=>x.charCodeAt(0)).buffer);
+  b.copyToChannel(Float32Array.from(pcm,x=>x/32768),0);
+  const at=Math.max(c.currentTime+.025,v.ends.get(m.from)||0);if(at>c.currentTime+.6)return;
+  const src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.start(at);v.ends.set(m.from,at+b.duration)
+ }
+ globalThis.addEventListener?.('pagehide',disconnect);
+ globalThis.document?.addEventListener?.('visibilitychange',()=>{if(document.hidden&&radio){disconnect();refresh()}});
  function refresh(){
   if(ui.page!=='club')return;
   const panel=ui.$('panel'),top=panel.scrollTop,opened=ui.$('clubRules')?.open;
   const clue=ui.$('spyClue'),draft=clue?.value,focus=clue&&globalThis.document?.activeElement===clue;
   const host=ui.$('content'),scroll=drawer&&host.querySelector?.('.sheet-'+drawer)?.scrollTop;
   const hand=host.querySelector?.('.warScroll')?.scrollLeft;
+  const pages=['dossier','archive','comparison'].map(k=>host.querySelector?.('.'+k)?.open);
   host.innerHTML=html();
+  ['dossier','archive','comparison'].forEach((k,i)=>{const el=host.querySelector?.('.'+k);if(el&&pages[i]!=null)el.open=pages[i]});
   if(hand&&host.querySelector?.('.warScroll'))host.querySelector('.warScroll').scrollLeft=hand;
   if(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
    const seats=host.querySelectorAll?.('.mjSeat,.warSeat,.seatName');
@@ -61319,6 +61554,7 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
   if(key!==lastKey){
    beaconPick="";
    if(drawer.startsWith('seat')&&(!r||r.serial!==data?.table?.serial||r.round!==data?.table?.round))drawer='';
+   if(radio&&radio.serial!==r?.serial)disconnect();
    const old=data?.table;
    if(!(r?.game?.ready&&r.game.canAct&&old?.serial===r.serial&&old.round===r.round&&old.game?.phase===r.game.phase))selected=[];
    from=-1;feedback='';
@@ -61332,7 +61568,8 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
  }
  function receive(m){
   if(offline)return;
-  if(!m)silenceFog();
+  if(m?.type==='tableAudio')return hear(m);
+  if(!m){disconnect();silenceFog()}
   if(m===false&&data?.table){feedback='连接中断，正在尝试恢复座位…';refresh();return}
   if(!m){club.showGame?.(null);if(data?.table?.round)seatPlayers(null);data=null;lastKey='';ask='';room=0;selected=[];from=-1;badge();refresh();if(m===null)sync();return}
   if(m.resumed){lastKey='';feedback='';ask='';selected=[]}
@@ -61367,6 +61604,7 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
   }finally{pending=false;refresh()}
  }
  function tick(){
+  if(radio&&ui.page!=='club')disconnect();
   if(!offline&&!data)return;
   if(standingUp&&ready()){standingUp=false;if(!data?.table)refresh()}
   if(practice&&data?.table&&(now()>=data.table.until||data.table.botDue&&now()>=data.table.botDue)){practice.tick();apply(practice.snapshot('self'))}
@@ -61558,7 +61796,7 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
    if(r>12)for(let j=0;j<8;j++)dot(x+Math.sin(j*Math.PI/4)*r*.44,y+Math.cos(j*Math.PI/4)*r*.44,r*.075,paper)
   }
   function cane(x,y,h,deg=0,f=green){
-   c.save();c.translate(x,y);c.rotate(deg*Math.PI/180);c.scale(Math.min(1.14,h/24),h/26);
+   c.save();c.translate(x,y);c.rotate(deg*Math.PI/180);c.scale((n===8 ? .75:Math.min(.82,h/32)),h/26);
    line(f,9,0,-10,0,10);line('#fff9dc',3,0,-9,0,9);
    for(const z of [-11,0,11]){line(f,5.5,-3.7,z,3.7,z);line('#96c295',.85,-3,z-1,3,z-1)}
    c.restore()
@@ -61591,8 +61829,8 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
    line(red,3.5,24,47,16,56,9,56)
   }else if(n===8){
    for(const k of [-1,1]){
-    for(const x of [10,62])cane(x,50+22*k,32);
-    cane(27,50+22*k,28,-33*k,blue);cane(45,50+22*k,28,33*k,blue)
+    for(const x of [14,58])cane(x,50+20*k,31);
+    cane(29,50+20*k,26,-21*k,blue);cane(43,50+20*k,26,21*k,blue)
    }
   }else if(n===6){
    for(const x of [15,36,57])for(const y of [27,73])cane(x,y,32)
@@ -61622,10 +61860,10 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
   const medal=e=>e?.patterns?'<div class="huSeal" data-win="'+[r.serial,r.round,e.seat,e.step].join('-')+'" role="status"><b>'+e.action+'</b>'+fanText(e)+'</div>':'';
   function station(m,j){
    const d=rel(j),out=g.river.filter(x=>x.by===j),won=g.winners.includes(j),action=events.findLast(x=>x.seat===j);
-   const tags=(g.first===j?'<b>庄</b> ':'')+(g.ready?(g.ready[j]?'已确认':'选择中'):won?'已胡':g.lack[j]>=0?'缺'+'万筒条'[g.lack[j]]:'')+' '+sign(g.balance[j]);
+   const tags=(g.first===j?'<b>庄</b> ':'')+(g.ready?(g.ready[j]?'已确认':'选择中'):won?'已胡':g.lack[j]>=0?'缺'+'万筒条'[g.lack[j]]:'')+' <span class="seatScore">'+sign(g.balance[j])+'</span>';
    const melds=g.melds[j].map(a=>{
     const v=a[0],kind=events.findLast(e=>e.seat===j&&e.tile===v&&['碰','明杠','补杠','暗杠'].includes(e.action))?.action;
-    return '<span>'+ (kind||(a.length===4?'杠':'碰'))+mini(v)+'×'+a.length+'</span>'
+    return btn('drawer:meld'+j,'<b>'+ (kind||(a.length===4?'杠':'碰'))+'<em>'+tile(v)+'</em></b><span class="openTiles">'+mini(v).repeat(a.length)+'</span>','meld '+(a.length===4?'four':''))
    }).join('');
    return '<div class="mjSeat d'+d+((g.ready?!g.ready[j]:g.turn===j)?' active':'')+(won?' won':'')+'">'+bubble(r,j)+'<div class="mjPlayer">'+btn('recipient:'+j,['🦦','🐈','🐇','🐼'][m.spot],'mjPortrait')+'<div><strong>'+who(j)+'</strong><small>'+positions[d]+(m.auto?' · 托管 ':' ')+tags+'</small></div></div>'+
     (d&&!won?'<div class="mjBack" aria-label="余牌 '+g.counts[j]+' 张">'+'<i></i>'.repeat(g.counts[j])+'</div>':'')+
@@ -61640,11 +61878,16 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
   }).join('');
   const buttons=mine?g.options.map((o,i)=>btn('offer:'+i,o.op==='lack'?'缺'+'万筒条'[o.suit]:({pong:'碰',hu:'胡',kong:'杠'})[o.op]+(o.tile!=null?' '+tile(o.tile):response&&g.last?' '+tile(g.last.tile):''),'call '+o.op)).join('')+
    (exchange?btn('exchange','确认换牌','call',selected.length!==3):lack?'':response?btn('pass','过','pass'):btn('discard','出牌','call',!selected.length)):'';
-  const tip=g.winners.includes(me)?'已胡 · 观战中':!mine&&g.ready?'已提交 · '+progress:!mine?'等待 '+who(g.turn)+(exchange?' 换牌':lack?' 定缺':response?' 响应':' 出牌'):exchange?['','传给下家','传给对家','传给上家'][g.direction]+' · 选同门三张 '+selected.length+'/3':lack?'选定缺门 · '+progress:response?play(last):'点选手牌，再点一次打出';
-  const overlay=drawer?'<aside class="mjDrawer sheet-'+drawer+'"><header><b>'+({say:'牌桌表情',voices:'报牌声音',help:'玩法说明',history:'本局牌谱'})[drawer]+'</b>'+btn('drawer:hide','关闭 ×')+'</header>'+(drawer==='voices'?voices():drawer==='say'?picker():drawer==='help'?guide('mahjong')+'<p>收起后点「返回牌桌」继续游戏。离桌会让陪练接手本轮。</p>'+btn('exit','离桌…','quit'):events.slice().reverse().map(e=>'<div>'+mini(e.tile)+play(e)+'</div>').join('')||'尚未出牌')+'</aside>':'';
-  return '<div class="mjRoom'+(live?' live':'')+'"><div class="mjHead"><strong>血战到底 <small>'+r.round+'/'+r.rounds+' 局</small></strong>'+btn('exit','离桌','directExit')+btn('auto',r.members[me].auto?'取消托管':'托管')+btn('drawer:say','表情')+btn('live',live?'牌桌':'实景')+btn('sound',sound?'音效开':'音效关')+(gameCalls()?btn('drawer:voices',voice?narrators[speaker]+' ▾':'报牌关'):'')+btn('drawer:history','牌谱')+btn('drawer:help','菜单')+btn('shrink','收起')+'</div>'+
+  const tip=g.winners.includes(me)?'已胡 · 观战中':!mine&&g.ready?'已提交 · '+progress:!mine?'等待 '+who(g.turn)+(exchange?' 换牌':lack?' 定缺':response?' 响应':' 出牌'):exchange?['','传给下家','传给对家','传给上家'][g.direction]+' · 选同门三张 '+selected.length+'/3':lack?'选定缺门 · '+progress:response?'请选择':'点选手牌，再点一次打出';
+  const inspectSeat=/^meld[0-3]$/.test(drawer)?Number(drawer.at(-1)):-1;
+  const enlarged=inspectSeat<0?'':g.melds[inspectSeat].map(a=>{
+   const v=a[0],e=events.findLast(e=>e.seat===inspectSeat&&e.tile===v&&/碰|杠/.test(e.action));
+   return '<div class="bigMeld"><strong>'+(e?.action||(a.length===4?'杠':'碰'))+'　'+tile(v)+'</strong><div>'+mini(v).repeat(a.length)+'</div></div>'
+  }).join('');
+  const overlay=drawer?'<aside class="mjDrawer sheet-'+drawer+'"><header><b>'+(inspectSeat>=0?who(inspectSeat)+' · 碰杠明细':({say:'牌桌表情',voices:'报牌声音',help:'玩法说明',history:'本局牌谱'})[drawer])+'</b>'+btn('drawer:hide','关闭 ×')+'</header>'+(inspectSeat>=0?enlarged:drawer==='voices'?voices():drawer==='say'?picker():drawer==='help'?bar(btn('shrink','收起') ,btn('drawer:say','表情') ,btn('live',live?'牌桌':'实景') ,btn('sound',sound?'音效开':'音效关'),(gameCalls()?btn('drawer:voices',voice?narrators[speaker]+' ▾':'报牌关'):'') ,btn('drawer:history','牌谱'))+guide('mahjong')+'<p>收起后点「返回牌桌」继续游戏。离桌会让陪练接手本轮。</p>'+btn('exit','离桌…','quit'):events.slice().reverse().map(e=>'<div>'+mini(e.tile)+play(e)+'</div>').join('')||'尚未出牌')+'</aside>':'';
+  return '<div class="mjRoom'+(live?' live':'')+'"><div class="mjHead"><strong>血战到底 <small>'+r.round+'/'+r.rounds+' 局</small></strong>'+btn('exit','离桌','directExit')+btn('auto',r.members[me].auto?'取消托管':'托管')+radioBar()+btn('drawer:help','菜单')+'</div>'+
    '<div class="mjFelt">'+(exchange?'<div class="diceRead" title="1、4 下家 · 2、5 对家 · 3、6 上家"><b style="animation-delay:-'+Math.min(1000,Math.max(0,now()-rollAt))+'ms">'+['','⚀','⚁','⚂','⚃','⚄','⚅'][g.dice]+'</b>'+g.dice+' 点 · 换给'+positions[g.direction]+'</div>':'')+r.members.map(station).join('')+'<div class="mjCompass dir'+rel(g.turn)+'"><strong>'+g.wall+'</strong>张'+time(r)+'</div>'+
-   (last?'<div role="status" class="mjLatest '+(!last.patterns&&now()-lastCue<650?'fresh':'')+'">'+mini(last.tile,true)+play(last)+'</div>':'')+'</div>'+
+   (last?'<div role="status" class="mjLatest '+(/碰|杠/.test(last.action)?'meldFlash ':'')+(!last.patterns&&now()-lastCue<650?'fresh':'')+'">'+mini(last.tile,true)+play(last)+'</div>':'')+'</div>'+
    '<div class="mjControls"><span>'+(r.members[me].auto?'电脑代打中 · 点取消托管接手':feedback?safe(feedback):tip)+'</span>'+buttons+'</div><div class="mjRack">'+tiles+'</div>'+overlay+'</div>'
  }
  function card(i,pos=-1,disabled=true){
@@ -61687,9 +61930,6 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
  }
  function partyTable(g,me){
   const p=rules.party,choose=(i,v)=>btn('choice:'+i,v,'gold');
-  if(g.chapter){
-   return '<article class="caseFile"><div class="caseSteps">'+['陈述','搜证','质询','密投'].map(c=>'<span class="'+(g.chapter===c?'here':'')+'">'+c+'</span>').join('')+'</div><small>私密角色卡 · 请勿展示</small><h3>'+g.role+'</h3><p>'+g.intro+'</p><b>'+g.mission+'</b><p>你的秘密　'+g.motive+'<br>你的'+g.item+'　'+g.badges[me]+'<br>私有线索　'+g.clue+'</p><div class="caseProof">'+g.trail.join('<br>')+'</div><div class="caseRoster">'+g.names.map((n,i)=>'<span>'+(i+1)+' · '+n+(g.badges[i]?'　'+g.badges[i]:'')+'</span>').join('')+'</div><b>'+(g.choices.length?({陈述:'选择证词，或亲自发言',搜证:'公开线索或保留秘密',质询:'点一人查验凭证，或自行辩解',密投:'指认凶手 · 投票后不可更改'})[g.chapter]:'等待 '+g.names[g.turn]+' '+g.chapter)+'</b><div class="caseOptions">'+g.choices.map(i=>choose(i,g.options[i])).join('')+(g.choices.length&&g.phase!=='vote'?'<div class="spyLine"><input id="spyClue" maxlength="60" placeholder="或自述、推理、辩解">'+btn('discuss','提交发言')+'</div>':'')+'</div><details open><summary>证词与搜证记录</summary>'+g.talk.map(x=>'<p>'+safe(x)+'</p>').join('')+'</details></article>'
-  }
   if(g.cells){
    const counts=[1,2].map(k=>g.cells.filter(x=>x===k).length);
    return '<div class="stoneInfo">你执'+(me?'白':'黑')+'　● 黑 '+counts[0]+'　○ 白 '+counts[1]+'</div><div class="stones n'+g.n+'" style="--n:'+g.n+'">'+g.cells.map((v,i)=>{
@@ -61697,7 +61937,32 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
     return '<button aria-label="'+(i%g.n+1)+' 列 '+(Math.floor(i/g.n)+1)+' 行" data-club="choice:'+i+'" class="stone s'+v+(g.last===i?' last':'')+'" '+(ok?'':'disabled')+'></button>'
    }).join('')+'</div>'
   }
-  return '<section class="warTable"><small>第 '+g.pass+' 轮　/　仅你可见</small><h3>你的词　'+g.word+'</h3>'+(g.choices.length?(g.phase==='vote'?'选出你怀疑的卧底':'写一句或选一条，不要说出你的词。<div class="spyLine"><input id="spyClue" placeholder="自定义描述，最多 32 字" maxlength="32" autocomplete="off">'+btn('tell','发言','gold')+'</div>'):'')+bar(...g.choices.map(i=>choose(i,g.phase==='vote'?'投 '+(i+1)+' 号':g.clues[i])))+'</section>'+g.talk.map(x=>'<p>'+(x.seat+1)+' 号　'+safe(x.text)+'</p>').join('')
+  const r=data.table,story=!!g.chapter,voting=g.phase==='vote',my=g.choices.length>0;
+  const names=story?g.names:r.members.map(m=>safe(m.name.split(' · ')[0]));
+  const line=story?['陈述','搜证','质询','密投']:['描述','投票'];
+  const phase=g.chapter||(voting?'投票':'描述'),n=names.length,step=(g.turn-g.first+n)%n;
+  const route=names.map((_,k)=>{
+   const i=(g.first+k)%n;
+   return '<div class="seatName '+(k===step?'current':k<step?'done':'')+'">'+bubble(r,i)+btn('recipient:'+i,(i+1)+' · '+(i===me?'我':names[i]))+'<small>'+(k<step?'✓ 已'+phase:k===step?phase+'中':'等待')+'</small></div>'
+  }).join('');
+  const log=g.talk.map(t=>story?safe(t):(t.seat+1)+' 号 · '+safe(t.text)).reverse();
+  const prompt=story?({陈述:'交代案发时你在哪',搜证:'交线索，或亮证协助调查',质询:'查验一人的'+g.item,密投:'选出凶手，提交后无法更改'})[phase]:voting?'投出你认为拿了不同词的人':'描述你的词，别直接说出答案';
+  const proof=story?g.trail.map(t=>'<p>'+t+'</p>').join(''):'';
+  const info=story?'<details class="dossier"><summary>我的秘密和线索 · 仅自己可见</summary>'+g.intro+'<p>'+g.motive+'</p>我的'+g.badges[me]+'<p>'+g.clue+'</p></details>':'';
+  const head=story?'<h3>'+g.role+' · '+(g.mission.startsWith('你是凶手')?'凶手':'调查方')+'</h3><div>'+g.mission+'</div>'+info+'<div class="dispatch">'+g.event+(phase==='搜证'?'　亮证 '+g.pledges+'/2':'')+'</div>':'<h3>你的词　'+g.word+' <small>仅你可见</small></h3>';
+  const paged=!story&&!voting&&my;
+  const choices=paged?g.choices.slice((hintPage%Math.ceil(g.choices.length/4))*4,(hintPage%Math.ceil(g.choices.length/4)+1)*4):g.choices;
+  const options=choices.map(i=>(story&&g.puzzle&&i===3?'<strong>'+g.puzzle+'</strong>':'')+choose(i,story?'<span>'+g.options[i]+(line.indexOf(phase)>=2?'<br><small>'+g.findings[i]+'</small>':'')+'</span>':voting?'投 '+(i+1)+' 号':g.clues[i])).join('');
+  const input=my&&!voting?'<div class="spyLine"><input id="spyClue" maxlength="'+(story?60:32)+'" placeholder="也可自己输入发言">'+btn(story?'discuss':'tell','发言')+'</div>':'';
+  return '<article class="caseFile '+g.kind+'"><div class="caseSteps" style="grid-template-columns:repeat('+line.length+',1fr)">'+line.map(c=>'<span class="'+(phase===c?'here':'')+'">'+c+'</span>').join('')+'</div>'+head+
+   '<div class="track" style="--people:'+n+'">'+route+'</div>'+
+   '<div class="nextMove">'+time(r)+(my?'轮到你 · '+prompt:'等待 '+names[g.turn]+' '+phase)+' </div>'+
+   (proof?'<div class="caseProof">'+proof+'</div>':'')+
+   '<div class="testimony">'+(log[0]||'等待首位玩家发言')+'</div>'+
+   '<div class="responses '+(story&&line.indexOf(phase)<2?'wide':'')+'">'+options+'</div>'+input+
+   (paged?btn('rotateHints','换一批 ↻','shuffleHints'):'')+
+   (story&&proof?'<details class="comparison" open><summary>物证比对 · '+(g.kind==='echo'?'先看挂绳颜色，再看工牌图案':'先看徽章材质，再看徽章图案')+'</summary>'+names.map((x,i)=>g.badges[i]?'<p><b>'+x+(i===me?'（我）':'')+'</b>　'+g.badges[i]+'。<br>'+g.findings[i]+'</p>':'').join('')+'</details>':'')+
+   '<details class="archive" '+(!story?'open':'')+'><summary>发言记录 · '+log.length+'</summary>'+log.map(t=>'<p>'+t+'</p>').join('')+'</details></article>'
  }
  function results(r,host){
   const done=r.status==='final',top=[...r.members].sort((a,b)=>b.points-a.points);
@@ -61722,12 +61987,14 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
    if(r.status==='waiting')content=waiting(r,host);
    else if(r.status!=='playing')content=results(r,host)+(g.events?.length?'<details id="clubRules"><summary>本局牌谱</summary>'+g.events.map(e=>'<div>'+safe(r.members[e.seat].name)+' '+e.action+' '+tile(e.tile)+fanText(e)+'</div>').join('')+'</details>':'');
    else if(g.kind==='mahjong'){if(!ask)return mahjong(r)}
-   else if(g.kind==='beacon'){if(!ask)return warTable(r,{guesses,fullEffects,rules,btn,time,bubble,safe,guide,voices,picker,drawer,voiceName:voice&&sound?narrators[speaker]:'关',focus:beaconPick,feedback})}
+   else if(g.kind==='beacon'){if(!ask)return warTable(r,{radioBar,guesses,fullEffects,rules,btn,time,bubble,safe,guide,voices,picker,drawer,voiceName:voice&&sound?narrators[speaker]:'关',focus:beaconPick,feedback})}
+   else if(g.chapter||g.word)content=partyTable(g,r.mine)+'<details id="clubRules"><summary>规则与计时</summary>'+guide(r.kind)+'</details>';
    else content=guests(r)+'<div class="turnLabel">'+(mine?'轮到你':safe(r.members[g.turn].name)+' 思考中')+'　'+g.notice+time(r)+'</div>'+
     (g.choices?partyTable(g,r.mine):g.board?board(g,mine,r.mine===1):hand(g,mine))+
     '<details id="clubRules"><summary>规则与计时</summary>'+guide(r.kind,r.identity)+'<p>超时由陪练代走一步。'+(g.kind==='landlord'?'只比较点数，花色仅作装饰。':'')+'</p></details>';
+   if(r.status==='playing'&&(g.chapter||g.word)&&!ask)return '<div class="clubPaper storyPaper">'+bar(btn('exit','离桌','directExit'),radioBar(),btn('auto',r.members[r.mine].auto?'取消托管':'托管'),'<b>'+labels[g.kind].replace('剧本杀 · ','')+(g.pass?' · '+g.pass+'轮':'')+'</b>')+(drawer==='say'?picker():'')+(feedback?safe(feedback):'')+content+'</div>';
    if(r.status==='playing'&&g.kind!=='mahjong')content=bar(btn('auto',r.members[r.mine].auto?'取消托管':'托管'),btn('drawer:say',drawer==='say'?'收起表情':'表情'))+(drawer==='say'?picker():'')+content;
-   content=bar(btn('exit','离桌','directExit'),g?.board&&mine&&r.status==='playing'?btn('give','认输','link'):'')+content 
+   content=bar(btn('exit','离桌','directExit'),radioBar(),g?.board&&mine&&r.status==='playing'?btn('give','认输','link'):'')+content 
   }
   if(ask&&r)content='<p>'+(ask==='exit'?(r.status==='playing'||r.status==='break'?'离开后由陪练接手，无法回到本轮。':'确定离开本桌？'):'确认认输，结束本局？')+'</p>'+bar(btn('cancel','继续游戏','gold'),btn('confirm',ask==='exit'?'确认离桌':'确认认输'));
   return '<div class="clubPaper"><small>THE TIDE CLUB　/　'+(offline?'本机陪练':'海湾同桌')+'</small><h2>'+(r?name(r.room)+'　'+labels[r.kind]+'　'+(r.round?r.round+' / ':'')+r.rounds+' 局':'听潮棋牌室')+'</h2>'+
@@ -61738,6 +62005,8 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
   const [k,arg]=cmd.split(':'),i=+arg,r=data?.table,g=r?.game;
   feedback='';
   if(g?.kind==='beacon')unlock();
+  if(k==='rotateHints'){hintPage++;return refresh()}
+  if(k==='listen'||k==='mic')return r&&connectAudio(r,k);
   if(k==='effects'&&g?.kind==='beacon'){
    fullEffects=!fullEffects;
    try{localStorage.setItem('tide.war.effects',fullEffects?'full':'simple')}catch{}
@@ -61759,7 +62028,7 @@ function teaLounge({gameCalls=()=>"",ui,others,clock,solo,club,options,rules,tab
   if(k==='auto')return send('auto',{enabled:!r.members[r.mine].auto});
   if(k==='recipient'){recipient=i;drawer='say';refresh();ui.$('content')?.querySelector?.('.recipients')?.scrollIntoView?.({block:'nearest'});return}
   if(k==='say'){drawer='';return send('say',{index:i,to:recipient<0?r.mine:recipient})}
-  if(k==='shrink'){ui.open('');ui.note('座位已保留，点「返回牌桌」继续');return}
+  if(k==='shrink'){disconnect();ui.open('');ui.note('座位已保留，点「返回牌桌」继续');return}
   if(k==='live'){live=!live;return refresh()}
   if(k==='sound'){sound=!sound;if(!sound)silenceFog();if(!sound&&playing)playing.src.stop();unlock();return refresh()}
   if(k==='speaker'||k==='voice'){
@@ -69820,6 +70089,7 @@ function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clo
    if(m.type==='grove'||m.type==='groveUnavailable')return onGrove?.(m.trees);
    if(m.type==='fire')return onFire?.(m.at);
    if(m.type==='sand')return paint(m);
+   if(m.type==='tableAudio'){onClub?.(m);return}
    if(m.type==='club'){if(!restoring){rememberSeat(m);onClub?.(m)}return}
    if(m.type==='support'){onSupport?.(m);return}
    if(m.type==='table'){tableUser=m;return}
@@ -69924,6 +70194,11 @@ function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConflict,{clo
  update.occupied=seat=>[...peers.values()].some(g=>g.p?.seat===seat);
  update.identity=local;
  update.online=()=>!!id;
+ update.audio=async m=>{
+  if(!id)throw Error('尚未连接');
+  const response=await fetch('/api/v1/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...m,id,token}),signal:AbortSignal.timeout(3500)});
+  if(!response.ok&&response.status!==429)throw Error('语音连接失败')
+ };
  update.club=async m=>{
   if(restoring&&m.op!=='restore')throw Error('正在恢复原座位，请稍候');
   const me=id;if(!me)throw Error('等待连接海湾');
@@ -73281,7 +73556,7 @@ function start(){
   if(!document.hidden){clock.refresh();lastT=lastSeen=performance.now();lastUi=-1;frameHandle=requestAnimationFrame(frame)}
  });
  const demo=solo&&location.hash.slice(1);
- if(['club','mahjong','beacon','echo','ferry'].includes(demo)){
+ if(['club','mahjong','beacon','echo','ferry','spy'].includes(demo)){
   tap('hall');lounge.open(demo==='club'?0:1);
   if(demo!=='club'){
    lounge.handle('kind:'+demo);
