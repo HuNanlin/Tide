@@ -1492,7 +1492,7 @@ function start(){
   if(!document.hidden){clock.refresh();lastT=lastSeen=performance.now();lastUi=-1;frameHandle=requestAnimationFrame(frame)}
  });
  const demo=solo&&location.hash.slice(1);
- if(['club','mahjong','beacon','echo','ferry'].includes(demo)){
+ if(['club','mahjong','beacon','echo','ferry','spy'].includes(demo)){
   tap('hall');lounge.open(demo==='club'?0:1);
   if(demo!=='club'){
    lounge.handle('kind:'+demo);

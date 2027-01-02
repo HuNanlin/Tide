@@ -4,7 +4,7 @@ export function partyGames({random,seq,need,shuffle}){
  const ports=[5,6,7,8].map(size=>beaconRules({random,seq,need,shuffle,size})),beacon=ports[0];
  const sizes={echo:4,ferry:4,beacon:5,spy:4,five:2,reversi:2};
  const labels={beacon:'战国争锋',spy:'谁是卧底',five:'五子棋',reversi:'黑白棋',echo:'剧本杀 · 零点重播',ferry:'剧本杀 · 雾港末班船'};
- const mysteryHelp='4–6 人。私读角色与动机，轮流公开证词、搜证、质询，最后匿名投票。凶手可误导，唯一最高票指中凶手则调查方获胜，平票凶手逃脱。';
+ const mysteryHelp='4–6 人。私读角色与动机，轮流公开证词、搜证、质询，搜证时可冒险推断，答对或两人亮证可提前解锁物证，答错公开自己的凭证。最后匿名投票。凶手可误导，唯一最高票指中凶手则调查方获胜，平票凶手逃脱。';
  const help={echo:'AI 直播间的死者仍在回应弹幕。'+mysteryHelp,ferry:'暴雨封港，失踪的船长留下两张船票。'+mysteryHelp,beacon:beacon.help,
   spy:'四人各看自己的词，三人同词。轮流写一句话或选一条描述，再匿名投票找出卧底。平票加赛一轮，仍平票则卧底逃脱。平民每人押 1 分。',
   five:'黑先白后，横、竖或斜线连成五子即胜，长连也算。满盘未胜为和局。',
@@ -118,6 +118,15 @@ export function partyGames({random,seq,need,shuffle}){
   const [a,b,x,y,z,w]=row.split(' ');
   pairs.push([a,b,x+'|'+y+'|我小时候就认识|名字只有几个字',z+'|'+w+'|我小时候就认识|名字只有几个字'])
  }
+ pairs.push(
+  ['弹幕','评论','会从画面飘过去|密的时候挡住脸|可以调透明度|跟着进度走','能被置顶|有人盖楼|可以慢慢翻|看完才去写'],
+  ['直播','首映','能当场回应|可能突然断线|可以送礼|有人连麦','常有红毯|有固定场次|观众很期待|结束后有人剧透'],
+  ['剧透','预告','有人很讨厌|可能毁了惊喜|常被要求折叠|会提前知道结局','官方主动发布|只剪一小段|结尾常给日期|有时比正片好看'],
+  ['高铁','地铁','会发热水|对号入座|适合跨省|沿途有田野','早晚很挤|按颜色换线|有吊环|过几分钟又来'],
+  ['奶茶','果茶','经常加珍珠|有人用鲜奶|颜色偏浅褐|很有饱腹感','能看见切片|常有酸味|有时要捣几下|夏天更想喝'],
+  ['拼图','积木','先找四个角|拼好能装框|缺一块很难受|通常是平面','能越搭越高|倒下声音很大|可以自由组合|常有凸起'],
+  ['语音','视频','只用听|有人会转文字|不用整理头发|怕听到自己声音','能看见背景|有人开美颜|比较费流量|要注意光线'],
+  ['露营','野餐','晚上也能继续|常要打地钉|怕半夜下雨|会带睡袋','常在午后|喜欢铺格子布|可以带三明治|吃完就走']);
  const dirs=[-1,0,1].flatMap(x=>[-1,0,1].map(y=>[x,y])).filter(([x,y])=>x||y);
  const people=seq(4);
  // Each edition draws a different culprit; the forensic trail follows the drawn role.
@@ -132,7 +141,7 @@ export function partyGames({random,seq,need,shuffle}){
     ['灯光师','你私自出租了灯架。','我在天台修灯。','零点画面窗外还是干的，23:45 就下雨了。'],
     ['记者','你买过内部聊天记录。','我在采访粉丝。','导播台有一个叫作替身的离线工程。']],
    trace:['白色','蓝色','白色','蓝色','绿色','绿色'],key:['月','星','星','月','月','星'],
-   a:'23:34 隔音间的门只开启一次。感应器拍到工牌挂绳，颜色为',b:'23:37 替身工程由同一张不可转借的工牌签名，读取到图标',
+   a:'23:34 隔音间的门只开启一次。开门者的工牌挂绳是',b:'23:37 替身工程由同一张不可转借的工牌签名，读取到图标',
    item:'工牌',truth:'趁录音时杀害林舟，用合成语音、旧画面和定时留言伪造零点直播。'},
   ferry:{
    intro:'海岛夜游最后一班船。21:10，游客听到船长广播，21:15 船长却被发现死在封闭的旧候船厅。两张同号船票，一张在船上，一张在死者手里。',
@@ -144,18 +153,34 @@ export function partyGames({random,seq,need,shuffle}){
     ['摄影师','你偷录了船长的私人谈话。','我在船头拍海鸟。','20:55 的长曝光里只有一个人从旧厅回船。'],
     ['潜导','你隐瞒了违规下潜记录。','我在整理救生衣。','广播机有定时播放功能，今晚启用过。']],
    trace:['铜','银','银','铜','黑铁','黑铁'],key:['鲸','鲸','锚','锚','锚','鲸'],
-   a:'20:47 旧厅内侧的机械锁留下新鲜金属屑，材质是',b:'20:55 唯一返船者的通行徽章在验票蜡上留下印记',
+   a:'20:47 旧厅门锁里发现开门徽章刮下的金属屑，材质是',b:'20:55 唯一返船者的徽章在验票蜡上留下图案',
    item:'通行徽章',truth:'用重印船票把船长引进旧厅行凶，再返回船上播放旧广播，制造船长仍在船上的假象。'}
  };
  const chapters=['陈述','搜证','质询','密投'];
  const suspects=g=>seq(g.size).map(i=>scripts[g.kind].roles[g.cast[i]][0]);
  function inspect(g,s){
   const d=scripts[g.kind],i=g.cast[s],killer=g.cast[g.killer],names=suspects(g),[role,motive,claim,clue]=d.roles[i];
-  const badges=g.cast.map((j,k)=>k===s||g.examined.includes(k)?d.trace[j]+' · '+d.key[j]:null);
-  const trail=[d.a+d.trace[killer]+'。',d.b+'「'+d.key[killer]+'」。'];
-  const options=[[claim,'我承认一件事。'+motive],[clue,'我暂不公开我的线索。'],names.map(x=>'质询'+x),names.map(x=>'投给'+x)][g.actNo];
+  const live=g.kind==='echo',fields=live?['挂绳颜色','工牌图案']:['徽章材质','徽章图案'];
+  const parts=j=>[d.trace[j],({星:'星形',月:'月牙形',鲸:'鲸鱼',锚:'船锚'})[d.key[j]]];
+  const visible=g.cast.map((j,k)=>k===s||g.examined.includes(k)?parts(j):null);
+  const badges=visible.map(v=>!v?null:live?'工牌挂绳是'+v[0]+'，图案是'+v[1]:'通行徽章是'+v[0]+'制的，图案是'+v[1]);
+  const trail=[d.a+d.trace[killer]+'。',d.b+'「'+parts(killer)[1]+'」。'];
+  const raid=g.kind==='echo'?'解锁后台备份':'打开船长保险柜';
+  const options=[[claim,'坦白 · '+motive.replaceAll('你','我')],[clue,'保密 · 拒绝出示','公开我的'+d.item+'，参与'+raid],names.map(x=>'质询'+x),names.map(x=>'投给'+x)][g.actNo];
   const end=g.win!==null;
-  return {intro:d.intro,role,motive,clue,mission:g.killer===s?'你是凶手。'+d.truth+' 设法分散票数。':'你是调查方。核对证词和物证，找出凶手。',names,badges,item:d.item,chapter:chapters[g.actNo],trail:trail.slice(0,Math.min(2,g.actNo)),talk:g.talk.slice(),options,
+  const puzzle=live?['哪条记录能证明零点的互动可以提前安排？','23:20 留言进入定时队列','23:36 手表停跳','23:45 窗外开始下雨']:['哪件事让两张同号票都能通过？','旧船使用双音汽笛','验票机离线，无法查重','涨潮冲走旧厅脚印'];
+  if(g.actNo===1&&!g.solved&&g.pledges.length<2)options.push(...puzzle.slice(1).map(x=>'推断 · '+x));
+  const unlocked=g.solved||g.pledges.length>=2;
+  const evidence=trail.slice(0,unlocked||g.actNo===3?2:Math.min(1,g.actNo));
+  const findings=visible.map(v=>{
+   if(!v)return '尚未查验';
+   if(!evidence.length)return '等待现场物证';
+   const mismatch=evidence.findIndex((t,k)=>!t.includes(v[k]));
+   return mismatch>=0?fields[mismatch]+'不符，可排除':evidence.length===1?fields[0]+'吻合，待核对图案':'两项物证均吻合'
+  });
+  const twist=g.kind==='echo'?'监控恢复了。零点的直播画面里，窗外竟然没有雨。':'船上只有单音汽笛，广播里却响了两声。';
+  const event=[d.intro,twist+(g.solved?' 推断正确，第二条物证已公开。':g.pledges.length>=2?' 两人亮证，已解锁物证。':' 答对或两人亮证，立即解锁物证。答错会公开你的凭证。'),unlocked?(live?'后台恢复。核对谁的工牌既开了门，又签发替身工程。':'保险柜已打开。比对门锁金属屑和返船印记。'):'调查受阻。先查一人，投票时才能看到第二条物证。', '最后一次指认。凶手独得最高票才算破案，平票即逃脱。'][g.actNo];
+  return {puzzle:g.actNo===1&&!unlocked?puzzle[0]:'',first:g.first,event,pledges:g.pledges.length,intro:d.intro,role,motive,clue,mission:g.killer===s?'你是凶手。'+d.truth+' 设法分散票数。':'你是调查方。核对证词和物证，找出凶手。',names,badges,item:d.item,chapter:chapters[g.actNo],findings,trail:evidence,talk:g.talk.slice(),options,
    choices:!end&&s===g.turn?seq(options.length).filter(k=>g.actNo<2||k!==s):[],
    reveal:end?names.map((x,k)=>x+' · '+(k===g.killer?'凶手':'调查方')+' · 投给'+names[g.votes[k]]):null}
  }
@@ -169,7 +194,17 @@ export function partyGames({random,seq,need,shuffle}){
   }else{
   need(m.op==='choose'&&v.choices.includes(i));
   if(g.actNo===3)g.votes[s]=i;
-  else {if(g.actNo===2){g.examined.push(i);v.badges[i]=inspect(g,s).badges[i]}
+  else {if(g.actNo===1&&i>=3){
+    if(i===(g.kind==='echo'?3:4)){
+     g.solved=true;v.options[i]+=' · 推断成立，物证公开'
+    }else{
+     g.examined.push(s);v.options[i]+=' · 推断不成立，出示'+v.badges[s]
+    }
+   }
+   if(g.actNo===1&&i===2){
+    g.pledges.push(s);g.examined.push(s);v.options[i]+=' · '+v.badges[s]
+   }
+   if(g.actNo===2){g.examined.push(i);v.badges[i]=inspect(g,s).badges[i]}
    g.talk.push(v.role+' · '+v.options[i]+(g.actNo===2?'　对方出示'+v.item+'「'+v.badges[i]+'」':''))}
   }
   g.turn=(s+1)%g.size;
@@ -177,11 +212,11 @@ export function partyGames({random,seq,need,shuffle}){
   if(g.actNo<3){g.actNo++;g.phase=['statement','search','question','vote'][g.actNo];return}
   const totals=seq(g.size).map(k=>g.votes.filter(x=>x===k).length),caught=totals.every((n,k)=>k===g.killer||n<totals[g.killer]);
   g.win=caught?g.votes.findIndex(x=>x===g.killer):g.killer;
-  g.reason=(caught?'破案':'凶手逃脱')+' · '+v.names[g.killer]+scripts[g.kind].truth+' 动机：'+scripts[g.kind].roles[g.cast[g.killer]][1];
+  g.reason=(caught?'破案':'凶手逃脱')+(g.solved?' · 推断还原':g.pledges.length>=2?' · 联手取证':' · 最后通牒')+' · '+v.names[g.killer]+scripts[g.kind].truth+' 动机：'+scripts[g.kind].roles[g.cast[g.killer]][1];
   g.delta=seq(g.size).map(j=>(caught?1:-1)*(j===g.killer?1-g.size:1))
  }
  function create(g,previous){
-  if(scripts[g.kind])return Object.assign(g,{cast:shuffle(seq(6)).slice(0,g.size),killer:Math.floor(random()*g.size),actNo:0,examined:[],phase:'statement',talk:[],votes:[]});
+  if(scripts[g.kind])return Object.assign(g,{cast:shuffle(seq(6)).slice(0,g.size),killer:Math.floor(random()*g.size),actNo:0,pledges:[],examined:[],phase:'statement',talk:[],votes:[]});
   if(g.kind==='beacon')return ports[g.size-5].create(g);
   if(g.kind==='spy'){
    g.pool=previous?.pool?.length?previous.pool.slice():shuffle(seq(pairs.length));
@@ -191,7 +226,8 @@ export function partyGames({random,seq,need,shuffle}){
    g.spy=Math.floor(random()*4);g.words=[];g.clues=[];g.votes=[];g.talk=[];g.phase='describe';g.pass=1;
    for(const i of people){
     const k=i===g.spy?1-flip:flip;
-    g.words.push(a[k]);g.clues.push(shuffle([...a[k+2].split('|'),'我在海边见过','看心情才会注意它']))
+    g.words.push(a[k]);const hints=a[k+2].split('|');
+     g.clues.push([...shuffle(hints),...shuffle(hints.map((x,i)=>x+'，而且'+hints[(i+1)%hints.length])),...shuffle(['我能马上想到它的样子','有人比我更熟悉它','我会先想到一个场景','很容易让人想到另一样东西'])])
    }
   }else{
    const n=g.kind==='five'?15:8;g.n=n;g.turn=0;g.cells=Array(n*n).fill(0);
@@ -264,12 +300,12 @@ export function partyGames({random,seq,need,shuffle}){
   if(g.kind==='beacon')return ports[g.size-5].view(g,s);
   const choices=options(g,s),end=g.win!==null;
   if(g.cells)return {cells:g.cells,n:g.n,choices};
-  return {choices,word:g.words[s],clues:g.clues[s],talk:g.talk,pass:g.pass,reveal:end?g.words:null}
+  return {first:g.first,choices,word:g.words[s],clues:g.clues[s],talk:g.talk,pass:g.pass,reveal:end?g.words:null}
  }
  function bot(g,s){
   if(scripts[g.kind]){
    const v=inspect(g,s),a=shuffle(v.choices);
-   return {op:'choose',value:g.actNo===2?a.find(i=>!v.badges[i])??a[0]:g.actNo===3?a.find(i=>v.badges[i]&&v.trail.every((t,j)=>t.includes(v.badges[i].split(' · ')[j])))??a[0]:g.actNo===1&&s!==g.killer?0:a[0]}
+   return {op:'choose',value:g.actNo===2?a.find(i=>!v.badges[i])??a[0]:g.actNo===3?a.find(i=>v.findings[i]==='两项物证均吻合')??a[0]:g.actNo===1&&s!==g.killer?(g.pledges.length<2&&random()<.54?2:0):a[0]}
   }
   if(g.kind==='beacon')return ports[g.size-5].bot(g,s);
   const a=shuffle(options(g,s));

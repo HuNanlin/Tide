@@ -1,5 +1,5 @@
 // The same table layout is used for every seat. Rotate the view, never the seat numbers.
-export function warTable(r,{guesses={},fullEffects,rules,btn,time,bubble,safe,guide,voices,picker,drawer,voiceName,focus,feedback}){
+export function warTable(r,{radioBar=()=>'',guesses={},fullEffects,rules,btn,time,bubble,safe,guide,voices,picker,drawer,voiceName,focus,feedback}){
  const {game:g,mine:me,members}=r,n=members.length,{heroes,cards,identity,goals}=rules.party.beacon;
  const roster=g.identity?heroes.map((h,i)=>i===4?[h[0],h[1],'摸 1 张牌，重置攻击次数']:h):heroes;
  const mine=g.turn===me&&!members[me].auto,hero=roster[g.crew[me]],role=g.sides[me],lord=g.first;
@@ -43,7 +43,7 @@ export function warTable(r,{guesses={},fullEffects,rules,btn,time,bubble,safe,gu
  const identityLine='<div class="warID side'+role+'"><b>你的身份 · '+title(me)+'</b><span>'+(g.identity?objective[role]:goals[role])+(role===2&&!g.identity?'　'+g.marks.length+'/3':'')+'</span></div>';
  const notes=g.log.slice(-2).map(t=>'<div>'+report(t)+'</div>').join('');
  const lead='<div class="warHead"><strong>战国争锋</strong><small>'+n+' 人局　'+r.round+'/'+r.rounds+' 局</small>'+identityLine+
-  '<div class="warNav">'+btn('exit','离桌')+btn('auto',members[me].auto?'取消托管':'托管')+btn('drawer:guide','怎么玩')+btn('drawer:history','战报')+btn('effects',fullEffects?'动效 · 全':'动效 · 简')+btn('drawer:voices','报牌 · '+voiceName)+btn('drawer:say','表情')+btn('shrink','收起')+'</div></div>';
+  '<div class="warNav">'+btn('exit','离桌')+radioBar()+btn('auto',members[me].auto?'取消托管':'托管')+btn('drawer:guide','怎么玩')+btn('drawer:history','战报')+btn('effects',fullEffects?'动效 · 全':'动效 · 简')+btn('drawer:voices','报牌 · '+voiceName)+btn('drawer:say','表情')+btn('shrink','收起')+'</div></div>';
  const last=g.calls.at(-1);
  const facing=last&&!active?'<div class="warCast type'+last.card+'"><small>'+whom(last.seat)+'</small>'+warArt(last.card)+'<b>'+cards[last.card][0]+'</b></div>':'';
  const center='<div class="warCenter">'+facing+'<small>第 '+g.cycle+(g.identity?'':' / '+g.rounds)+' 轮　·　主公 '+g.hp[lord]+'/'+g.maxHP[lord]+'</small>'+

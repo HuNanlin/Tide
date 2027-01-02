@@ -54,7 +54,7 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
  function deadline(r){
   r.phaseRev=change+1;r.botDue=0;
   if(rules.parallel(r.g)){r.botDue=now()+700;r.until=now()+60000;return}
-  const delay=r.kind==='beacon'&&r.g.calls.at(-1)?.step===r.g.steps?1000:
+  const delay=['echo','ferry'].includes(r.kind)?4500:r.kind==='spy'?3200:r.kind==='beacon'&&r.g.calls.at(-1)?.step===r.g.steps?1000:
    r.kind==="mahjong"&&r.g.phase==="discard"?1250:700;
   const p=r.members[r.g.turn];
   p.manualUntil=now()+(['response','rescue'].includes(r.g.phase)?15000:60000);
@@ -172,5 +172,8 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
   const member=r.members.find(m=>m.id===id),next=name(id);
   if(member.name!==next){member.name=next;update(r)}
  }
- return {request,snapshot,tick,leave,restore,rename,has:id=>!!owns(id)}
+ return {request,snapshot,tick,leave,restore,rename,voicePeers(id,serial){
+  const r=owns(id);
+  return r&&r.serial===serial?r.members.filter(p=>!p.bot&&p.id!==id).map(p=>p.id):[]
+ },has:id=>!!owns(id)}
 }

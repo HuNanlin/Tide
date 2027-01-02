@@ -131,11 +131,26 @@ async function handleClub(req,res){
   const origin=req.headers.origin;
   if(origin&&new URL(origin).host!==req.headers.host)return reply(403,{});
   let body='';req.setEncoding('utf8');
-  for await(const chunk of req){body+=chunk;if(body.length>2048)return reply(413,{})}
+  for await(const chunk of req){body+=chunk;if(body.length>(req.url==='/api/v1/voice'?12000:2048))return reply(413,{})}
   m=JSON.parse(body);
  }catch{return reply(400,{})}
  await readyClub;
  if(!tickets.has(m?.id)||tickets.get(m.id)!==m.token)return reply(403,{error:'请等待重新连线'});
+ if(req.url==='/api/v1/voice'){
+  const player=players.get(m.id),time=Date.now();
+  if(!player||!Number.isInteger(m.serial))return reply(400,{});
+  if(m.op==='listen'){
+   Object.defineProperty(player,'listenAt',{value:m.enabled===true?m.serial:null,configurable:true});
+   return reply(200,{})
+  }
+  if(player.listenAt!==m.serial||typeof m.audio!=='string'||!/^([A-Za-z0-9+/]{10923})=$/.test(m.audio))return reply(400,{});
+  if(time-(player.lastAudio||0)<115)return reply(429,{});
+  Object.defineProperty(player,'lastAudio',{value:time,configurable:true});
+  const peers=cardRoom.voicePeers(m.id,m.serial);
+  for(const c of clients)if(peers.includes(c.id)&&players.get(c.id)?.listenAt===m.serial&&c.res.writableLength<65536)
+   send(c.res,{type:'tableAudio',from:m.id,serial:m.serial,audio:m.audio});
+  return reply(200,{})
+ }
  if(m.op==='restore'){
   const held=heldSeats.get(m.previous);
   if(!held&&!tickets.has(m.previous))return reply(409,{error:'原座位已失效'});
@@ -393,7 +408,7 @@ const server = http.createServer((req, res) => {
     return res.end(JSON.stringify({commit:/^[a-f0-9]{40}$/.test(sha)?sha:null}));
   }
   if(p==='/api/v1/account')return accounts.handle(req,res);
-  if(p==='/api/v1/club')return handleClub(req,res);
+  if(p==='/api/v1/club'||p==='/api/v1/voice')return handleClub(req,res);
   if(p==='/api/v1/support')return support.handle(req,res);
 
   if(p==='/api/v1/events'&&req.method==='GET'){

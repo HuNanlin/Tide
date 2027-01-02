@@ -67,6 +67,7 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
    if(m.type==='grove'||m.type==='groveUnavailable')return onGrove?.(m.trees);
    if(m.type==='fire')return onFire?.(m.at);
    if(m.type==='sand')return paint(m);
+   if(m.type==='tableAudio'){onClub?.(m);return}
    if(m.type==='club'){if(!restoring){rememberSeat(m);onClub?.(m)}return}
    if(m.type==='support'){onSupport?.(m);return}
    if(m.type==='table'){tableUser=m;return}
@@ -171,6 +172,11 @@ export function visitors(T,scene,avatar,options,beachClub,fx,onPresence,onConfli
  update.occupied=seat=>[...peers.values()].some(g=>g.p?.seat===seat);
  update.identity=local;
  update.online=()=>!!id;
+ update.audio=async m=>{
+  if(!id)throw Error('尚未连接');
+  const response=await fetch('/api/v1/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...m,id,token}),signal:AbortSignal.timeout(3500)});
+  if(!response.ok&&response.status!==429)throw Error('语音连接失败')
+ };
  update.club=async m=>{
   if(restoring&&m.op!=='restore')throw Error('正在恢复原座位，请稍候');
   const me=id;if(!me)throw Error('等待连接海湾');
