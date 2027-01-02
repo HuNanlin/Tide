@@ -64,6 +64,13 @@ export function beaconRules({random,seq,need,shuffle,size=5}){
   if(weak)record(g,who(s)+'重返战场 · 本回合行动 1 次')
  }
  function next(g,s){
+  if(g.identity){
+   if(g.hands[s].length>g.hp[s]){g.phase='trim';return}
+   let j=s;
+   do{j=(j+1)%size;if(j===g.first)g.cycle++}while(!g.hp[j]);
+   if(g.cycle>40){g.delta=seats.map(()=>0);g.win=-1;g.phase='over';g.reason='四十轮僵局';return}
+   return begin(g,j)
+  }
   if(g.hands[s].length>5){g.phase='trim';return}
   const j=(s+1)%size;
   if(j===g.first){
@@ -78,6 +85,7 @@ export function beaconRules({random,seq,need,shuffle,size=5}){
   if(g.win!==null||g.turn!==s)return [];
   const hand=g.hands[s],out=[];
   if(g.phase==='draft')return g.offers[s].map(hero=>({type:'hero',hero}));
+  if(g.phase==='rescue')return [{type:'save'},{type:'decline'}];
   if(g.phase==='trim')return hand.map((card,index)=>({type:'discard',index,card}));
   if(g.phase==='response'){
    if(hand.includes(3))out.push({type:'block'});
@@ -121,8 +129,14 @@ export function beaconRules({random,seq,need,shuffle,size=5}){
    g.armor[s]-=absorbed;g.hp[s]=Math.max(0,g.hp[s]-loss);
    const disarm=loss&&card===2&&g.hands[s].length;
    if(disarm)take(g,s,g.pile);
+   if(g.identity&&!g.hp[s]){
+    record(g,who(s)+' 濒危 · 等待救援');
+    g.patient=s;g.aidQueue=seq(size).map(i=>(s+i)%size).filter(i=>(i===s||g.hp[i])&&g.hands[i].includes(4));
+    return callAid(g)
+   }
    if(!g.hp[s])g.exposed[s]=true;
    record(g,who(s)+(loss?' 体力 −'+loss:' 护甲挡住攻击')+(disarm?' · 失去 1 张牌':'')+(!g.hp[s]?' · '+identity(g.factions[s],s===g.first)+'倒下':''));
+   if(g.identity)return resume(g,from);
    if(!g.hp[g.first])return finish(g,'主公战败',1);
    if(loss&&g.factions[from]===2&&!g.marks.includes(s)){
     g.marks.push(s);
@@ -130,6 +144,22 @@ export function beaconRules({random,seq,need,shuffle,size=5}){
    }
   }
   resume(g,from)
+ }
+ function callAid(g){
+  if(g.aidQueue.length){g.phase='rescue';g.turn=g.aidQueue.shift();return}
+  const s=g.patient,from=g.incoming.from;
+  g.patient=null;g.exposed[s]=true;record(g,who(s)+' 出局 · '+identity(g.factions[s],s===g.first));
+   if(g.identity){
+    if(!g.hp[s]){
+     g.pile.push(...g.hands[s].splice(0));g.armor[s]=0;
+     if(g.factions[s]===1)draw(g,from,3);
+     if(from===g.first&&g.factions[s]===0){g.pile.push(...g.hands[from].splice(0));g.armor[from]=0}
+     const alive=seats.filter(i=>g.hp[i]);
+     if(!g.hp[g.first])return finish(g,'主公倒下',alive.length===1&&g.factions[alive[0]]===2?2:1);
+     if(alive.every(i=>g.factions[i]===0))return finish(g,'敌对势力已清除',0)
+    }
+    return resume(g,from)
+   }
  }
  function attack(g,s,target,power,card=null){
   g.incoming={from:s,power,card};g.phase='response';g.turn=target;
@@ -154,7 +184,8 @@ export function beaconRules({random,seq,need,shuffle,size=5}){
   }
   if(type==='take')emit(s,s,g.hp[s]<hp[s]?'hit':'guard','承伤');
   if(type==='block')emit(s,s,'block','格挡');
-  if(!hp[g.turn]&&g.hp[g.turn]>0)emit(g.turn,g.turn,'heal','重返战场')
+  if(type==='save')emit(s,g.hp.findIndex((n,i)=>n>hp[i]),'heal','回春救援');
+  if(!g.identity&&!hp[g.turn]&&g.hp[g.turn]>0)emit(g.turn,g.turn,'heal','重返战场')
  }
  function execute(g,s,{type,index,target,hero,card}){
   const h=g.hands[s];
@@ -162,6 +193,11 @@ export function beaconRules({random,seq,need,shuffle,size=5}){
    g.crew[s]=hero;record(g,who(s)+'选定'+heroes[hero][0]);g.turn=(s+1)%seats.length;
    if(g.turn===g.first)begin(g,g.first);
    return
+  }
+  if(type==='decline')return callAid(g);
+  if(type==='save'){
+   const i=g.patient;g.hp[i]=1;g.patient=null;g.aidQueue=[];
+   g.pile.push(h.splice(h.indexOf(4),1)[0]);announce(g,s,4);record(g,who(s)+' 用回春救下 '+who(i));return resume(g,g.incoming.from)
   }
   if(type==='take'||type==='block')return resolve(g,s,type==='block');
   if(type==='discard'){g.pile.push(h.splice(index,1)[0]);return next(g,s)}
@@ -173,10 +209,10 @@ export function beaconRules({random,seq,need,shuffle,size=5}){
    if(hero===1){take(g,target,h);take(g,target,h)}
    if(hero===2)g.armor[s]+=2;
    if(hero===3)return attack(g,s,target,2);
-   if(hero===4){g.actions++;draw(g,s,1)}
+   if(hero===4){if(g.identity)g.attacked=false;else g.actions++;draw(g,s,1)}
    if(hero===5)g.known[s]=seats.slice();
    if(hero===6){g.hp[target]=Math.min(g.maxHP[target],g.hp[target]+2);draw(g,s,1)}
-   if(hero===8){for(const i of seats)draw(g,i,1);draw(g,s,1)}
+   if(hero===8){for(const i of seats)if(!g.identity||g.hp[i])draw(g,i,1);draw(g,s,1)}
    if(hero===9){g.hp[s]=Math.min(g.maxHP[s],g.hp[s]+1);g.armor[s]++;draw(g,s,1)}
    if(hero===10){g.armor[s]++;draw(g,s,2)}
    if(hero===11){const n=Math.min(2,h.length);g.pile.push(...h.splice(0,n));draw(g,s,n);g.armor[s]+=2}
@@ -187,7 +223,7 @@ export function beaconRules({random,seq,need,shuffle,size=5}){
    if(hero===7){g.pile.push(...h.splice(0));draw(g,s,5);g.armor[s]++}
    return
   }
-  announce(g,s,card);g.actions--;g.pile.push(h.splice(index,1)[0]);note(cards[card][0]);
+  announce(g,s,card);if(!g.identity)g.actions--;g.pile.push(h.splice(index,1)[0]);note(cards[card][0]);
   if(target===g.first)g.pressure[s]+=card===0||card===4?-3:3;
   if(card===1||card===2){g.attacked=true;return attack(g,s,target,1,card)}
   if(card===0)g.armor[target]++;
@@ -199,7 +235,7 @@ export function beaconRules({random,seq,need,shuffle,size=5}){
  }
  function view(g,s){
   const moves=legal(g,s),end=g.win!==null;
-  return {choices:seq(moves.length),moves,required,rounds,cycle:g.cycle,maxHP:g.maxHP.slice(),marks:g.factions[s]===2?g.marks.slice():[],attacked:g.attacked,actions:g.actions,first:g.first,
+  return {patient:g.patient,identity:g.identity,choices:seq(moves.length),moves,required,rounds,cycle:g.cycle,maxHP:g.maxHP.slice(),marks:g.factions[s]===2?g.marks.slice():[],attacked:g.attacked,actions:g.actions,first:g.first,
    crew:g.crew.slice(),hp:g.hp.slice(),armor:g.armor.slice(),spent:g.spent.slice(),hand:g.hands[s].slice(),
    counts:g.hands.map(h=>h.length),log:g.log.slice(),effects:g.effects.map(e=>({...e})),calls:g.calls.map(c=>({...c})),incoming:g.incoming&&{...g.incoming},
    sides:g.factions.map((k,i)=>end||visible(g,s,i)?k:null),
@@ -208,11 +244,13 @@ export function beaconRules({random,seq,need,shuffle,size=5}){
  function bot(g,s){
   const v=view(g,s),camp=v.sides[s],lord=g.first;
   // Use only the seat's observations and publicly played actions.
-  const threat=i=>v.sides[i]===camp?-30:camp===2?v.marks.includes(i)?-10:(i===lord?-2:2):
+  const threat=i=>v.sides[i]===camp?-30:camp===2&&g.identity?(i===lord&&g.hp.filter(Boolean).length>2?-18:9):camp===2?v.marks.includes(i)?-10:(i===lord?-2:2):
    camp===1&&i===lord?15:v.sides[i]!=null?6:Math.max(-8,Math.min(8,g.pressure[i]*(camp===0?1:-1)));
   const aid=i=>camp===0&&i===lord?11:v.sides[i]===camp?3:-24;
   function score({card:c,type:t,target:i,hero}){
    if(t==='hero')return random();
+   if(t==='save')return s===g.patient||v.sides[g.patient]===camp||camp===2&&g.patient===lord&&g.hp.filter(Boolean).length>1?30:-30;
+   if(t==='decline')return 0;
    if(t==='block')return 30;
    if(t==='take'||t==='end')return 0;
    if(t==='skill')return [7,5,6,8,10,8,7,2,4,7,5,5,6,6,6,6][hero]+(i==null?0:(hero===6||hero===13)?aid(i):threat(i));

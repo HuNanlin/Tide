@@ -1491,7 +1491,15 @@ function start(){
   cancelAnimationFrame(frameHandle);held.clear();soundscape.set(t,false,document.hidden);
   if(!document.hidden){clock.refresh();lastT=lastSeen=performance.now();lastUi=-1;frameHandle=requestAnimationFrame(frame)}
  });
- recall(true);frame(lastT+18);
+ const demo=solo&&location.hash.slice(1);
+ if(['club','mahjong','beacon','echo','ferry'].includes(demo)){
+  tap('hall');lounge.open(demo==='club'?0:1);
+  if(demo!=='club'){
+   lounge.handle('kind:'+demo);
+   lounge.handle('create');lounge.handle('fill')
+  }
+ }else recall(true);
+ frame(lastT+18);
 }
 
 }

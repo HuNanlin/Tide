@@ -103,7 +103,7 @@ export function bayGames(random=Math.random){
  const suit=i=>Math.floor(i/9),missing=(g,s,i)=>suit(i)===g.lack[s];
  const parallel=g=>g.kind==='mahjong'&&['exchange','lack'].includes(g.phase);
  function canAct(g,s){
-  return g.win===null&&valid(s,g.kind==='beacon'?g.size:sizes[g.kind])&&(parallel(g)?(g.phase==='exchange'?!g.swaps[s]:g.lack[s]<0):s===g.turn)
+  return g.win===null&&valid(s,g.size??sizes[g.kind])&&(parallel(g)?(g.phase==='exchange'?!g.swaps[s]:g.lack[s]<0):s===g.turn)
  }
  // The cursor just picks a pending seat for unattended play.
  function collected(g){
@@ -313,19 +313,21 @@ export function bayGames(random=Math.random){
   g.repeat[key]=(g.repeat[key]||0)+1;
   if(g.repeat[key]>=3||g.steps>=399){g.win=-1;g.reason='和局'}
  }
- function create(kind,round=1,previous,limit){
+ function create(kind,round=1,previous,limit,identity=false){
   need(Object.hasOwn(sizes,kind));
-  const n=kind==='beacon'?(limit??previous?.size??5):sizes[kind],first=(round-1)%n;
+  const mystery=['echo','ferry'].includes(kind);
+  const n=mystery?(limit??4):kind==='beacon'?(limit??previous?.size??5):sizes[kind],first=(round-1)%n;
   if(kind==='beacon')need([5,6,7,8].includes(n));
   const g={kind,first,turn:first,win:null,reason:'',notice:'',last:null,steps:0,factor:1,phase:'move'};
-  if(kind==='beacon')g.size=n;
+  if(mystery){need([4,5,6].includes(n));g.size=n}
+  if(kind==='beacon'){g.size=n;g.identity=identity}
   if(party.sizes[kind])return party.create(g,previous);
   if(kind==='landlord'){
    const deck=shuffle(seq(54).map(i=>i<52?i%13:i-39));
    Object.assign(g,{phase:'bid',bid:0,boss:-1,bids:[null,null,null],hands:seq(3).map(()=>sort(deck.splice(0,17))),bottom:deck})
   }else if(kind==='mahjong'){
    const deck=shuffle(seq(108).map(i=>i%27));
-   Object.assign(g,{deck,hands:seq(4).map(()=>sort(deck.splice(0,13))),melds:seq(4).map(()=>[]),queue:[],river:[],phase:"exchange",direction:1+Math.floor(random()*3),swaps:[],lack:Array(4).fill(-1),winners:[],balance:[0,0,0,0],tax:[],events:[],log:[],drawn:null});g.hands[first].push(deck.pop());sort(g.hands[first])
+   Object.assign(g,{deck,hands:seq(4).map(()=>sort(deck.splice(0,13))),melds:seq(4).map(()=>[]),queue:[],river:[],phase:"exchange",dice:1+Math.floor(random()*6),swaps:[],lack:Array(4).fill(-1),winners:[],balance:[0,0,0,0],tax:[],events:[],log:[],drawn:null});g.hands[first].push(deck.pop());sort(g.hands[first])
   }else{
    g.repeat={};g.quiet=0;g.turn=0;
    const b=g.board=Array(kind==='chess'?90:121).fill(0);
@@ -336,6 +338,7 @@ export function bayGames(random=Math.random){
    }else camps.forEach((row,s)=>row.forEach(i=>b[i]=-side(s)));
    g.repeat['0:'+b.join(',')]=1
   }
+  if(kind==='mahjong')g.direction=1+(g.dice-1)%3;
   return g
  }
  function act(g,s,m){
@@ -355,7 +358,7 @@ export function bayGames(random=Math.random){
   v.hand=g.hands[s];v.counts=g.hands.map(a=>a.length);
   if(kind==='landlord')return {...v,bid:g.bid,bids:g.bids,boss:g.boss,bottom:phase==='bid'?[]:g.bottom,
    hint:turn===s&&phase==='play'&&win===null?suggest(g,s):[]};
-  return {...v,canAct:canAct(g,s),ready:parallel(g)?seq(4).map(j=>!canAct(g,j)):null,events:g.events.slice(),first:g.first,direction:g.direction,lack:phase==="lack"?g.lack.map((x,j)=>j===s?x:-1):g.lack,winners:g.winners,balance:g.balance,wall:g.deck.length,melds:g.melds,river:g.river,drawn:s===turn&&!g.opening?g.drawn:null,options:offers(g,s)}
+  return {...v,canAct:canAct(g,s),ready:parallel(g)?seq(4).map(j=>!canAct(g,j)):null,events:g.events.slice(),first:g.first,dice:g.dice,direction:g.direction,lack:phase==="lack"?g.lack.map((x,j)=>j===s?x:-1):g.lack,winners:g.winners,balance:g.balance,wall:g.deck.length,melds:g.melds,river:g.river,drawn:s===turn&&!g.opening?g.drawn:null,options:offers(g,s)}
  }
  function bot(g,s=g.turn){
   if(party.sizes[g.kind])return party.bot(g,s);
@@ -368,10 +371,31 @@ export function bayGames(random=Math.random){
    const order=seq(3).sort((a,b)=>groups[a].length-groups[b].length);
    if(g.phase==='exchange')return {op:'exchange',tiles:groups[order.find(k=>groups[k].length>=3)].slice(0,3)};
    if(g.phase==='lack')return {op:'lack',suit:order[0]};
-   const o=offers(g,s);if(o.length)return o[0];
+   const o=offers(g,s),win=o.find(m=>m.op==='hu');if(win)return win;
+   const take=o.find(m=>m.op==='kong');
+   if(take)return take;
+   if(g.phase==='response'){
+    const pong=o.find(m=>m.op==='pong'),t=g.last?.tile??g.river.at(-1)?.tile;
+    const joined=[-1,1].filter(d=>suit(t+d)===suit(t)&&g.hands[s].includes(t+d)).length;
+    return pong&&joined<2?pong:{op:'pass'}
+   }
    const h=g.hands[s],c=counts(h);
    const value=i=>c[i]*4+(i<27?[-2,-1,1,2].reduce((n,d)=>n+(Math.floor((i+d)/9)===Math.floor(i/9)&&c[i+d]?1:0),0):0)+random();
-   const scores=h.map(i=>value(i)-(missing(g,s,i)?100:0));return {op:'discard',tile:h[scores.indexOf(Math.min(...scores))]}
+   // Rank tenpai by remaining copies using only this rack and public tiles.
+   const candidates=[...new Set(h)],forced=candidates.filter(t=>missing(g,s,t));
+   if(forced.length){
+    const ranks=forced.map(value);
+    return {op:'discard',tile:forced[ranks.indexOf(Math.min(...ranks))]}
+   }
+   const seen=counts([...h,...g.river.map(x=>x.tile),...g.melds.flat(2)]);
+   let choice,best=-Infinity;
+   for(const tile of candidates){
+    const rest=minus(h,[tile]);let waits=0;
+    for(let j=0;j<27;j++)if(!missing(g,s,j)&&seen[j]<4&&hu([...rest,j]))waits+=4-seen[j];
+    const score=waits*32-value(tile);
+    if(score>best){best=score;choice=tile}
+   }
+   return {op:'discard',tile:choice}
   }
   let best=-Infinity,move;
   for(const [from,to] of moves(g)){

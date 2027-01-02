@@ -1,7 +1,8 @@
 // The same table layout is used for every seat. Rotate the view, never the seat numbers.
 export function warTable(r,{guesses={},fullEffects,rules,btn,time,bubble,safe,guide,voices,picker,drawer,voiceName,focus,feedback}){
  const {game:g,mine:me,members}=r,n=members.length,{heroes,cards,identity,goals}=rules.party.beacon;
- const mine=g.turn===me,hero=heroes[g.crew[me]],role=g.sides[me],lord=g.first;
+ const roster=g.identity?heroes.map((h,i)=>i===4?[h[0],h[1],'摸 1 张牌，重置攻击次数']:h):heroes;
+ const mine=g.turn===me&&!members[me].auto,hero=roster[g.crew[me]],role=g.sides[me],lord=g.first;
  
  const general=i=>heroes[g.crew[i]]?.[0]||'';
  const whom=i=>(i+1)+'号'+(i===me?' · 我':general(i));
@@ -14,7 +15,7 @@ export function warTable(r,{guesses={},fullEffects,rules,btn,time,bubble,safe,gu
  const cmd=picked[0],skill=cmd?.type==='skill';
  const targets=cmd?.target!=null;
  const active=skill?hero.slice(1):cmd?cards[cmd.card]:null;
- const turn=(mine?'轮到你':whom(g.turn))+' · '+({play:'出牌',draft:'选将',response:'应战',trim:'弃牌'})[g.phase];
+ const turn=(members[me].auto?'托管中 · ':'')+(g.identity&&!g.hp[me]&&g.patient!==me?'已出局 · 观战　':'')+(mine?'轮到你':whom(g.turn))+' · '+({play:'出牌',draft:'选将',rescue:'救援',response:'应战',trim:'弃牌'})[g.phase];
  const grid={
   5:[[50,100],[0,57],[23,0],[77,0],[100,57]],
   6:[[50,100],[0,77],[0,23],[50,0],[100,23],[100,77]],
@@ -31,44 +32,48 @@ export function warTable(r,{guesses={},fullEffects,rules,btn,time,bubble,safe,gu
   const body=portrait(id)+'<span class="warFlag side'+g.sides[i]+(guess?' guessed g'+guess:'')+'">'+(guess?'猜 · '+guess:label(i))+'</span>'+
    '<span class="warTag">'+(i===me?'我':(i+1)+'号')+'</span>'+
    '<span class="warName">'+(h?h[0]:'待选将')+'</span>'+
-   '<span class="warVital">'+(g.hp[i]?'<b>♥</b> '+g.hp[i]+'/'+g.maxHP[i]:'休整')+(g.armor[i]?'　甲 '+g.armor[i]:'')+'</span>'+
+   '<span class="warVital">'+(g.hp[i]?'<b>♥</b> '+g.hp[i]+'/'+g.maxHP[i]:g.patient===i?'濒危':g.identity?'出局':'休整')+(g.armor[i]?'　甲 '+g.armor[i]:'')+'</span>'+
    '<span class="warPlayer">'+(i+1)+' · '+safe(personal)+'</span>'+backs+
    (opt?'<strong class="warAim">选定</strong>':'')+
    (g.marks.includes(i)?'<span class="warMark">已伤</span>':'');
   return '<article class="warSeat'+state+(i===me?' myself':'')+(opt?' valid':'')+(targets&&!opt?' out':'')+'" style="left:'+x+'%;top:'+y+'%">'+
    (opt?choose(opt,body,'warGeneral'):btn('drawer:seat'+i,body,'warGeneral',targets))+bubble(r,i)+'</article>'
  }).join('');
- const identityLine='<div class="warID side'+role+'"><b>你的身份 · '+title(me)+'</b><span>'+goals[role]+(role===2?'　'+g.marks.length+'/3':'')+'</span></div>';
+ const objective=['护住主公，消灭叛军和间谍','集中攻击主公','先平衡双方，最后独自存活'];
+ const identityLine='<div class="warID side'+role+'"><b>你的身份 · '+title(me)+'</b><span>'+(g.identity?objective[role]:goals[role])+(role===2&&!g.identity?'　'+g.marks.length+'/3':'')+'</span></div>';
  const notes=g.log.slice(-2).map(t=>'<div>'+report(t)+'</div>').join('');
- const lead='<div class="warHead"><strong>列国争锋</strong><small>'+n+' 人局　'+r.round+'/'+r.rounds+' 局</small>'+identityLine+
-  '<div class="warNav">'+btn('drawer:guide','规则')+btn('drawer:history','战报')+btn('effects',fullEffects?'动效 · 全':'动效 · 简')+btn('drawer:voices','报牌 · '+voiceName)+btn('drawer:say','表情')+btn('shrink','收起')+btn('exit','离桌')+'</div></div>';
+ const lead='<div class="warHead"><strong>战国争锋</strong><small>'+n+' 人局　'+r.round+'/'+r.rounds+' 局</small>'+identityLine+
+  '<div class="warNav">'+btn('exit','离桌')+btn('auto',members[me].auto?'取消托管':'托管')+btn('drawer:guide','怎么玩')+btn('drawer:history','战报')+btn('effects',fullEffects?'动效 · 全':'动效 · 简')+btn('drawer:voices','报牌 · '+voiceName)+btn('drawer:say','表情')+btn('shrink','收起')+'</div></div>';
  const last=g.calls.at(-1);
  const facing=last&&!active?'<div class="warCast type'+last.card+'"><small>'+whom(last.seat)+'</small>'+warArt(last.card)+'<b>'+cards[last.card][0]+'</b></div>':'';
- const center='<div class="warCenter">'+facing+'<small>第 '+g.cycle+' / '+g.rounds+' 轮　·　主公 '+g.hp[lord]+'/'+g.maxHP[lord]+'</small>'+
+ const center='<div class="warCenter">'+facing+'<small>第 '+g.cycle+(g.identity?'':' / '+g.rounds)+' 轮　·　主公 '+g.hp[lord]+'/'+g.maxHP[lord]+'</small>'+
   '<strong>'+turn+'　'+time(r)+'</strong>'+
   (active?'<b>'+active[0]+'　'+active[1]+'</b><div>'+(targets?'点击高亮武将':'点击确认出牌')+'</div>':'<div class="battleLog" aria-live="polite">'+notes+'</div>')+'</div>';
  const arena='<div class="warField"><div class="warWood"><div class="warFelt"><div class="warSeal"></div></div></div>'+center+'<div class="warRing">'+people+'</div></div>';
  const tools=[];
  let prompt='';
- if(g.phase==='response'){
+ if(g.phase==='rescue'){
+   prompt=whom(g.patient)+' 濒危 · 用回春恢复 1 点体力？';
+   for(const m of g.moves)tools.push(choose(m,m.type==='save'?'使用回春':'放弃',m.type==='save'?'burn':''))
+  }else if(g.phase==='response'){
   prompt=whom(g.incoming.from)+' 攻击 '+whom(g.turn)+' · '+g.incoming.power+' 点伤害'+(g.incoming.card===1?'（穿甲）':'');
   for(const m of g.moves)tools.push(choose(m,m.type==='block'?'打出格挡':'承受攻击',m.type==='block'?'burn':''))
  }else if(g.phase==='trim'){
-  prompt=mine?'点选弃牌，还需弃 '+(g.hand.length-5)+' 张':whom(g.turn)+' 正在弃牌'
+  prompt=mine?'点选弃牌，还需弃 '+(g.hand.length-(g.identity?g.hp[me]:5))+' 张':whom(g.turn)+' 正在弃牌'
  }else if(g.phase==='play'){
   if(cmd){
    prompt=targets?'点选目标，立即使用「'+active[0]+'」':active[1];
    if(!targets)tools.push(choose(cmd,'确认 · '+active[0]));
    tools.push(btn('focus:clear','取消'))
   }else if(mine){
-   prompt='剩余 '+g.actions+' 次行动　'+(g.attacked?'本回合已攻击':'选牌出战 · 点武将可标身份');
+   prompt=g.identity?(g.attacked?'已攻击 · 可用其他牌或结束':'选亮牌 → 点目标 → 结束回合'):'剩余 '+g.actions+' 次行动　'+(g.attacked?'本回合已攻击':'选牌出战 · 点武将可标身份');
    tools.push(choose(g.moves.find(m=>m.type==='end'),'结束回合','endTurn'))
   }else prompt=whom(g.turn)+' 正在行动　·　点武将看技能、标身份';
  }
  let hand='';
  if(g.phase==='draft'){
   hand='<div class="warDraft">'+(mine?'<strong>选一位武将<br><small>绝技每局一次</small></strong>'+g.moves.map(m=>{
-   const [name,spell,desc]=heroes[m.hero];
+   const [name,spell,desc]=roster[m.hero];
    return choose(m,portrait(m.hero)+'<span><strong>'+name+'</strong><b>'+spell+'</b><small>'+desc+'</small></span>','heroPick')
   }).join(''):'<b>等待 '+whom(g.turn)+' 选将</b>'+(hero?'<span>'+hero.join('　·　')+'</span>':''))+'</div>'
  }else{
@@ -78,7 +83,7 @@ export function warTable(r,{guesses={},fullEffects,rules,btn,time,bubble,safe,gu
    const m=g.moves.find(a=>(a.type==='play'||a.type==='discard')&&a.index===i);
    const [name,desc,kind]=cards[c],art=warArt(c);
    const face='<small>'+kind+'</small>'+art+'<b>'+name+'</b><span>'+desc+'</span>';
-   const style='warCard type'+c+(focus==='c'+i?' chosen':'');
+   const style='warCard type'+c+(m||c===3&&mine&&g.phase==='response'?' actionable':'')+(focus==='c'+i?' chosen':'');
    if(m?.type==='discard')return choose(m,face,style);
    if(c===3&&g.phase==='response'&&mine)return choose(g.moves.find(m=>m.type==='block'),face,style);
    const why=!mine?'等待你的回合':c===3?'被攻击时使用':c===4?'目前无人受伤':c===6?'身份已查明':c===7?'对方没有手牌':g.attacked?'本回合已攻击':'暂不可用';
@@ -88,15 +93,16 @@ export function warTable(r,{guesses={},fullEffects,rules,btn,time,bubble,safe,gu
  }
  let sheet='',heading='';
  if(drawer==='guide'){
-  heading='身份与胜负';sheet=warGuide(n,heroes,cards)
+  heading='身份与胜负';sheet=g.identity?guide('beacon',true)+cards.map(c=>'<p><b>'+c[0]+'</b>　'+c[1]+'</p>').join(''):warGuide(n,heroes,cards)
  }else if(drawer==='voices'){heading='报牌';sheet=voices()}
  else if(drawer==='history'){heading='最近战报';sheet=g.log.slice().reverse().map(t=>'<p>'+report(t)+'</p>').join('')}
  else if(drawer==='say'){heading='牌桌表情';sheet=picker()}
  else if(drawer.startsWith('seat')){
-  const i=Number(drawer.slice(4)),h=heroes[g.crew[i]];
+  const i=Number(drawer.slice(4)),h=roster[g.crew[i]];
   heading=whom(i)+'　'+safe(members[i].name);
   sheet='<div class="warBio">'+portrait(g.crew[i])+'<div><strong>'+(h?h[0]:'待选将')+'</strong><b>'+label(i)+'</b><p>体力 '+g.hp[i]+'/'+g.maxHP[i]+'　护甲 '+g.armor[i]+'　手牌 '+g.counts[i]+'</p>'+
   (h?'<b>'+h[1]+(g.spent[i]?' · 已用':' · 每局一次')+'</b><p>'+h[2]+'</p>':'')+'</div></div>';
+  sheet+=btn('recipient:'+i,'给 '+whom(i)+' 发表情','burn');
   if(i!==me&&g.sides[i]===null)sheet+='<section class="warGuess"><strong>猜测身份</strong><small>仅你可见 · 本局有效</small><div>'+
    ['护卫','叛军','谍报','疑问'].map((v,j)=>btn('guess:'+v[0],['护 · 护卫','叛 · 叛军','谍 · 间谍','疑 · 存疑'][j],'g'+v[0]+(guesses[i]===v[0]?' marked':''))).join('')+
    btn('guess:clear','清除')+'</div></section>'
