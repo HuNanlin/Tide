@@ -1132,6 +1132,7 @@ function start(){
   const k=e.key.toLowerCase();lastSeen=performance.now();ui.dismiss();
   if(quiet){leaveQuiet();return}
   if(k==='escape'&&atlas.isOpen()&&!ui.page){atlas.toggle();return}
+  if(k==='escape'&&ui.page==='club'){lounge.handle('close');return}
   if(k==='escape'){ui.hide(false);ui.open('');stop();if(seat&&seat.kind!=='club')stand();zoom=0;return}
   if(k==='i'&&!e.repeat){ui.open(ui.page==='chest'?'':'chest');return}
   if(k==='g'&&!e.repeat){ui.open(ui.page==='social'?'':'social');return}

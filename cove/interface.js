@@ -167,7 +167,7 @@ export function hud(options,action,solo=false){
   if(b.id==='reply'){$('reply').hidden=true;return action('peer',replyId)}
   if(b.dataset.panel)return open(page===b.dataset.panel?'':b.dataset.panel);
   const a=b.dataset.action||b.id;
-  if(a==='close')return open('');
+  if(a==='close')return page==='club'?action('clubCmd','close'):open('');
   if(a==='reveal'){action('wake');return hide(false)}
   if(a==='hide')return hide(true);
   if(a==='journal')return open('journal');

@@ -9,10 +9,14 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
   spot:[0,1,2,3,4,5,6,7].find(i=>!members.some(p=>p.spot===i))});
  let serial=0,change=0;
  const label=r=>({room:r.room,kind:r.kind,rounds:r.rounds,round:r.round,status:r.status,host:r.host,
-  identity:r.identity,count:r.members.length,limit:r.limit,rev:r.rev});
+  identity:r.identity,count:r.members.filter(p=>!p.vacant).length,limit:r.limit,rev:r.rev});
+ const available=r=>r&&(r.status==='waiting'&&r.members.length<r.limit||r.status==='break'&&r.kind==='mahjong'&&r.members.some(p=>p.vacant));
+ const humanSeat=p=>!p.bot&&!p.vacant;
+ const complete=r=>r.members.every(p=>!p.vacant&&(p.bot||p.ready));
+ const vacate=({spot})=>({spot,name:'空位',points:0,bot:false,vacant:true,ready:false,id:'vacant'+spot});
  function inbox(id){
   const messages=mail.get(id)||[];
-  const fresh=messages.filter(x=>x.until>now()&&all.get(x.room)?.status==='waiting'&&all.get(x.room).serial===x.serial);
+  const fresh=messages.filter(x=>x.until>now()&&available(all.get(x.room))&&all.get(x.room).serial===x.serial);
   if(fresh.length)mail.set(id,fresh);else mail.delete(id);
   return fresh
  }
@@ -21,9 +25,9 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
   let table=null;
   if(r){
    const mine=r.members.findIndex(p=>p.id===id);
-   const members=r.members.map((p,i)=>({...p,rank:1+r.members.filter(q=>q.points>p.points).length,delta:r.delta?.[i]??0}));
-   table={...label(r),members,mine,signals:{...r.signals},botDue:r.botDue,until:r.until,serial:r.serial,history:r.history,
-    game:r.g?rules.view(r.g,mine):null}
+   const members=r.members.map((p,i)=>({...p,rank:1+r.members.filter(q=>!q.vacant&&q.points>p.points).length,delta:p.fresh||p.vacant?0:r.delta?.[i]??0}));
+   table={...label(r),members,mine,settledDelta:r.kind==='mahjong'&&r.delta?r.delta:undefined,signals:{...r.signals},botDue:r.botDue,until:r.until,serial:r.serial,history:r.history,
+    game:r.g?r.members[mine].fresh?{kind:r.kind,reason:r.g.reason,events:[],hand:[]}:rules.view(r.g,mine):null}
   }
   return {type:'club',change,rooms,table,invites:inbox(id)}
  }
@@ -31,7 +35,7 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
  function update(r,broad=false){
   r.rev=++change;
   if(broad)inform([...users].filter(([,p])=>p.scene==='cove5').map(([id])=>id));
-  else inform(r.members.filter(p=>!p.bot).map(p=>p.id))
+  else inform(r.members.filter(humanSeat).map(p=>p.id))
  }
  function clean(n){
   for(const [id,list] of mail){
@@ -39,14 +43,16 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
   }
  }
  function leave(id){
-  mail.delete(id);lastInvite.delete(id);
+  if(!users.has(id))mail.delete(id);lastInvite.delete(id);
   const r=owns(id);if(!r)return;
   const i=r.members.findIndex(p=>p.id===id);
   if(r.status==='waiting')r.members.splice(i,1);
+  else if(r.kind==='mahjong'&&r.status!=='playing')r.members[i]=vacate(r.members[i]);
+  else if(r.kind==='mahjong')Object.assign(r.members[i],{id:'auto'+i,bot:true,temporary:true,name:'本局代打',auto:false});
   else Object.assign(r.members[i],{id:'auto'+i,bot:true,name:r.members[i].name+' · 托管'});
-  if(id===r.host)r.host=r.members.find(p=>!p.bot)?.id;
-  if(r.members.every(p=>p.bot)){all.delete(r.room);clean(r.room)}
-  else if(r.status==="break"&&r.members.every(p=>p.bot||p.ready))return start(r);
+  if(id===r.host)r.host=r.members.find(humanSeat)?.id;
+  if(!r.members.some(humanSeat)){all.delete(r.room);clean(r.room)}
+  else if(r.status==="break"&&complete(r))return start(r);
   else if(r.status==='playing'&&rules.parallel(r.g))r.botDue=now()+700;
   else if(r.status==='playing'&&r.g.turn===i)r.until=now()+850;
   update(r,true)
@@ -62,7 +68,7 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
  }
  function start(r){
   if(r.round&&r.limit===2)r.members.reverse();
-  r.members.forEach(p=>p.ready=false);r.signals={};r.g=rules.create(r.kind,++r.round,r.g,r.limit,r.identity);r.status='playing';r.delta=null;clean(r.room);deadline(r);update(r,true)
+  r.members.forEach(p=>{p.ready=false;delete p.fresh});r.signals={};r.g=rules.create(r.kind,++r.round,r.g,r.limit,r.identity);r.status='playing';r.delta=null;clean(r.room);deadline(r);update(r,true)
  }
  function advance(r,move,seat=r.g.turn){
   const g=r.g,phase=g.phase;rules.act(g,seat,move);
@@ -70,6 +76,7 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
   r.delta=rules.points(g);r.members.forEach((p,i)=>p.points+=r.delta[i]);
   if(r.kind==='mahjong')onResult(r.members.map((p,i)=>({id:p.id,bot:p.bot,points:r.delta[i],hu:g.winners.includes(i)})));
   r.history.push({round:r.round,reason:g.reason,who:g.win<0?'':r.members[g.win].name,score:r.members.map(p=>({name:p.name,total:p.points}))});
+  if(r.kind==='mahjong')r.members=r.members.map(p=>p.temporary?vacate(p):p);
   r.members.forEach(p=>{p.ready=!!p.bot;p.auto=false});r.status=r.round===r.rounds?'final':'break';r.until=now()+(r.status==='final'?300000:900000);update(r,true)
  }
  function tick(){
@@ -92,7 +99,7 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
   const r=owns(id),room=m.room,op=m.op;
   if(op==='list')return snapshot(id);
   if(op==='decline'){mail.set(id,inbox(id).filter(x=>x.room!==room));return snapshot(id)}
-  if(op==='leave'){if(r&&m.serial!==undefined)guard(m.serial===r.serial);leave(id);return snapshot(id)}
+  if(op==='leave'){if(r&&m.close)guard(r.round===m.round&&r.status!=='playing','新一局已开始，请确认离桌');if(r&&m.serial!==undefined)guard(m.serial===r.serial);leave(id);return snapshot(id)}
   if(op==='create'){
    guard(!r,'请先离开当前房间');guard(slots.includes(room)&&!all.has(room),'房间已有人');
    guard(typeof m.kind==='string'&&Object.hasOwn(rules.sizes,m.kind)&&([5,10].includes(m.rounds)||['echo','ferry'].includes(m.kind)&&m.rounds===1),'请选择玩法和局数');
@@ -104,11 +111,15 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
    all.set(room,q);mail.delete(id);update(q,true)
   }else if(op==='accept'||op==='join'){
    guard(!r||op==='accept'&&room!==r.room,'已在其他房间');const q=all.get(room);
-   guard(q?.status==='waiting'&&q.members.length<q.limit,'该桌已满或已经开局');
+   guard(available(q),'该桌已满或已经开局');
    if(m.rev!==undefined&&op==='join')guard(m.rev===q.rev,'桌况有变化，请重新选房');
    if(op==='accept')guard(inbox(id).some(x=>x.room===room&&(!m.inviteSerial||x.serial===m.inviteSerial)),'邀请已失效');
    if(r)leave(id);
-   q.members.push(human(id,q.members));q.until=now()+600000;mail.delete(id);update(q,true)
+   if(q.status==='break'){
+    const idx=q.members.findIndex(p=>p.vacant);
+    q.members[idx]={...human(id),spot:q.members[idx].spot,fresh:true,ready:false}
+   }else q.members.push(human(id,q.members));
+   q.until=now()+(q.status==='break'?900000:600000);mail.delete(id);update(q,true)
   }else{
    guard(r&&r.room===room,'当前不在这间房');
    const host=label(r).host===id;
@@ -120,18 +131,24 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
     if(rules.parallel(r.g)){if(p.auto)r.botDue=Math.min(r.botDue||Infinity,now()+550)}
     else if(r.g.turn===i){if(p.auto){p.manualUntil=r.until;r.until=Math.min(r.until,now()+650)}else r.until=p.manualUntil??r.until}
     update(r)
+   }else if(op==='seatBot'){
+    guard(host&&r.kind==='mahjong'&&r.status==='break'&&r.serial===m.serial&&r.rev===m.rev,'仅房主可管理局间座位');
+    const i=m.index,p=r.members[i];guard(Number.isInteger(i)&&p&&(p.vacant||p.bot));
+    if(p.vacant)r.members[i]={id:'cpu'+p.spot,spot:p.spot,bot:true,ready:true,points:0,fresh:true,name:['白帆','阿棠','小满','云朵'][p.spot]+' · 电脑'};
+    else r.members[i]=vacate(p);
+    if(complete(r))start(r);else update(r,true)
    }else if(op==='next'){
     guard(r.status==='break'&&(m.serial===r.serial&&m.round===r.round||m.rev===r.rev));
     r.members.find(p=>p.id===id).ready=true;
-    if(r.members.every(p=>p.ready||p.bot))start(r);else update(r)
+    if(complete(r))start(r);else update(r)
    }else if(op==='say'){
     const seat=r.members.findIndex(p=>p.id===id),at=now();
     guard(r.status==='playing'&&m.serial===r.serial&&Number.isInteger(m.index)&&m.index>=0&&m.index<30);
     guard(!r.signals[seat]||at-r.signals[seat].at>=1800,'请歇一歇再发');
     const to=m.to??seat;guard(Number.isInteger(to)&&to>=0&&to<r.members.length);
-    r.signals[seat]={to,index:m.index,at,until:at+4200};change++;inform(r.members.filter(p=>!p.bot).map(p=>p.id))
+    r.signals[seat]={to,index:m.index,at,until:at+4200};change++;inform(r.members.filter(humanSeat).map(p=>p.id))
    }else if(op==='invite'){
-    guard(r.status==='waiting'&&r.members.length<r.limit,'本桌已满');
+    guard(available(r),'本桌已满');
     const target=m.target;guard(users.get(target)?.scene==='cove5'&&owns(target)!==r,'对方已离线或已在本桌');
     const t=now();guard(t-(lastInvite.get(id)??-Infinity)>=1200,'请稍后再邀请');
     const prev=inbox(target);guard(!prev.some(x=>x.room===room),'邀请已发出，等对方回应');
@@ -152,7 +169,7 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
       start(r)
      }
      else if(op==='again'){
-      guard(r.status==='final');r.members=r.members.filter(p=>!p.bot);r.members.forEach(p=>p.points=0);
+      guard(r.status==='final');r.members=r.members.filter(humanSeat);r.members.forEach(p=>p.points=0);
       Object.assign(r,{status:'waiting',round:0,g:null,history:[],delta:null,until:now()+600000});update(r,true)
      }else guard(false,'未知操作')
     }
@@ -174,6 +191,6 @@ export function tableHouse(rules,users,send,now=Date.now,onResult=()=>{}){
  }
  return {request,snapshot,tick,leave,restore,rename,voicePeers(id,serial){
   const r=owns(id);
-  return r&&r.serial===serial?r.members.filter(p=>!p.bot&&p.id!==id).map(p=>p.id):[]
+  return r&&r.serial===serial?r.members.filter(p=>humanSeat(p)&&p.id!==id).map(p=>p.id):[]
  },has:id=>!!owns(id)}
 }

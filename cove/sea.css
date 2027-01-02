@@ -1232,3 +1232,27 @@ footer nav button span{padding:0;line-height:16px}
  .mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets{--piece:min(5.25cqh,4.1vw);gap:3cqh}
  .mjRoom .mjFelt .mjSeat:is(.d1,.d3) .mjSets:has(.meld:nth-child(4)){--piece:min(4.45cqh,3.65vw);gap:2cqh}
 }
+
+/* Post-round seat management */
+#panel .mjSummary h3{margin:10px 0 5px;font-size:18px;color:#ffe3a9}
+#panel .mjSummary p{margin:5px 0 10px;font-size:13px;line-height:1.5;color:#f1eadb}
+#panel .mjSummary .readyList{display:grid;gap:5px;margin:8px 0}
+#panel .mjSummary .settleSeat,.scoreGrid>div{display:grid;grid-template-columns:22px 1fr auto auto;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:#ffffff10;min-height:39px;font-size:13px}
+#panel .mjSummary .settleSeat b,.scoreGrid span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#panel .mjSummary .settleSeat span{background:none;padding:0;color:#f8dca6}
+#panel .mjSummary .yes span{color:#a8ecd8}
+#panel .mjSummary .vacant{border:1px dashed #dbbd86;background:#dfb47114;color:#f6ca7e}
+#panel .mjSummary .lbtn{font-size:13px;padding:8px 11px}
+#panel .mjSummary .manageSeat{padding:5px 8px;background:#ffe2a7;color:#493522}
+#panel .mjSummary .bar{gap:5px;display:flex;flex-wrap:wrap;margin:10px 0}
+#panel .mjSummary .scoreGrid>div{grid-template-columns:1fr 45px 75px;min-height:28px;padding:3px 9px;background:none;border-bottom:1px solid #fff2}
+#panel .mjSummary .scoreGrid{background:#0b292dc9;border-radius:10px}
+#panel .mjSummary .scoreGrid b{color:#ffdda2;text-align:right}
+#panel .mjSummary .scoreGrid small{text-align:right;color:#daf4e9}
+#panel .mjSummary .peerList{max-height:100px;overflow:auto}
+#panel[data-page=club]:has(.mjSummary) #close{width:76px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:4px;color:#ffe1bd;background:#76392f}
+#panel[data-page=club]:has(.mjSummary) #close:before{content:'离桌';font-size:13px}
+#ui #returnClub:not([hidden]):not(:has(.pocketRack)){background:#ffdf9d;color:#29382e;min-height:48px;font-size:15px;z-index:15}
+
+#tableTalkers:not([hidden]){display:block;position:sticky;top:0;z-index:15;width:max-content;max-width:95%;padding:6px 12px;border-radius:14px;background:#103e37f5;color:#d8ffdf;font-size:13px;line-height:1.45;font-weight:700;box-shadow:0 3px 12px #00171340;border:1px solid #7ad89e;margin:0 auto;pointer-events:none}
+#panel:has(.mjRoom,.warTable) #tableTalkers:not([hidden]){position:absolute;top:18%;left:50%;transform:translateX(-50%);max-width:62%;text-align:center}
